@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세정제 프로젝트와 Ⅳ단원 마무리</title>
+<meta name="description" content="고등학교 화학 Ⅳ단원 14~16차시를 빔 프로젝터로 띄워 수업하는 세로 스크롤형 웹앱입니다. 비누로 세수하면 왜 얼굴이 당기는지 묻는 것으로 시작해 세정제의 재료와 pH 맞추기를 익히고, 염산 한 병으로 몰농도, pH, 중화 적정을 이어 정리하며 단원을 마칩니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 공통 모양. 단원마다 고치지 말고 src/scenes.css에 더한다.
+   바탕색의 뜻: blue=중심 개념과 답, yellow=일상 비유, red=문제, ink=과학사, 바탕색 없음(밝은 회색)=직접 해 보기, sky=기체
+   글자가 흰색인 어두운 장면에는 w를 함께 붙인다(위쪽 이동 글자도 흰색으로 바뀐다). */
+:root{color-scheme:light;
+--water:#0b5c94;--deep:#084a79;--ghost:#3f86b5;--red:#c4301d;--ink:#1d2429;--paper:#e8eef0;--mute:#4d5a62;--yellow:#f0c22e;--sky:#c4dde9;
+--fd:"Gothic A1","Malgun Gothic",sans-serif;--ft:"Noto Sans KR","Malgun Gothic",sans-serif;
+--pad:max(20px,4vw);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:500 clamp(17px,3vmin,34px)/1.5 var(--ft);color:var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2{font-family:var(--fd);font-weight:900;letter-spacing:-.04em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(40px,11vmin,130px)}h2{font-size:clamp(28px,6.4vmin,80px)}
+h2.small{font-size:clamp(24px,5vmin,62px)}h2.big{font-size:clamp(34px,11vmin,140px)}
+sup{font-size:.58em;line-height:0;vertical-align:.62em}sub{font-size:.62em;line-height:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+[hidden]{display:none!important}
+
+/* 장면: 한 화면에 하나 */
+.scene{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;padding:clamp(72px,12vmin,120px) var(--pad) clamp(20px,4vmin,44px);transition:background-color .5s,color .4s}
+.full{position:absolute;inset:0;width:100%;height:100%}
+.scene>*:not(.full){position:relative}
+.blue{background:var(--water);--b:#fff;--c:var(--deep)}.red{background:var(--red);--b:#fff;--c:#8d1e10}.ink{background:var(--ink);--b:#fff;--c:var(--ink)}
+.yellow{background:var(--yellow)}.sky{background:var(--sky)}.scene.w{color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:.3em 2em;align-items:baseline;justify-content:space-between}
+.mid{margin:auto 0}
+.draw{flex:1 1 0;min-height:150px;width:100%;margin:.2em 0}
+.draw text{font-family:var(--fd)}
+.lead{font-size:1.2em;max-width:30em;margin-top:.5em}
+.line{font-size:1.15em;min-height:1.6em;margin-bottom:.6em}
+.giant{font:900 clamp(64px,30vmin,400px)/1.05 var(--fd);letter-spacing:-.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.giant sup{font-size:.46em;vertical-align:.95em;letter-spacing:-.03em}
+.giant small{font-size:.38em;letter-spacing:-.03em;font-weight:700;margin-left:.15em}
+
+/* 조작 */
+.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:.5em .9em;align-items:center}
+.grow{flex:1}
+.act{min-height:48px;padding:.35em 1.1em;font-weight:700;border-radius:8px;background:var(--b,var(--ink));color:var(--c,#fff)}
+.act:hover{filter:brightness(1.12)}.act:active{transform:translateY(1px)}
+.txt{min-height:48px;padding:.35em .3em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.txt:hover{text-decoration-thickness:3px}
+.pick{display:flex;flex-wrap:wrap;gap:0 1.5em}
+.pick button{min-height:48px;padding:.2em 0;border-bottom:4px solid transparent;color:var(--mute)}
+.pick button:hover{color:var(--ink);border-color:#8fa2ab}
+.pick button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--red)}
+.w .pick button{color:#d5e2ea}.w .pick button:hover{color:#fff;border-color:#8fa9b8}.w .pick button[aria-pressed=true]{color:#fff;border-color:#fff}
+.yellow:not(.w) .pick button{color:#4b3d08}.yellow:not(.w) .pick button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.step{display:flex;align-items:center;gap:.6em}
+.step button{width:2.1em;height:2.1em;min-width:48px;min-height:48px;border-radius:50%;background:var(--ink);color:#fff;font:700 1.15em/1 var(--fd)}
+.step button:hover{background:#3b464d}.step button:disabled{background:#b7c3c9;cursor:default}
+.step b{min-width:2em;text-align:center;font:700 1.15em var(--fd);font-variant-numeric:tabular-nums}
+
+/* 위쪽 이동과 목차 */
+nav{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:1.2em;padding:.5em var(--pad);font-size:clamp(15px,2.4vmin,26px);color:var(--ink);transition:color .4s}
+nav.w,nav.top{color:#fff}nav.top{z-index:9}
+nav button{min-height:44px}nav button:hover{text-decoration:underline;text-underline-offset:.3em}
+nav .r{margin-left:auto}#tocb{font-weight:700}
+#where{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){nav{gap:.8em}#where{display:none}}
+#toc{position:fixed;z-index:8;inset:0;background:var(--ink);color:#fff;overflow:auto;padding:clamp(64px,11vmin,110px) var(--pad) 24px;font-size:clamp(17px,2.9vmin,32px)}
+#tocin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:1.5em 2em}
+#toc h3{font:700 .85em/1.4 var(--fd);color:#a9b8c0;margin:0 0 .5em}
+#toc button{display:block;text-align:left;width:100%;min-height:44px;padding:.25em 0}
+#toc button:hover,#toc button[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.3em}
+#toc button[aria-current]{font-weight:700}
+
+/* 문제(.ask): 한 화면에 한 문제 */
+.ask h2{font-size:clamp(32px,var(--q,13vmin),170px);margin-top:.1em;max-width:15em;transition:font-size .35s var(--ease)}
+.ask .given{font-size:1.2em;margin-top:.8em;max-width:34em}
+.ask.open h2{font-size:clamp(22px,5vmin,62px);margin-top:0;max-width:none}
+.ask .ans{font:900 clamp(48px,27vmin,360px)/1.1 var(--fd);letter-spacing:-.055em;margin:auto 0 .05em;white-space:nowrap;animation:in .6s var(--ease)}
+.ask .ans sup{font-size:.46em;vertical-align:.95em}
+.ask .sol{font-size:1.25em;margin-bottom:auto}
+.ask .cnt{font-variant-numeric:tabular-nums}
+.ch{display:grid;margin:auto 0;max-width:30em;font:700 clamp(21px,5.2vmin,66px)/1.2 var(--fd);letter-spacing:-.03em}
+.ch button{text-align:left;padding:.3em .5em;margin-left:-.5em;border-radius:8px;min-height:48px;transition:opacity .3s}
+.ch button:hover:not(:disabled){background:#a72514}
+.ch button:disabled{cursor:default;opacity:.5}
+.ch button.yes{opacity:1;background:#fff;color:#8d1e10}
+.ch button.no{opacity:1;text-decoration:line-through;text-decoration-thickness:.1em}
+@keyframes in{from{transform:translateY(.25em);opacity:0}}
+
+/* O X(.ox): 화면을 반씩 나눈 큰 단추 */
+.scene.ox{padding-bottom:0}
+.ox h2{font-size:clamp(26px,7vmin,90px);min-height:2.25em;max-width:17em}
+.oxn{display:flex;align-items:center;gap:1em;margin:.5em 0}
+.oxb{flex:1;display:flex;margin:0 calc(var(--pad)*-1);min-height:40svh}
+.oxb button{flex:1 1 0;overflow:hidden;color:#fff;background:var(--water);display:flex;align-items:center;justify-content:center;gap:1.2em;transition:flex-grow .55s var(--ease);padding:0}
+.oxb button[data-v=X]{background:var(--red)}
+.oxb button:not(:disabled):hover b{transform:scale(1.06)}
+.oxb b{font:900 clamp(110px,44vmin,560px)/1 var(--fd);transition:transform .2s var(--ease)}
+.oxb span{display:none;text-align:left;font-size:1.25em;max-width:21em}
+.oxb span strong{display:block;font:900 1.5em/1.3 var(--fd);letter-spacing:-.03em;margin-bottom:.2em}
+.oxb button:disabled{cursor:default}
+.oxb button.yes span{display:block}.oxb button.out{flex-grow:0}.oxb button.out b{display:none}
+.oxb button.yes b{font-size:clamp(90px,34vmin,440px)}
+@media(max-width:700px){.oxb button.yes{flex-direction:column;gap:.4em;padding:0 var(--pad)}}
+
+/* 오늘의 낱말 */
+.words{margin:auto 0;display:grid;gap:clamp(10px,2.6vmin,30px)}
+.words div{display:grid;grid-template-columns:minmax(4.4em,auto) 1fr;font-size:1.3em;align-items:baseline;gap:0 1em}
+.words dt{font:900 clamp(26px,9vmin,120px)/1.15 var(--fd);letter-spacing:-.05em;width:5em}
+@media(max-width:700px){.words div{grid-template-columns:1fr;font-size:1em}}
+
+/* 설명 칸 */
+#note{position:fixed;z-index:9;inset:0 0 0 auto;width:min(21em,100%);background:#fff;color:var(--ink);padding:clamp(20px,4.5vmin,48px);overflow:auto;transform:translateX(102%);visibility:hidden;transition:transform .35s var(--ease),visibility 0s .35s;--b:var(--ink);--c:#fff}
+#note.on{transform:none;visibility:visible;transition:transform .35s var(--ease)}
+#note h3{font:900 1.35em/1.25 var(--fd);letter-spacing:-.03em;margin:.6em 0 .5em}
+#note p{margin:0 0 .8em}
+
+/* ===== 이 단원의 장면 ===== */
+.draw text{font-family:var(--fd);font-weight:700}.draw text:not([fill]){fill:currentColor}
+.draw{color:var(--ink)}.w .draw{color:#fff}.draw .sy{font-weight:900}
+.huge{font-size:clamp(30px,8vmin,104px)}
+.words{gap:clamp(12px,3.6vmin,40px)}.words dt{width:5em;font-size:clamp(26px,7vmin,92px)}
+#roc,#hbc{margin:0 0 .2em;min-height:0}
+sup{font-size:.62em;line-height:0}
+.sl{display:flex;align-items:center;gap:1em;font:700 clamp(20px,3.6vmin,46px)/1.2 var(--fd);margin:.5em 0}.sl span{white-space:nowrap}
+.sl input{flex:1;height:clamp(48px,6.4vmin,70px);margin:0;appearance:none;-webkit-appearance:none;background:linear-gradient(var(--ink),var(--ink)) center/100% 8px no-repeat;cursor:pointer}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:clamp(44px,6vmin,66px);height:clamp(44px,6vmin,66px);border-radius:50%;background:#fff;border:7px solid var(--red)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<nav id="nav" aria-label="화면 이동">
+  <button type="button" id="tocb" aria-expanded="false" aria-controls="toc">목차</button><span id="where"></span>
+  <button type="button" id="bk" class="r">이전</button><button type="button" id="fw">다음</button><button type="button" id="fs">전체 화면</button>
+</nav>
+<div id="toc" hidden><a href="index.html#u4" style="display:inline-block;color:inherit;font-weight:700;padding:.4em 0;margin-bottom:.8em;text-underline-offset:.3em">수업 목록으로</a><div id="tocin"></div></div>
+<main>
+<section class="scene yellow" id="so" data-t="세수하면 왜 얼굴이 당길까" data-g="14차시 · 비누와 피부">
+  <h2 class="huge" id="soh" aria-live="polite"></h2>
+  <svg class="draw" id="sos" viewBox="0 0 1200 360" role="img" aria-label="비누와 피부의 pH"></svg>
+  <p class="line" id="sot" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="sop"></div><button type="button" class="act" id="sob"></button><span class="grow"></span><button type="button" class="txt" data-note="so">설명 보기</button></div>
+</section>
+
+<section class="scene blue w" id="mi" data-t="비누가 기름때를 떼는 법" data-wait="1500">
+  <h2 id="mih" aria-live="polite"></h2>
+  <svg class="draw" id="mis" viewBox="0 0 1200 400" role="img" aria-label="계면 활성제 입자가 기름때를 둘러싸는 모습"></svg>
+  <p class="line" id="mit" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="mip"></div><span class="grow"></span><button type="button" class="txt" data-note="mi">설명 보기</button></div>
+</section>
+
+<section class="scene" id="ro" data-t="재료마다 맡은 일">
+  <p class="line" id="roc"></p>
+  <h2 class="huge" id="roh" aria-live="polite"></h2>
+  <svg class="draw" id="ros" viewBox="0 0 1200 250" role="img" aria-label="세정제에 들어가는 네 가지 일"></svg>
+  <p class="line" id="rot" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="rop"></div><button type="button" class="act" id="rob"></button><span class="grow"></span><button type="button" class="txt" data-note="ro">설명 보기</button></div>
+</section>
+
+<section class="scene ink w" id="le" data-t="소금에서 나온 비누 재료">
+  <h2>비누가 싸진 것은 소금 덕분이었다</h2>
+  <div class="mid"><div class="giant">1791</div></div>
+  <p class="lead">프랑스의 르블랑은 소금으로 탄산 나트륨을 만드는 방법에 특허를 받았다. 나무나 해초를 태운 재에서 얻던 염기를 공장에서 만들게 되었다.</p>
+  <div class="foot"><span class="grow"></span><button type="button" class="txt" data-note="le">설명 보기</button></div>
+</section>
+
+<section class="scene red w ask" data-q="a" data-t="문제: 비누와 pH"></section>
+
+<section class="scene" id="rx" data-t="몇 g씩 넣을까" data-g="15차시 · 약산성 세정제 만들기">
+  <h2 id="rxh" aria-live="polite"></h2>
+  <svg class="draw" id="rxs" viewBox="0 0 1200 330" role="img" aria-label="세정제 재료의 질량"></svg>
+  <label class="sl"><span>50 g</span><input type="range" id="rxi" min="50" max="600" step="10" aria-label="만들 세정제의 질량"><span>600 g</span></label>
+  <p class="line" id="rxt" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="rxp"></div><span class="grow"></span><button type="button" class="txt" data-note="rx">설명 보기</button></div>
+</section>
+
+<section class="scene" id="ad" data-t="pH 5에서 멈추기" data-wait="1100">
+  <h2 id="adh" aria-live="polite"></h2>
+  <svg class="draw" id="ads" viewBox="0 0 1200 420" role="img" aria-label="비눗물 비커와 pH 시험지"></svg>
+  <p class="line" id="adt" aria-live="polite"></p>
+  <div class="foot" id="adf"><button type="button" class="act">구연산 조금</button><button type="button" class="act">구연산 듬뿍</button><button type="button" class="act">비눗물 더 넣기</button><button type="button" class="txt">다시 하기</button><span class="grow"></span><button type="button" class="txt" data-note="ad">설명 보기</button></div>
+</section>
+
+<section class="scene yellow" id="pl" data-t="우리 세정제 소개하기">
+  <h2 class="huge" id="plh" aria-live="polite"></h2>
+  <svg class="draw" id="pls" viewBox="0 0 1200 340" role="img" aria-label="채워 넣을 세정제 이름표"></svg>
+  <p class="line" id="plt" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="plp"></div><span class="grow"></span><button type="button" class="txt" data-note="pl">설명 보기</button></div>
+</section>
+
+<section class="scene blue w" id="an" data-t="다시, 비누와 얼굴" data-wait="1300">
+  <h2 id="anh" aria-live="polite"></h2>
+  <svg class="draw" id="ans" viewBox="0 0 1200 400" role="img" aria-label="pH 9에서 5까지 10배씩 커지는 수소 이온 농도"></svg>
+  <p class="line" id="ant" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="anp"></div><span class="grow"></span><button type="button" class="txt" data-note="an">설명 보기</button></div>
+</section>
+
+<section class="scene" id="hb" data-t="염산 한 병으로 되짚기" data-g="16차시 · Ⅳ단원 마무리" data-wait="1100">
+  <p class="line" id="hbc"></p>
+  <h2 id="hbh" aria-live="polite"></h2>
+  <svg class="draw" id="hbs" viewBox="0 0 1200 350" role="img" aria-label="묽히기 전과 묽힌 뒤의 염산"></svg>
+  <p class="line" id="hbt" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="hbp"></div><button type="button" class="act" id="hbb"></button><span class="grow"></span><button type="button" class="txt" data-note="hb">설명 보기</button></div>
+</section>
+
+<section class="scene" id="na" data-t="더 넣으면 얼마나 더 오를까" data-wait="1100">
+  <h2 id="nah" aria-live="polite"></h2>
+  <svg class="draw" id="nas" viewBox="0 0 1200 390" role="img" aria-label="수산화 나트륨을 넣을 때 pH의 변화"></svg>
+  <p class="line" id="nat" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="nap"></div><button type="button" class="act" id="nab"></button><span class="grow"></span><button type="button" class="txt" data-note="na">설명 보기</button></div>
+</section>
+
+<section class="scene ox" id="ox" data-t="맞을까, 틀릴까"></section>
+
+<section class="scene red w ask" data-q="b" data-t="단원 문제: 농도와 pH"></section>
+
+<section class="scene red w ask" data-q="c" data-t="단원 문제: 중화 반응과 적정"></section>
+
+<section class="scene blue w" id="su" data-t="Ⅳ단원을 마치며">
+  <h2>보이지 않는 H⁺을 이렇게 세었다</h2>
+  <dl class="words">
+    <div><dt>몰농도</dt><dd>용액 1 L에 든 용질의 양(몰)으로 센다.</dd></div>
+    <div><dt>pH</dt><dd>H₃O⁺의 농도를 10의 거듭제곱으로 줄여 적는다.</dd></div>
+    <div><dt>중화 적정</dt><dd>OH⁻과 하나씩 짝을 지어 센다.</dd></div>
+  </dl>
+  <div class="foot"><p>「화학」 네 단원이 모두 끝났다.</p></div>
+</section>
+</main>
+<aside id="note" aria-label="설명"><button type="button" class="act" id="nx">닫기</button><div id="nt"></div></aside>
+<script>
+{
+/* ===== 공통 도구 ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const rnd=(i,j=0,k=0)=>{const x=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return x-Math.floor(x)};
+/* 장면이 채우는 곳. API[id]={init,fwd,back}: fwd·back은 장면 안에서 움직였으면 참, 더 갈 단계가 없으면 거짓 */
+const API={},QS={},OX={},NT={};
+/* 원자: 바탕색, 글자색, 원자량, 이름 */
+const AT={H:['#ffffff','#1d2429',1,'수소'],C:['#3a454c','#fff',12,'탄소'],N:['#2f63c8','#fff',14,'질소'],O:['#d23a26','#fff',16,'산소'],Na:['#7a5ab0','#fff',23,'나트륨'],Al:['#9aa7ae','#1d2429',27,'알루미늄'],S:['#f0c22e','#1d2429',32,'황'],Cl:['#2c9a58','#fff',35.5,'염소'],Ca:['#7a8a5f','#fff',40,'칼슘']};
+/* SVG 원자 하나 */
+const atom=(e,x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="${AT[e][0]}" stroke="#1d2429" stroke-width="3"/><text y="${r*.34}" text-anchor="middle" font-size="${r*.9}" font-weight="700" fill="${AT[e][1]}">${e}</text></g>`;
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹',subs=f=>f.replace(/(\d+)/g,'<sub>$1</sub>');
+const num=x=>(+x.toPrecision(4)).toLocaleString('ko-KR',{maximumFractionDigits:6});
+const split=x=>{const e=Math.floor(Math.log10(x));let m=+(x/10**e).toPrecision(4),k=e;if(m>=10){m/=10;k++}return[m,k]};
+/* 과학적 표기: sci는 HTML, sciU는 입력 칸과 SVG에 쓰는 글자 */
+const sci=x=>{if(x===0)return'0';if(x>=.001&&x<1e6)return num(x);const[m,e]=split(x);return`${m}×10<sup>${String(e).replace('-','−')}</sup>`};
+const sciU=x=>{if(x===0)return'0';if(x>=.001&&x<1e6)return num(x);const[m,e]=split(x);return`${m}×10${String(e).replace('-','⁻').replace(/\d/g,d=>SUPS[d])}`};
+/* 숫자와 단위가 줄 끝에서 갈라지지 않게 붙인다 */
+const nb=s=>s.replace(/(\d|몇) (g|kg|L|mL|몰|℃|cm|kJ|K|M)(?![a-zA-Z])/g,'$1\u00a0$2').replace(/(\d) : (?=\d)/g,'$1\u00a0:\u00a0');
+/* 받침에 맞는 조사: josa('물','을','를') → 물을 */
+const josa=(s,a,b)=>s+((s.charCodeAt(s.length-1)-44032)%28?a:b);
+/* 밑줄 고르기 단추를 만들고, 고른 것을 표시하는 함수를 돌려준다 */
+function picks(box,names,on){box.innerHTML=names.map((n,i)=>`<button type="button" aria-pressed="false" data-i="${i}">${n}</button>`).join('');
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)on(+b.dataset.i)});
+ return i=>[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+/* 큰 글자(.fit)가 화면 너비를 넘으면 그만큼만 줄인다 */
+function fit(e){e.style.fontSize='';const p=e.parentElement,cs=getComputedStyle(p),w=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),r=document.createRange();r.selectNodeContents(e);const n=r.getBoundingClientRect().width;if(n>w)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*w/n*.985+'px'}
+const fits=()=>$$('.fit,.ask .ans').forEach(e=>e.offsetParent&&fit(e));
+addEventListener('resize',()=>requestAnimationFrame(fits));document.fonts&&document.fonts.ready.then(fits);
+/* 화면에 보일 때만 움직이는 그림판. draw(g,너비,높이,시각). 돌려받은 함수는 단계가 바뀔 때마다 부른다 */
+function stage(id,draw){const s=$('#'+id),v=s.querySelector('canvas'),g=v.getContext('2d');let w=0,h=0,on=false;
+ const paint=t=>{g.globalAlpha=1;g.clearRect(0,0,w,h);draw(g,w,h,t)};
+ const sz=()=>{const d=Math.min(devicePixelRatio||1,2);w=s.clientWidth;h=s.clientHeight;v.width=w*d;v.height=h*d;g.setTransform(d,0,0,d,0,0);paint(performance.now())};
+ const tick=t=>{if(!on)return;paint(t);if(!still)requestAnimationFrame(tick)};
+ new ResizeObserver(sz).observe(s);
+ new IntersectionObserver(es=>{const x=es[es.length-1].isIntersecting;if(x&&!on){on=true;requestAnimationFrame(tick)}on=x}).observe(s);
+ return()=>{if(still)paint(performance.now()+1e5)}}
+/* 단계가 0..n-1인 장면의 fwd·back */
+const stepper=(get,set,n)=>({init:()=>set(0),fwd:()=>get()<n-1&&(set(get()+1),1),back:()=>get()>0&&(set(get()-1),1)});
+/* 위쪽 글자색을 장면에 맞춘다. 장면의 w를 도중에 바꿨으면 부른다 */
+function navTone(){const s=$$('.scene').find(s=>{const r=s.getBoundingClientRect();return r.top<=30&&r.bottom>30});if(s)$('#nav').classList.toggle('w',s.classList.contains('w'))}
+
+/* 빔 화면(가로 화면)만 맞춘다 */
+const INK='stroke="#1d2429" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"',INK6=INK.replace('"4"','"6"'),INK8=INK.replace('"4"','"8"');
+const L='text-anchor="start"',R='text-anchor="end"',M='text-anchor="middle"',DK=M+' fill="#1d2429"',RED='#c4301d',BLU='#0b5c96',SOL='#a9d4ea',YEL='#f0c22e';
+const tx=(x,y,s,t,o=M)=>`<text x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`,big=(x,y,s,t,o=M)=>`<text class="sy" x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`;
+const RUN={};const anim=(name,ms,f)=>{const id=RUN[name]=(RUN[name]||0)+1,t0=performance.now();if(still||!ms)return f(1);const go=()=>{if(RUN[name]!==id)return;const u=Math.min(1,(performance.now()-t0)/ms);f(u);if(u<1)requestAnimationFrame(go)};go()};
+const hs=t=>t.replace(/\](?=[가-힣])/g,']⁠').replace(/10(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(_,e)=>`10<sup>${[...e].map(c=>c==='⁻'?'−':SUPS.indexOf(c)).join('')}</sup>`);
+const say=(id,t)=>{$(id).innerHTML=hs(nb(t))};
+const ten=k=>`10<tspan font-size="62%" dy="-.62em">${String(k).replace('-','−')}</tspan><tspan dy=".384em"> M</tspan>`;
+const mixc=(a,b,u)=>{const h=x=>[1,3,5].map(j=>parseInt(x.slice(j,j+2),16)),p=h(a),q=h(b);return`rgb(${p.map((v,j)=>Math.round(lerp(v,q[j],u))).join()})`};
+/* pH 시험지의 색: 4~9를 어림해 정했다 */
+const PCOL=['#f07f2e','#f5b02e','#e9d93a','#63b04d','#2f9a92','#2f6fc0'],pcol=p=>{const x=clamp(p,4,9)-4,k=Math.min(4,Math.floor(x));return mixc(PCOL[k],PCOL[k+1],x-k)};
+
+/* ===== 세수하면 왜 얼굴이 당길까 ===== */
+let guess=-1;
+{let i=0;const NM=['물이 차가워서','비누가 염기성이라서','거품이 남아서'],mark=picks($('#sop'),NM,k=>{guess=k;mark(k);draw()});
+ const X=p=>60+(p-3)*120;
+ const draw=()=>{$('#soh').textContent=i?'피부는 약산성, 비누는 염기성이다':'비누로 세수하면 왜 얼굴이 당길까?';$('#sob').textContent=i?'처음으로':'pH 비교하기';$('#sop').hidden=!!i;say('#sot',i?'염기성 비눗물은 피부 겉의 약산성 막을 흐트러뜨린다. 그래서 피부가 물기를 잃기 쉽다.':guess<0?'까닭을 하나 골라 보자.':`예상은 ‘${NM[guess]}’이다. 피부와 비누의 pH를 비교해 보자.`);
+  $('#sos').innerHTML=i?`${[3,4,5,6,7,8,9,10,11].map(p=>`<rect x="${X(p)}" y="170" width="120" height="76" fill="${pcol(p)}" ${INK}/>${tx(X(p)+60,290,36,p)}`).join('')}${big(X(4)+120,60,62,'피부')}${tx(X(4)+120,108,34,'pH 4~5')}<path d="M${X(4)+10} 156 V134 H${X(6)-10} V156" fill="none" ${INK6}/>${big(X(8)+180,60,62,'비누')}${tx(X(8)+180,108,34,'pH 8~10')}<path d="M${X(8)+10} 156 V134 H${X(11)-10} V156" fill="none" ${INK6}/>`
+  :`<g transform="rotate(-8 330 220)"><rect x="130" y="130" width="400" height="190" rx="70" fill="#fff" ${INK8}/>${big(330,250,80,'비누',DK)}</g>${[[520,90,44],[600,170,28],[590,60,18],[100,90,26],[660,90,20]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${INK}/>`).join('')}<circle cx="930" cy="190" r="150" fill="#f6d7bd" ${INK8}/><path d="M862 160 q18 -18 36 0 M962 160 q18 -18 36 0 M880 262 q50 -34 100 0" fill="none" ${INK8}/><path d="M800 190 h34 M806 224 l30 -8 M1026 190 h34 M1024 216 l30 8" stroke="${RED}" stroke-width="7" stroke-linecap="round"/>`};
+ $('#sob').onclick=()=>{i=1-i;draw()};API.so=stepper(()=>i,k=>{i=k;draw()},2)}
+
+/* ===== 비누가 기름때를 떼는 법 ===== */
+{let i=0,cur=0;const T=[['물만으로는 기름때가 떨어지지 않는다','물과 기름은 서로 섞이지 않는다.'],['비누 입자는 한쪽은 물, 한쪽은 기름과 친하다','긴 꼬리가 기름때에 박히고, 둥근 머리는 물 쪽을 향한다.'],['둘러싸인 기름때가 물로 떨어져 나온다','이렇게 물과 기름을 섞이게 하는 물질을 계면 활성제라고 한다.']],mark=picks($('#mip'),['물만','비누 넣기','헹구기'],k=>set(k));
+ const N=13;const pic=c=>{const a=clamp(c,0,1),b=clamp(c-1,0,1),s=smooth(0,1,b),cx=430,cy=lerp(318,160,s),rx=lerp(150,92,s),ry=lerp(58,92,s);let t='';
+  for(let k=0;k<N;k++){const th=lerp(Math.PI+(k+.5)/N*Math.PI,k/N*Math.PI*2-Math.PI,s),ex=cx+Math.cos(th)*rx,ey=cy+Math.sin(th)*ry,ox=Math.cos(th),oy=Math.sin(th),sx=120+rnd(k,4)*700,sy=30+rnd(k,8)*130,e=smooth(0,1,a),hx=lerp(sx,ex+ox*46,e),hy=lerp(sy,ey+oy*46,e),an=lerp(rnd(k,2)*6.3,th,e);t+=`<g opacity="${a}"><path d="M${hx} ${hy} L${hx-Math.cos(an)*78} ${hy-Math.sin(an)*78}" stroke="${YEL}" stroke-width="7" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="15" fill="#fff" ${INK}/></g>`}
+  $('#mis').innerHTML=`<rect x="20" y="0" width="830" height="322" fill="#2f7db5"/><rect x="20" y="322" width="830" height="66" fill="#f6d7bd"/>${tx(60,366,34,'피부',L+' fill="#1d2429"')}${tx(60,48,34,'물',L+' fill="#fff"')}<clipPath id="mik"><rect x="20" y="0" width="830" height="322"/></clipPath><g clip-path="url(#mik)"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#8a6a2a"/>${t}</g>${tx(cx,lerp(306,172,s),34,'기름때',M+' fill="#fff" stroke="#8a6a2a" stroke-width="12" stroke-linejoin="round" paint-order="stroke"')}<g opacity="${a}"><circle cx="930" cy="110" r="24" fill="#fff" ${INK}/><path d="M930 134 V330" stroke="${YEL}" stroke-width="12" stroke-linecap="round"/>${tx(980,122,36,'물과 친함',L)}${tx(980,260,36,'기름과 친함',L)}</g>`};
+ const set=k=>{const f=cur;i=k;mark(k);$('#mih').textContent=T[k][0];say('#mit',T[k][1]);anim('mi',Math.abs(f-k)>.01?1200:0,u=>{cur=u===1?k:lerp(f,k,u);pic(cur)})};API.mi=stepper(()=>i,set,3)}
+
+/* ===== 재료마다 맡은 일 ===== */
+{const NM=['때를 뗀다','촉촉하게 한다','상하지 않게 한다','pH를 맞춘다'],JOB=['계면 활성제','보습제','보존제','산도 조절제'],D=[['구연산',3,'산성 물질이다. 염기성인 비눗물의 pH를 낮춘다.'],['글리세린',1,'물을 붙잡아 두어 피부가 마르지 않게 한다.'],['코코넛 물비누',0,'기름때를 둘러싸 물에 섞이게 한다.'],['헥세인다이올',2,'세균과 곰팡이가 늘지 못하게 막는다. 보습제 구실도 한다.']],st=D.map(()=>-1);let i=0;const mark=picks($('#rop'),NM,k=>{st[i]=k;draw()});
+ const solved=k=>st[k]===9||st[k]===D[k][1];
+ const draw=()=>{const[q,r,s]=D[i],o=st[i],ok=solved(i);mark(o===9?r:o);$('#roc').textContent=`무슨 일을 맡을까?  ${i+1} / ${D.length}`;$('#roh').textContent=q;$('#rob').textContent=i<3?'다음 재료':'처음 재료로';say('#rot',o===-1?'맡은 일을 골라 보자.':ok?(o===9?'':'맞혔다. ')+s:i===3&&o===1?'맞는 말이다. 하지만 글리세린이 이미 맡았다. 더 중요한 일이 하나 남았다.':'아쉽다. 다른 일을 골라 보자.');
+  $('#ros').innerHTML=JOB.map((j,k)=>{const d=D.findIndex((x,n)=>x[1]===k&&solved(n)),x=20+k*270,now=ok&&k===r;return`<rect x="${x}" y="70" width="270" height="166" fill="${now?YEL:d>=0?SOL:'#fff'}"/>${k?`<path d="M${x} 70 V236" ${INK} stroke-dasharray="4 14"/>`:''}${tx(x+135,44,38,j,DK)}${d>=0?big(x+135,170,D[d][0].length>5?40:50,D[d][0],DK):big(x+135,182,78,'?',M+' fill="#8b97a0"')}`}).join('')+`<rect x="20" y="70" width="1080" height="166" rx="14" fill="none" ${INK8}/><rect x="1100" y="118" width="34" height="70" fill="#fff" ${INK8}/><rect x="1134" y="104" width="50" height="98" rx="8" fill="${RED}" ${INK8}/>`};
+ $('#rob').onclick=()=>{if(i===3){i=0;st.fill(-1)}else i++;draw()};
+ API.ro={init:draw,fwd:()=>{if(!solved(i))st[i]=9;else if(i<3)i++;else return;draw();return 1},back:()=>{if(st[i]!==-1)st[i]=-1;else if(i)i--;else return;draw();return 1}}}
+
+/* ===== 몇 g씩 넣을까: 90 : 9 : 6 : 195 ===== */
+{let g=300;const P=[['코코넛 물비누',90,YEL],['글리세린',9,'#e58b6d'],['헥세인다이올',6,RED],['물',195,SOL]],V=[300,100,600],sl=$('#rxi'),f1=v=>(Math.round(v*10)/10).toString(),mark=picks($('#rxp'),['300 g','100 g','600 g'],k=>set(V[k]));
+ const set=v=>{g=v;sl.value=v;mark(V.indexOf(v));$('#rxh').textContent=`세정제 ${v} g을 만들려면`;say('#rxt',v===300?'재료의 비율은 90 : 9 : 6 : 195이다. 만들 양이 달라져도 이 비율은 같다.':`300 g일 때의 ${f1(v/300*100)}%이다. 모든 재료를 같은 비율로 ${v<300?'줄인다':'늘린다'}.`);let y=0;
+  $('#rxs').innerHTML=P.map(([n,a,c],k)=>{const w=Math.max(6,v*a/300*700/390),yy=8+k*82;return`${tx(0,yy+46,38,n,L)}<rect x="270" y="${yy}" width="${w}" height="62" fill="${c}" ${INK}/>${big(270+w+22,yy+49,54,f1(v*a/300)+' g',L)}`}).join('')};
+ sl.oninput=()=>set(+sl.value);API.rx={init:()=>set(300),fwd:()=>{if(g===300)set(100);else if(g!==600)set(600);else return;return 1},back:()=>{if(g===600)set(100);else if(g!==300)set(300);else return;return 1}}}
+
+/* ===== pH 5에서 멈추기: a는 넣은 구연산(조금 = 1), pH는 보기로 정한 값 ===== */
+{const P=[9,8.6,8.1,7.5,6.8,6.2,5.7,5.3,5,4.7,4.5,4.3,4.2,4.1,4],S=[0,4,6,7,8];let a=0,cur=0;const B=$$('#adf .act'),re=$('#adf .txt'),ph=x=>{const k=Math.min(P.length-2,Math.floor(x));return lerp(P[k],P[k+1],x-k)},Y=p=>40+(9-p)*62;
+ const pic=(x,u,up)=>{const p=ph(x),c=pcol(p);$('#ads').innerHTML=`<path d="M60 150 V396 H420 V150Z" fill="#eef6fa"/>${Array.from({length:22},(_,k)=>`<circle cx="${78+(k%11)*32.5}" cy="${148-Math.floor(k/11)*20+rnd(k,5)*10}" r="${13+rnd(k,7)*9}" fill="#fff" stroke="#8fb2c4" stroke-width="2"/>`).join('')}${up&&u<1?Array.from({length:8},(_,k)=>`<rect x="${170+rnd(k,1)*130}" y="${lerp(10+rnd(k,2)*40,330,clamp(u*1.3-rnd(k,3)*.3,0,1))}" width="13" height="13" fill="#fff" ${INK} opacity="${1-u*.8}"/>`).join(''):''}<path d="M44 80 H60 V396 H420 V80 H436" fill="none" ${INK8}/><rect x="300" y="10" width="46" height="300" fill="#fffbe8" ${INK}/><rect x="302" y="190" width="42" height="118" fill="${c}"/>
+  ${[9,8,7,6,5,4].map(q=>`<rect x="560" y="${Y(q)-31}" width="90" height="62" fill="${pcol(q)}"/>${tx(545,Y(q)+13,36,q,R)}`).join('')}<rect x="560" y="9" width="90" height="372" fill="none" ${INK6}/><rect x="551" y="${Y(5)-31}" width="108" height="62" fill="none" stroke="${RED}" stroke-width="8"/><path d="M664 ${Y(p)} l34 -22 v44Z" fill="#1d2429"/>${tx(1190,80,42,'pH 시험지',R)}${big(1190,240,170,(Math.round(p*10)/10).toFixed(1),R)}`};
+ const set=n=>{n=clamp(n,0,14);const f=cur,up=n>f;a=n;const p=P[n],ok=p>=4.7&&p<=5;B[0].disabled=B[1].disabled=n>=14;B[2].disabled=!n;
+  $('#adh').textContent=!n?'비눗물은 pH 9이다. pH 5로 맞춰 보자':ok?'pH가 5쯤이다. 여기서 멈춘다':p<4.7?'지나쳤다. 너무 시어졌다':p>7.4?'아직 염기성이다':p>6.5?'중성 가까이 왔다':'약산성이 되었다. 조금만 더';
+  say('#adt',!n?'구연산을 넣고, 녹이고, pH 시험지로 확인하기를 되풀이한다.':ok?'피부와 비슷한 약산성이다. 조금씩 넣고 자주 확인한 덕분이다.':p<4.7?'비눗물을 더 넣으면 되돌릴 수 있다. 그만큼 재료를 더 쓰게 된다.':p>7.4?'구연산의 H⁺이 비눗물의 OH⁻을 없애고 있다.':'목표가 가까우면 조금씩 넣는다.');anim('ad',f===n?0:900,u=>{cur=u===1?n:lerp(f,n,u);pic(cur,u,up)})};
+ B[0].onclick=()=>set(a+1);B[1].onclick=()=>set(a+4);B[2].onclick=()=>set(a-1);re.onclick=()=>set(0);
+ API.ad={init:()=>{cur=0;set(0)},fwd:()=>{const n=S.find(x=>x>a);if(n===undefined)return;set(n);return 1},back:()=>{if(!a)return;set([...S].reverse().find(x=>x<a));return 1}}}
+
+/* ===== 우리 세정제 소개하기 ===== */
+{let i=0;const T=[['이름과 쓸 곳을 정하자','손, 얼굴, 머리 가운데 어디에 쓸까? 이름만 듣고도 알 수 있게 짓는다.'],['재료마다 까닭을 적자','넣은 재료가 맡은 일을 한 줄씩 말할 수 있어야 한다.'],['pH를 어떻게 맞췄는지 보이자','처음 pH, 넣은 구연산의 질량, 마지막 pH를 적는다.'],['다음에 고칠 점을 말하자','좋은 점 하나와 아쉬운 점 하나를 솔직하게 소개한다.']],mark=picks($('#plp'),['이름','재료','pH','고칠 점'],k=>set(k));
+ const set=k=>{i=k;mark(k);$('#plh').textContent=T[k][0];say('#plt',T[k][1]);const F=['이름','쓸 곳','재료와 맡은 일','pH','고칠 점'],on=[[0,1],[2],[3],[4]][k];
+  $('#pls').innerHTML=`<path d="M70 70 Q70 46 94 46 H230 V14 H300 V46 H436 Q460 46 460 70 V316 Q460 332 444 332 H86 Q70 332 70 316Z" fill="#fff" ${INK8}/><rect x="100" y="104" width="330" height="170" fill="${SOL}" ${INK6}/>${big(265,212,60,'우리 모둠',DK)}`+F.map((f,j)=>{const y=10+j*66,h=on.includes(j);return`${h?`<rect x="530" y="${y}" width="660" height="58" fill="#fff"/>`:''}${tx(550,y+42,36,f,L)}${j===3?tx(1170,y+42,36,'처음 ___ → 마지막 ___',R):`<path d="M${j===2?820:700} ${y+46} H1170" stroke="#1d2429" stroke-width="3"/>`}`}).join('')};API.pl=stepper(()=>i,set,4)}
+
+/* ===== 다시, 비누와 얼굴 ===== */
+{let i=0,cur=0;const T=[['비눗물의 H₃O⁺ 농도는 10⁻⁹ M이다','pH가 9이기 때문이다. 25 ℃에서 생각한다.'],['pH가 1 작아질 때마다 10배가 된다','9에서 5까지 네 칸이다. 10을 네 번 곱한다.'],['pH 5인 피부에는 H₃O⁺이 1만 배 많다','']],mark=picks($('#anp'),['비누','네 칸','답하기'],k=>set(k));
+ const pic=c=>{let t='';for(let k=0;k<5;k++){const o=k===0?1:clamp(c*4-k+1,0,1),x=40+k*160,h=46+k*58,y=330-h;t+=`<g opacity="${o}"><rect x="${x}" y="${y}" width="146" height="${h}" fill="${pcol(9-k)}"/>${big(x+73,y-16,46,ten(-(9-k)))}${tx(x+73,374,36,'pH '+(9-k))}</g>`}$('#ans').innerHTML=t+(i===2?big(1190,200,100,'1만 배',R)+tx(1190,270,40,'10 × 10 × 10 × 10',R):i===1&&c===1?big(1190,200,96,'×10씩',R):'')};
+ const set=k=>{const f=cur,to=k?1:0;i=k;mark(k);$('#anh').innerHTML=hs(T[k][0]);say('#ant',k===2?(guess<0?'':guess===1?'처음 예상이 맞았다. ':'처음 예상과 달랐다. ')+'염기성 비눗물이 이 약산성 막을 흐트러뜨리고 기름기도 씻어 내서 얼굴이 당긴다.':T[k][1]);anim('an',f===to?0:1100,u=>{cur=u===1?to:lerp(f,to,u);pic(cur)})};API.an=stepper(()=>i,set,3)}
+
+/* ===== 염산 한 병으로 되짚기 ===== */
+{const D=[['염화 수소의 양(몰)은?',0,'0.01몰','0.01몰','물만 넣었으므로 용질의 양은 그대로이다. 0.1 M × 0.1 L = 0.01몰이다.'],['몰농도는?',1,'0.1 M','0.01 M','0.01몰 ÷ 1 L = 0.01 M이다. 부피가 10배라서 농도는 10분의 1이 된다.'],['pH는?',1,'1.0','2.0','H₃O⁺ 농도가 10분의 1이 되면 pH는 1만큼 커진다.'],['모두 중화하는 데 드는 0.1 M 수산화 나트륨 수용액은?',0,'100 mL','100 mL','중화할 H⁺의 양이 그대로이므로 드는 양도 같다.']],st=D.map(()=>-1);let i=0;const mark=picks($('#hbp'),['그대로이다','달라진다'],k=>{st[i]=k;draw()});
+ const BK=(x,w,h,f,c)=>`<rect x="${x}" y="${300-h*f}" width="${w}" height="${h*f}" fill="${c}"/><path d="M${x-12} ${300-h} H${x} V300 H${x+w} V${300-h} H${x+w+12}" fill="none" ${INK8}/>`;
+ const draw=()=>{const[q,r,v,w,s]=D[i],o=st[i],ok=o===9||o===r;mark(o===9?r:o);$('#hbc').textContent=`0.1 M 염산 100 mL에 물을 넣어 1 L로 묽혔다  ${i+1} / ${D.length}`;$('#hbh').textContent=q;$('#hbb').textContent=i<3?'다음 물음':'처음 물음으로';say('#hbt',o===-1?'묽히면 달라질까, 그대로일까?':ok?(o===9?'':'맞혔다. ')+s:'아쉽다. 물은 무엇을 바꾸고 무엇을 그대로 둘까?');
+  $('#hbs').innerHTML=BK(60,120,120,.75,'#f3a191')+BK(640,260,280,.8,'#f9d9d2')+`<path d="M480 230 H570 M548 210 L572 230 L548 250" fill="none" ${INK8}/>${tx(120,344,36,'100 mL')}${tx(770,344,36,'1 L')}${big(325,250,v.length>5?56:64,v)}${big(1060,250,w.length>5?56:64,ok?w:'?',`${M} fill="${ok?RED:'#8b97a0'}"`)}`};
+ $('#hbb').onclick=()=>{if(i===3){i=0;st.fill(-1)}else i++;draw()};
+ API.hb={init:draw,fwd:()=>{if(st[i]!==9&&st[i]!==D[i][1])st[i]=9;else if(i<3)i++;else return;draw();return 1},back:()=>{if(st[i]!==-1)st[i]=-1;else if(i)i--;else return;draw();return 1}}}
+
+/* ===== 더 넣으면 얼마나 더 오를까 ===== */
+{let i=0,g=-1,cur=7;const T=[['물 1 L의 pH는 7이다','수산화 나트륨을 0.01몰 넣으면 어떻게 될까?','0.01몰 넣기'],['0.01몰에 pH가 5나 올랐다','이번에는 0.09몰을 더 넣는다. 9배나 되는 양이다. pH는 얼마나 더 오를까?','0.09몰 더 넣기'],['9배를 더 넣었는데 1만 올랐다','모두 0.1몰이다. OH⁻의 농도가 10배가 되어야 pH가 1 커진다.','처음으로']],V=[7,12,13],mark=picks($('#nap'),['1만큼','5만큼','9만큼'],k=>{g=k;mark(k)});const X=p=>60+p*77;
+ const pic=p=>{$('#nas').innerHTML=`<rect x="${X(0)}" y="180" width="${X(14)-X(0)}" height="86" fill="#fff" ${INK6}/><rect x="${X(0)}" y="180" width="${X(p)-X(0)}" height="86" fill="${BLU}"/>${i===2?`<rect x="${X(12)}" y="180" width="${X(p)-X(12)}" height="86" fill="${RED}"/>`:''}<rect x="${X(0)}" y="180" width="${X(14)-X(0)}" height="86" fill="none" ${INK6}/>${Array.from({length:15},(_,k)=>tx(X(k),316,34,k)).join('')}${big(X(p),150,96,(Math.round(p*10)/10).toFixed(1))}${tx(60,382,36,`넣은 수산화 나트륨: 모두 ${['0몰','0.01몰','0.1몰'][i]}`,L)}`};
+ const set=k=>{const f=cur;if(!k){g=-1;mark(-1)}i=k;$('#nah').textContent=T[k][0];say('#nat',(k===2&&g>=0?(g===0?'예상이 맞았다. ':'예상과 달랐다. '):'')+T[k][1]);$('#nab').textContent=T[k][2];$('#nap').hidden=k!==1;anim('na',f===V[k]?0:900,u=>{cur=u===1?V[k]:lerp(f,V[k],smooth(0,1,u));pic(cur)})};$('#nab').onclick=()=>set((i+1)%3);API.na=stepper(()=>i,set,3)}
+
+OX.ox=[['1 M 수용액을 만들려면 물 1 L에 용질 1몰을 넣으면 된다.','X','용질을 녹인 뒤 물을 더해 용액 전체가 1 L가 되게 한다.'],
+ ['중성인 수용액에는 H₃O⁺이 없다.','X','H₃O⁺과 OH⁻의 농도가 같은 것이지 없는 것이 아니다.'],
+ ['pH 3인 용액은 pH 5인 용액보다 H₃O⁺ 농도가 100배 크다.','O','pH가 2만큼 작으므로 10 × 10 = 100배이다.'],
+ ['25 ℃에서 염산을 묽히면 OH⁻의 농도는 커진다.','O','두 이온 농도의 곱이 일정하므로 H₃O⁺ 농도가 작아지면 OH⁻ 농도는 커진다.'],
+ ['산과 염기의 종류가 바뀌면 중화 반응의 알짜 이온 반응식도 바뀐다.','X','강산과 강염기라면 늘 H⁺ + OH⁻ → H₂O이다.'],
+ ['중화 적정에서 농도를 모르는 용액의 부피는 몰라도 된다.','X','농도를 계산하려면 부피를 정확히 알아야 한다. 그래서 피펫을 쓴다.']];
+QS.a=[{q:'피부 크림의 pH는 5, 물비누의 pH는 8이다. H₃O⁺ 농도는 크림이 몇 배 클까?',a:'1000배',s:'pH 차이가 3이므로 10 × 10 × 10 = 1000이다.'},
+ {q:'염기성 비눗물에 구연산을 조금 넣으면 pH는?',c:['커진다','작아진다','그대로이다'],r:1,s:'구연산의 H⁺이 OH⁻을 중화해 pH가 작아진다.'},
+ {q:'25 ℃에서 pH 9인 비눗물의 OH⁻ 농도는 몇 M일까?',a:'10⁻⁵ M',s:'H₃O⁺이 10⁻⁹ M이고 두 농도의 곱이 10⁻¹⁴이므로 OH⁻은 10⁻⁵ M이다.'}];
+QS.b=[{q:'수산화 나트륨 2 g을 녹여 500 mL로 만들었다. 몇 M일까?',g:'수산화 나트륨의 화학식량은 40이다.',a:'0.1 M',s:'2 g ÷ 40 g/몰 = 0.05몰이다. 0.05몰 ÷ 0.5 L = 0.1 M이다.'},
+ {q:'0.5 M 포도당 수용액 200 mL에 든 포도당은 몇 g일까?',g:'포도당의 분자량은 180이다.',a:'18 g',s:'0.5 M × 0.2 L = 0.1몰이다. 0.1몰 × 180 g/몰 = 18 g이다.'},
+ {q:'25 ℃에서 0.001 M 염산의 pH와 OH⁻ 농도는?',c:['3.0, 10⁻³ M','3.0, 10⁻¹¹ M','11.0, 10⁻¹¹ M'],r:1,s:'H₃O⁺이 10⁻³ M이므로 pH는 3.0이고, OH⁻은 10⁻¹⁴ ÷ 10⁻³ = 10⁻¹¹ M이다.'}];
+QS.c=[{q:'0.1 M 염산 30 mL와 0.1 M 수산화 나트륨 수용액 20 mL를 섞었다. 남은 H⁺은 몇 몰일까?',a:'0.001몰',s:'H⁺ 0.003몰에서 OH⁻ 0.002몰만큼 중화되고 0.001몰이 남는다.'},
+ {q:'0.05 M 황산 수용액 40 mL를 중화하는 0.1 M 수산화 나트륨 수용액은 몇 mL일까?',c:['20 mL','40 mL','80 mL'],r:1,s:'황산은 2가 산이다. 2 × 0.05 × 40 = 1 × 0.1 × 40이다.'},
+ {q:'식초 5 mL를 적정하는 데 0.2 M 수산화 나트륨 표준 용액 20 mL가 들었다. 아세트산은 몇 M일까?',a:'0.8 M',s:'x × 5 = 0.2 × 20이므로 x = 0.8이다.'},
+ {q:'뷰렛을 증류수로만 헹구고 젖은 채 적정했다. 구한 산의 농도는?',c:['실제보다 작다','실제와 같다','실제보다 크다'],r:2,s:'표준 용액이 묽어져 더 많이 들어가고, 그만큼 산의 농도가 크게 계산된다.'}];
+for(const k in QS)for(const q of QS[k]){for(const f of['q','a','s'])if(q[f])q[f]=hs(q[f]);if(q.c)q.c=q.c.map(hs)}OX.ox.forEach(x=>{x[2]=hs(x[2])});
+
+/* ===== 설명 보기 ===== */
+NT.so='<h3>당기는 까닭은 하나가 아니다</h3><p>피부 겉에는 기름과 땀이 섞인 얇은 막이 있고 pH는 4~5쯤이다. 염기성 비누는 이 막을 흐트러뜨린다. 비누가 피부의 기름기까지 씻어 내는 것도 당기는 까닭이다.</p><h3>시간이 지나면</h3><p>대개 피부는 몇 시간 안에 다시 약산성으로 돌아온다. 사람마다, 제품마다 다르다.</p>';
+NT.mi='<h3>그림</h3><p>실제 입자는 기름때보다 훨씬 작고 수가 많다. 알아보기 쉽게 크게, 적게 그렸다.</p><h3>비누는 왜 염기성일까</h3><p>비누는 기름과 수산화 나트륨 같은 강염기로 만든다. 만들어진 비누도 물에 녹으면 염기성을 띤다.</p>';
+NT.ro='<h3>겹치는 일</h3><p>한 재료가 두 가지 일을 하기도 한다. 헥세인다이올은 보존과 보습을 함께 돕는다.</p><h3>구연산</h3><p>레몬의 신맛을 내는 물질로, 시트르산이라고도 한다.</p><h3>성분표 보기</h3><p>집에 있는 세정제의 뒷면에서 네 가지 일을 맡은 성분을 찾아보자.</p>';
+NT.le='<h3>르블랑 공정</h3><p>소금에 황산을 넣고 석회석, 숯과 함께 구워 탄산 나트륨을 얻었다. 비누와 유리 공장이 크게 늘었다.</p><h3>남은 문제</h3><p>이 방법은 염화 수소 기체를 많이 내보내 둘레의 숲과 밭을 망가뜨렸다. 뒤에 오염이 적은 방법으로 바뀌었다.</p>';
+NT.rx='<h3>비율의 근거</h3><p>교과서에 실린 천연 물비누 만들기의 질량이다. 구연산과 향료는 조금만 넣으므로 계산에서 뺐다.</p><h3>순서</h3><p>물비누에 향료를 섞고, 글리세린과 헥세인다이올을 넣어 섞은 뒤 물을 넣는다. 구연산은 마지막에 조금씩 넣는다.</p>';
+NT.ad='<h3>누르는 방법</h3><p>‘다음’을 누르면 알맞은 양을 차례로 넣어 pH 5에서 멈춘다. 일부러 ‘듬뿍’을 여러 번 눌러 지나쳐 보아도 좋다.</p><h3>정한 값</h3><p>pH가 내려가는 정도는 보기로 정한 값이다. 실제로는 물비누의 종류와 양에 따라 다르다.</p><h3>실제로 할 때</h3><p>물비누에 따라 산성이 되면 뿌옇게 흐려지거나 덩어리가 생길 수 있다. 적은 양으로 먼저 시험한다. 구연산 가루가 눈에 들어가지 않게 보안경을 쓴다. 만든 세정제는 팔 안쪽에 조금 발라 보고, 따갑거나 붉어지면 바로 씻어 낸다.</p>';
+NT.pl='<h3>서로 평가할 때</h3><p>pH를 맞춘 방법을 설명했는가, 재료를 고른 까닭이 있는가, 만드는 순서가 분명한가, 좋은 점과 아쉬운 점을 함께 말했는가를 본다.</p><h3>환경도 생각하기</h3><p>쓸 만큼만 만들고, 남은 것을 한꺼번에 버리지 않는다.</p>';
+NT.an='<h3>계산</h3><p>10<sup>−5</sup> M ÷ 10<sup>−9</sup> M = 10<sup>4</sup>, 곧 1만이다.</p><h3>무엇을 비교했나</h3><p>비누는 pH 9, 피부는 pH 5로 잡았다. 실제 값은 비누 8~10, 피부 4~5 안팎으로 퍼져 있어 배수도 달라진다.</p>';
+NT.hb='<h3>한 줄로 이으면</h3><p>양(몰)은 그대로이고, 농도와 pH는 달라진다. 중화에 필요한 양은 농도가 아니라 양(몰)이 정한다.</p><h3>조건</h3><p>25 ℃에서 염화 수소가 물에 녹아 모두 이온이 된다고 본다.</p>';
+NT.na='<h3>계산</h3><p>0.01 M이면 pOH는 2.0, pH는 12.0이다. 0.1 M이면 pOH는 1.0, pH는 13.0이다.</p><h3>가정</h3><p>25 ℃이고, 수산화 나트륨을 넣어도 부피가 1 L 그대로라고 본다.</p>';
+
+/* ===== 문제: <section class="scene red w ask" data-q="키" data-t="목차 이름"></section> ===== */
+$$('.ask').forEach(sec=>{const Q=QS[sec.dataset.q],st=Q.map(()=>({open:false,pick:-1}));let i=0;sec.id=sec.id||'q'+sec.dataset.q;
+ const draw=()=>{const q=Q[i],o=st[i],len=q.q.replace(/<[^>]+>/g,'').length;
+  sec.classList.toggle('open',o.open||!!q.c);sec.style.setProperty('--q',len<22?'13vmin':len<30?'11vmin':'9.5vmin');
+  /* 점수는 보기 문제를 모두 직접 골랐을 때만 보인다. '다음'으로 정답만 넘겼으면 세지 않는다 */
+  const mc=Q.map((x,k)=>k).filter(k=>Q[k].c),score=mc.length>1&&mc.every(k=>st[k].pick>=0)?`${mc.length}문제 가운데 ${mc.filter(k=>st[k].pick===Q[k].r).length}문제를 맞혔다.`:'';
+  sec.innerHTML=`<h2>${nb(q.q)}</h2>${q.g?`<p class="given">${nb(q.g)}</p>`:''}`
+   +(q.c?`<div class="ch">${q.c.map((c,k)=>`<button type="button" data-c="${k}" ${o.open?'disabled':''} class="${o.open?(k===q.r?'yes':k===o.pick?'no':''):''}">${k+1}. ${nb(c)}</button>`).join('')}</div>${o.open?`<p class="sol">${nb(q.s)}</p>`:''}`
+   :o.open?`<p class="ans">${nb(q.a)}</p><p class="sol">${nb(q.s)}</p>`:'')
+   +`<div class="foot"><button type="button" class="act" data-a="t">${o.open?(q.c?'다시 풀기':'정답 가리기'):'정답 보기'}</button>${Q.length>1?`<button type="button" class="txt" data-a="p" ${i?'':'hidden'}>이전 문제</button><button type="button" class="txt" data-a="n" ${i<Q.length-1?'':'hidden'}>다음 문제</button><span class="cnt">${i+1} / ${Q.length}</span>`:''}<span class="grow"></span><span>${score}</span></div>`;
+  const a=sec.querySelector('.ans');if(a)fit(a)};
+ sec.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=b.dataset.a;
+  if(b.dataset.c)st[i]={open:true,pick:+b.dataset.c};else if(was==='t')st[i]={open:!st[i].open,pick:-1};else i+=was==='n'?1:-1;
+  draw();const f=was&&sec.querySelector(`[data-a="${was}"]:not([hidden])`)||sec.querySelector('[data-a="n"]:not([hidden])')||sec.querySelector('[data-a=t]');f&&f.focus({preventScroll:true})});
+ API[sec.id]={init:draw,fwd:()=>{if(!st[i].open)st[i].open=true;else if(i<Q.length-1)i++;else return;draw();return 1},back:()=>{if(st[i].open&&!Q[i].c)st[i].open=false;else if(i>0)i--;else return;draw();return 1}}});
+
+/* ===== O X: <section class="scene ox" id="ox" data-t="맞을까, 틀릴까"></section> ===== */
+$$('.ox').forEach(sec=>{const X=OX[sec.id],st=X.map(()=>null);let i=0;
+ sec.innerHTML='<h2 aria-live="polite"></h2><div class="oxn"><span></span><button type="button" class="txt" data-d="-1">이전 문장</button><button type="button" class="txt" data-d="1">다음 문장</button></div><div class="oxb"><button type="button" data-v="O"><b>O</b><span></span></button><button type="button" data-v="X"><b>X</b><span></span></button></div>';
+ const q=s=>sec.querySelector(s),B=[...sec.querySelectorAll('.oxb button')];
+ const draw=()=>{const x=X[i],o=st[i];q('h2').innerHTML=nb(x[0]);q('.oxn span').textContent=`${i+1} / ${X.length}`;q('[data-d="-1"]').hidden=i===0;q('[data-d="1"]').hidden=i===X.length-1;
+  B.forEach(b=>{const y=b.dataset.v===x[1];b.disabled=!!o;b.className=o?(y?'yes':'out'):'';b.querySelector('span').innerHTML=o?`<strong>${o==='-'?'정답은 '+x[1]:o===x[1]?'맞혔다':'아쉽다, 정답은 '+x[1]}</strong>${nb(x[2])}`:''})};
+ B.forEach(b=>b.onclick=()=>{st[i]=b.dataset.v;draw()});sec.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{i+=+b.dataset.d;draw()});
+ API[sec.id]={init:draw,fwd:()=>{if(!st[i])st[i]='-';else if(i<X.length-1)i++;else return;draw();return 1},back:()=>{if(st[i])st[i]=null;else if(i>0)i--;else return;draw();return 1}}});
+
+/* ===== 설명 칸 ===== */
+const note=$('#note');let opener=null;
+function shut(){if(note.classList.contains('on')){note.classList.remove('on');opener&&opener.focus({preventScroll:true})}}
+$$('[data-note]').forEach(b=>b.onclick=()=>{opener=b;$('#nt').innerHTML=nb(NT[b.dataset.note]);note.classList.add('on');note.scrollTop=0;$('#nx').focus({preventScroll:true})});
+$('#nx').onclick=shut;
+
+/* ===== 이동 ===== */
+const SC=$$('.scene'),nav=$('#nav'),toc=$('#toc');let cur=0;
+$('#tocin').innerHTML=SC.map((s,i)=>`${s.dataset.g||!i?`${i?'</div>':''}<div>${s.dataset.g?`<h3>${s.dataset.g}</h3>`:''}`:''}<button type="button" data-i="${i}">${s.dataset.t}</button>`).join('')+'</div>';
+function tocOpen(v){toc.hidden=!v;nav.classList.toggle('top',v);$('#tocb').setAttribute('aria-expanded',v);$('#tocb').textContent=v?'닫기':'목차';if(v)toc.querySelectorAll('button').forEach((b,i)=>i===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+$('#tocb').onclick=()=>{shut();tocOpen(toc.hidden)};
+$('#tocin').onclick=e=>{const b=e.target.closest('button');if(b){tocOpen(false);go(+b.dataset.i,true)}};
+function where(){const m=innerHeight/2,k=Math.max(0,SC.findIndex(s=>{const r=s.getBoundingClientRect();return r.top<=m&&r.bottom>m}));
+ if(k!==cur||!$('#where').textContent){cur=k;$('#where').textContent=`${k+1} / ${SC.length}  ${SC[k].dataset.t}`;history.replaceState(null,'','#'+SC[k].id)}navTone()}
+function go(i,now){const s=SC[i];if(s){shut();s.scrollIntoView({behavior:still||now?'auto':'smooth'})}}
+addEventListener('scroll',where,{passive:true});
+/* 프레젠터와 이전·다음 단추: 장면 안의 한 단계씩, 끝나면 다음 화면. 장면 안에서 움직였으면 참 */
+function move(d){if(!toc.hidden)return false;where();const a=API[SC[cur].id],f=a&&a[d>0?'fwd':'back'];if(f&&f())return true;go(cur+d);return false}
+$('#fw').onclick=()=>move(1);$('#bk').onclick=()=>move(-1);
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){shut();if(!toc.hidden)tocOpen(false);return}
+ if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName||''))return;
+ if(e.key==='PageDown'||e.key==='ArrowRight'){e.preventDefault();move(1)}
+ else if(e.key==='PageUp'||e.key==='ArrowLeft'){e.preventDefault();move(-1)}
+ else if(e.key==='f'||e.key==='F')$('#fs').click()});
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener('fullscreenchange',()=>$('#fs').textContent=document.fullscreenElement?'화면 줄이기':'전체 화면');
+
+window.lesson={move,ids:SC.map(s=>s.id)};   /* walk.mjs가 쓴다 */
+const h0=location.hash;
+Object.values(API).forEach(a=>a.init&&a.init());fits();
+if(h0){const i=SC.findIndex(s=>'#'+s.id===h0);if(i>0)go(i,true)}
+where();
+}
+</script>
+</body>
+</html>
