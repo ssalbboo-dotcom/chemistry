@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분자의 극성</title>
+<meta name="description" content="고등학교 화학 Ⅱ단원 14~17차시를 빔 프로젝터로 띄워 수업하는 세로 스크롤형 웹앱입니다. 입안이 매울 때 물과 우유 가운데 무엇을 마실지 묻고, 결합의 화살표를 더해 분자의 극성을 알아낸 뒤 캡사이신이 녹는 곳을 찾아 답합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 공통 모양. 단원마다 고치지 말고 src/scenes.css에 더한다.
+   바탕색의 뜻: blue=중심 개념과 답, yellow=일상 비유, red=문제, ink=과학사, 바탕색 없음(밝은 회색)=직접 해 보기, sky=기체
+   글자가 흰색인 어두운 장면에는 w를 함께 붙인다(위쪽 이동 글자도 흰색으로 바뀐다). */
+:root{color-scheme:light;
+--water:#0b5c94;--deep:#084a79;--ghost:#3f86b5;--red:#c4301d;--ink:#1d2429;--paper:#e8eef0;--mute:#4d5a62;--yellow:#f0c22e;--sky:#c4dde9;
+--fd:"Gothic A1","Malgun Gothic",sans-serif;--ft:"Noto Sans KR","Malgun Gothic",sans-serif;
+--pad:max(20px,4vw);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:500 clamp(17px,3vmin,34px)/1.5 var(--ft);color:var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2{font-family:var(--fd);font-weight:900;letter-spacing:-.04em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(40px,11vmin,130px)}h2{font-size:clamp(28px,6.4vmin,80px)}
+h2.small{font-size:clamp(24px,5vmin,62px)}h2.big{font-size:clamp(34px,11vmin,140px)}
+sup{font-size:.58em;line-height:0;vertical-align:.62em}sub{font-size:.62em;line-height:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+[hidden]{display:none!important}
+
+/* 장면: 한 화면에 하나 */
+.scene{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;padding:clamp(72px,12vmin,120px) var(--pad) clamp(20px,4vmin,44px);transition:background-color .5s,color .4s}
+.full{position:absolute;inset:0;width:100%;height:100%}
+.scene>*:not(.full){position:relative}
+.blue{background:var(--water);--b:#fff;--c:var(--deep)}.red{background:var(--red);--b:#fff;--c:#8d1e10}.ink{background:var(--ink);--b:#fff;--c:var(--ink)}
+.yellow{background:var(--yellow)}.sky{background:var(--sky)}.scene.w{color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:.3em 2em;align-items:baseline;justify-content:space-between}
+.mid{margin:auto 0}
+.draw{flex:1 1 0;min-height:150px;width:100%;margin:.2em 0}
+.draw text{font-family:var(--fd)}
+.lead{font-size:1.2em;max-width:30em;margin-top:.5em}
+.line{font-size:1.15em;min-height:1.6em;margin-bottom:.6em}
+.giant{font:900 clamp(64px,30vmin,400px)/1.05 var(--fd);letter-spacing:-.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.giant sup{font-size:.46em;vertical-align:.95em;letter-spacing:-.03em}
+.giant small{font-size:.38em;letter-spacing:-.03em;font-weight:700;margin-left:.15em}
+
+/* 조작 */
+.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:.5em .9em;align-items:center}
+.grow{flex:1}
+.act{min-height:48px;padding:.35em 1.1em;font-weight:700;border-radius:8px;background:var(--b,var(--ink));color:var(--c,#fff)}
+.act:hover{filter:brightness(1.12)}.act:active{transform:translateY(1px)}
+.txt{min-height:48px;padding:.35em .3em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.txt:hover{text-decoration-thickness:3px}
+.pick{display:flex;flex-wrap:wrap;gap:0 1.5em}
+.pick button{min-height:48px;padding:.2em 0;border-bottom:4px solid transparent;color:var(--mute)}
+.pick button:hover{color:var(--ink);border-color:#8fa2ab}
+.pick button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--red)}
+.w .pick button{color:#d5e2ea}.w .pick button:hover{color:#fff;border-color:#8fa9b8}.w .pick button[aria-pressed=true]{color:#fff;border-color:#fff}
+.yellow:not(.w) .pick button{color:#4b3d08}.yellow:not(.w) .pick button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.step{display:flex;align-items:center;gap:.6em}
+.step button{width:2.1em;height:2.1em;min-width:48px;min-height:48px;border-radius:50%;background:var(--ink);color:#fff;font:700 1.15em/1 var(--fd)}
+.step button:hover{background:#3b464d}.step button:disabled{background:#b7c3c9;cursor:default}
+.step b{min-width:2em;text-align:center;font:700 1.15em var(--fd);font-variant-numeric:tabular-nums}
+
+/* 위쪽 이동과 목차 */
+nav{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:1.2em;padding:.5em var(--pad);font-size:clamp(15px,2.4vmin,26px);color:var(--ink);transition:color .4s}
+nav.w,nav.top{color:#fff}nav.top{z-index:9}
+nav button{min-height:44px}nav button:hover{text-decoration:underline;text-underline-offset:.3em}
+nav .r{margin-left:auto}#tocb{font-weight:700}
+#where{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){nav{gap:.8em}#where{display:none}}
+#toc{position:fixed;z-index:8;inset:0;background:var(--ink);color:#fff;overflow:auto;padding:clamp(64px,11vmin,110px) var(--pad) 24px;font-size:clamp(17px,2.9vmin,32px)}
+#tocin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:1.5em 2em}
+#toc h3{font:700 .85em/1.4 var(--fd);color:#a9b8c0;margin:0 0 .5em}
+#toc button{display:block;text-align:left;width:100%;min-height:44px;padding:.25em 0}
+#toc button:hover,#toc button[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.3em}
+#toc button[aria-current]{font-weight:700}
+
+/* 문제(.ask): 한 화면에 한 문제 */
+.ask h2{font-size:clamp(32px,var(--q,13vmin),170px);margin-top:.1em;max-width:15em;transition:font-size .35s var(--ease)}
+.ask .given{font-size:1.2em;margin-top:.8em;max-width:34em}
+.ask.open h2{font-size:clamp(22px,5vmin,62px);margin-top:0;max-width:none}
+.ask .ans{font:900 clamp(48px,27vmin,360px)/1.1 var(--fd);letter-spacing:-.055em;margin:auto 0 .05em;white-space:nowrap;animation:in .6s var(--ease)}
+.ask .ans sup{font-size:.46em;vertical-align:.95em}
+.ask .sol{font-size:1.25em;margin-bottom:auto}
+.ask .cnt{font-variant-numeric:tabular-nums}
+.ch{display:grid;margin:auto 0;max-width:30em;font:700 clamp(21px,5.2vmin,66px)/1.2 var(--fd);letter-spacing:-.03em}
+.ch button{text-align:left;padding:.3em .5em;margin-left:-.5em;border-radius:8px;min-height:48px;transition:opacity .3s}
+.ch button:hover:not(:disabled){background:#a72514}
+.ch button:disabled{cursor:default;opacity:.5}
+.ch button.yes{opacity:1;background:#fff;color:#8d1e10}
+.ch button.no{opacity:1;text-decoration:line-through;text-decoration-thickness:.1em}
+@keyframes in{from{transform:translateY(.25em);opacity:0}}
+
+/* O X(.ox): 화면을 반씩 나눈 큰 단추 */
+.scene.ox{padding-bottom:0}
+.ox h2{font-size:clamp(26px,7vmin,90px);min-height:2.25em;max-width:17em}
+.oxn{display:flex;align-items:center;gap:1em;margin:.5em 0}
+.oxb{flex:1;display:flex;margin:0 calc(var(--pad)*-1);min-height:40svh}
+.oxb button{flex:1 1 0;overflow:hidden;color:#fff;background:var(--water);display:flex;align-items:center;justify-content:center;gap:1.2em;transition:flex-grow .55s var(--ease);padding:0}
+.oxb button[data-v=X]{background:var(--red)}
+.oxb button:not(:disabled):hover b{transform:scale(1.06)}
+.oxb b{font:900 clamp(110px,44vmin,560px)/1 var(--fd);transition:transform .2s var(--ease)}
+.oxb span{display:none;text-align:left;font-size:1.25em;max-width:21em}
+.oxb span strong{display:block;font:900 1.5em/1.3 var(--fd);letter-spacing:-.03em;margin-bottom:.2em}
+.oxb button:disabled{cursor:default}
+.oxb button.yes span{display:block}.oxb button.out{flex-grow:0}.oxb button.out b{display:none}
+.oxb button.yes b{font-size:clamp(90px,34vmin,440px)}
+@media(max-width:700px){.oxb button.yes{flex-direction:column;gap:.4em;padding:0 var(--pad)}}
+
+/* 오늘의 낱말 */
+.words{margin:auto 0;display:grid;gap:clamp(10px,2.6vmin,30px)}
+.words div{display:grid;grid-template-columns:minmax(4.4em,auto) 1fr;font-size:1.3em;align-items:baseline;gap:0 1em}
+.words dt{font:900 clamp(26px,9vmin,120px)/1.15 var(--fd);letter-spacing:-.05em;width:5em}
+@media(max-width:700px){.words div{grid-template-columns:1fr;font-size:1em}}
+
+/* 설명 칸 */
+#note{position:fixed;z-index:9;inset:0 0 0 auto;width:min(21em,100%);background:#fff;color:var(--ink);padding:clamp(20px,4.5vmin,48px);overflow:auto;transform:translateX(102%);visibility:hidden;transition:transform .35s var(--ease),visibility 0s .35s;--b:var(--ink);--c:#fff}
+#note.on{transform:none;visibility:visible;transition:transform .35s var(--ease)}
+#note h3{font:900 1.35em/1.25 var(--fd);letter-spacing:-.03em;margin:.6em 0 .5em}
+#note p{margin:0 0 .8em}
+
+/* ===== 이 단원의 장면 ===== */
+.draw text,#bas text{font-family:var(--fd);font-weight:700}.draw text:not([fill]),#bas text:not([fill]){fill:currentColor}
+.draw{color:var(--ink)}.w .draw,.w #bas{color:#fff}
+.draw .sy,#bas .sy{font-weight:900}
+.turn{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.turn:active{cursor:grabbing}
+.at{transition:transform .9s var(--ease),opacity .5s}.bad{transition:opacity .3s}
+#hr h1{font-size:clamp(38px,9vmin,112px);max-width:16em}
+#vss [role=button]{cursor:pointer}#vss [role=button]:focus-visible{outline:none}#vss [role=button]:hover .hit,#vss [role=button]:focus-visible .hit{fill:#e3eef2;stroke-width:7}
+.push{font-weight:700}.push b{display:inline-block;min-width:2.6em}input[type=range]{width:min(20em,34vw);height:48px;accent-color:#c4301d;cursor:pointer}
+#bas{width:100%;height:clamp(150px,36vmin,430px);overflow:visible}
+#ba .giant{font-size:clamp(42px,min(21vmin,12vw),290px)}
+.words{gap:clamp(8px,2vmin,24px)}.words dt{width:6.4em;font-size:clamp(25px,6.2vmin,84px)}
+@media(max-width:700px){.words dt{width:auto}input[type=range]{width:100%}}
+@media(prefers-reduced-motion:reduce){.at{transition:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<nav id="nav" aria-label="화면 이동">
+  <button type="button" id="tocb" aria-expanded="false" aria-controls="toc">목차</button><span id="where"></span>
+  <button type="button" id="bk" class="r">이전</button><button type="button" id="fw">다음</button><button type="button" id="fs">전체 화면</button>
+</nav>
+<div id="toc" hidden><a href="index.html" style="display:inline-block;color:inherit;font-weight:700;padding:.4em 0;margin-bottom:.8em;text-underline-offset:.3em">수업 목록으로</a><div id="tocin"></div></div>
+<main>
+<section class="scene yellow" id="hr" data-t="매운 떡볶이" data-g="14차시 · 화살표를 더하면">
+  <h1 id="hrh" aria-live="polite"></h1>
+  <svg class="draw" id="hrs" role="img" aria-label="김이 나는 떡볶이 그릇과 물, 우유"></svg>
+  <p class="line" id="hrt" aria-live="polite"></p>
+  <div class="foot"><button type="button" class="act" id="hrb"></button><div class="pick" id="hrp"></div><span class="grow"></span><button type="button" class="txt" data-note="hr">설명 보기</button></div>
+</section>
+
+<section class="scene" id="rk" data-t="돌 당기기">
+  <h2 id="rkh" aria-live="polite"></h2>
+  <svg class="draw" id="rks" role="img" aria-label="두 방향에서 당기는 돌"></svg>
+  <p class="line" id="rkt" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="rkp"></div><label class="push" for="rkr">두 힘 사이의 각 <b id="rka"></b></label><input type="range" id="rkr" min="40" max="180" step="1"><span class="grow"></span><button type="button" class="txt" data-note="rk">설명 보기</button></div>
+</section>
+
+<section class="scene blue w" id="ad" data-t="화살표 더하기">
+  <h2 id="adh" aria-live="polite"></h2>
+  <svg class="draw" id="ads" role="img" aria-label="플루오린화 수소, 이산화 탄소, 물 분자와 쌍극자 모멘트 화살표"></svg>
+  <p class="line" id="adt" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="adp"></div><button type="button" class="act" id="adb"></button><span class="grow"></span><button type="button" class="txt" data-note="ad">설명 보기</button></div>
+</section>
+
+<section class="scene" id="pn" data-t="극성 분자 찾기">
+  <h2 class="small" id="pnh" aria-live="polite"></h2>
+  <svg class="draw" id="pns" role="img" aria-label="분자식과 쌍극자 모멘트 화살표를 붙인 분자 모형"></svg>
+  <p class="line" id="pnt" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="pnp"></div><button type="button" class="act" id="pnb"></button><span id="pnc"></span><span class="grow"></span><button type="button" class="txt" data-note="pn">설명 보기</button></div>
+</section>
+
+<section class="scene red w ask" data-q="a" data-t="문제: 분자의 극성"></section>
+
+<section class="scene" id="wt" data-t="휘는 물줄기" data-g="15차시 · 끌려오는 물" data-wait="1400">
+  <h2 id="wth" aria-live="polite"></h2>
+  <svg class="draw" id="wts" role="img" aria-label="대전된 막대를 가까이 댄 물줄기와 확대한 물 분자"></svg>
+  <p class="line" id="wtt" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="wtp"></div><label class="push" for="wtr">가까이 대기</label><input type="range" id="wtr" min="0" max="1" step="any" value="0"><span class="grow"></span><button type="button" class="txt" data-note="wt">설명 보기</button></div>
+</section>
+
+<section class="scene sky" id="el" data-t="전기장에서 줄 서기" data-wait="1100">
+  <h2 id="elh" aria-live="polite"></h2>
+  <svg class="draw" id="els" role="img" aria-label="두 극 사이에 놓인 플루오린화 수소 분자와 이산화 탄소 분자"></svg>
+  <p class="line" id="elt" aria-live="polite"></p>
+  <div class="foot"><button type="button" class="act" id="elb"></button><span class="grow"></span><button type="button" class="txt" data-note="el">설명 보기</button></div>
+</section>
+
+<section class="scene red w ask" data-q="b" data-t="문제: 극성 분자의 성질"></section>
+
+<section class="scene" id="hx" data-t="어느 층에 녹을까" data-g="16차시 · 비슷한 것끼리">
+  <h2 id="hxh" aria-live="polite"></h2>
+  <svg class="draw" id="hxs" role="img" aria-label="물과 헥세인이 층을 이룬 눈금실린더"></svg>
+  <p class="line" id="hxt" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="hxp"></div><button type="button" class="act" id="hxb"></button><span class="grow"></span><button type="button" class="txt" data-note="hx">설명 보기</button></div>
+</section>
+
+<section class="scene blue w" id="lk" data-t="비슷한 것끼리 섞인다" data-wait="1100">
+  <h2 id="lkh" aria-live="polite"></h2>
+  <svg class="draw" id="lks" role="img" aria-label="두 물질의 분자가 섞이거나 나뉜 모습"></svg>
+  <p class="line" id="lkt" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="lkp"></div><button type="button" class="act" id="lkb"></button><span class="grow"></span><button type="button" class="txt" data-note="lk">설명 보기</button></div>
+</section>
+
+<section class="scene yellow" id="or" data-t="오렌지즙과 풍선">
+  <h2 id="orh" aria-live="polite"></h2>
+  <svg class="draw" id="ors" role="img" aria-label="오렌지와 풍선"></svg>
+  <p class="line" id="ort" aria-live="polite"></p>
+  <div class="foot"><button type="button" class="act" id="orb"></button><div class="pick" id="orp"></div><span class="grow"></span><button type="button" class="txt" data-note="or">설명 보기</button></div>
+</section>
+
+<section class="scene" id="so" data-t="비누의 두 얼굴" data-wait="1100">
+  <h2 id="soh" aria-live="polite"></h2>
+  <svg class="draw" id="sos" role="img" aria-label="옷감에 묻은 기름때를 비누 분자가 둘러싸는 모습"></svg>
+  <p class="line" id="sot" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="sop"></div><button type="button" class="act" id="sob"></button><span class="grow"></span><button type="button" class="txt" data-note="so">설명 보기</button></div>
+</section>
+
+<section class="scene red w ask" data-q="c" data-t="문제: 용해성"></section>
+
+<section class="scene" id="vs" data-t="물일까, 기름일까" data-g="17차시 · 생활 속 극성" data-wait="1100">
+  <h2 id="vsh" aria-live="polite"></h2>
+  <svg class="draw" id="vss" role="group" aria-label="여덟 가지 물질을 물과 기름에 나누어 넣는 판"></svg>
+  <p class="line" id="vst" aria-live="polite"></p>
+  <div class="foot"><button type="button" class="act" id="vsa">확인하기</button><button type="button" class="txt" id="vsr">처음부터</button><span class="grow"></span><button type="button" class="txt" data-note="vs">설명 보기</button></div>
+</section>
+
+<section class="scene yellow" id="gm" data-t="초콜릿 맛 껌">
+  <h2 id="gmh" aria-live="polite"></h2>
+  <svg class="draw" id="gms" role="img" aria-label="껌과 초콜릿"></svg>
+  <p class="line" id="gmt" aria-live="polite"></p>
+  <div class="foot"><button type="button" class="act" id="gmb"></button><span class="grow"></span><button type="button" class="txt" data-note="gm">설명 보기</button></div>
+</section>
+
+<section class="scene ox" id="ox" data-t="맞을까, 틀릴까"></section>
+
+<section class="scene red w ask" data-q="d" data-t="문제: 14~17차시 정리"></section>
+
+<section class="scene" id="ba" data-t="다시, 매운 떡볶이">
+  <h2 class="small" id="bah" aria-live="polite"></h2>
+  <div class="mid"><div class="giant" id="ban"></div><p class="lead" id="bat"></p></div>
+  <svg id="bas" role="img" aria-label="캡사이신이 물과 우유에 들어간 모습"></svg>
+  <div class="foot"><div class="pick" id="bap"></div><span class="grow"></span><button type="button" class="txt" data-note="ba">설명 보기</button></div>
+</section>
+
+<section class="scene blue w" id="su" data-t="오늘의 낱말">
+  <dl class="words">
+    <div><dt>무극성 분자</dt><dd>분자의 쌍극자 모멘트가 0인 분자</dd></div>
+    <div><dt>극성 분자</dt><dd>분자의 쌍극자 모멘트가 0이 아닌 분자</dd></div>
+    <div><dt>용해성</dt><dd>극성은 극성끼리, 무극성은 무극성끼리 잘 녹는다.</dd></div>
+    <div><dt>대전체</dt><dd>전자가 옮겨 가 전기를 띤 물체</dd></div>
+    <div><dt>계면 활성제</dt><dd>극성 부분과 무극성 부분을 모두 가진 물질</dd></div>
+  </dl>
+  <div class="foot"><p>다음 시간: 물거품은 금방 꺼지는데 휘핑크림은 왜 그대로일까?</p></div>
+</section>
+</main>
+<aside id="note" aria-label="설명"><button type="button" class="act" id="nx">닫기</button><div id="nt"></div></aside>
+<script>
+{
+/* ===== 공통 도구 ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const rnd=(i,j=0,k=0)=>{const x=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return x-Math.floor(x)};
+/* 장면이 채우는 곳. API[id]={init,fwd,back}: fwd·back은 장면 안에서 움직였으면 참, 더 갈 단계가 없으면 거짓 */
+const API={},QS={},OX={},NT={};
+/* 원자: 바탕색, 글자색, 원자량, 이름 */
+const AT={H:['#ffffff','#1d2429',1,'수소'],C:['#3a454c','#fff',12,'탄소'],N:['#2f63c8','#fff',14,'질소'],O:['#d23a26','#fff',16,'산소'],Na:['#7a5ab0','#fff',23,'나트륨'],Al:['#9aa7ae','#1d2429',27,'알루미늄'],S:['#f0c22e','#1d2429',32,'황'],Cl:['#2c9a58','#fff',35.5,'염소'],Ca:['#7a8a5f','#fff',40,'칼슘']};
+/* SVG 원자 하나 */
+const atom=(e,x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="${AT[e][0]}" stroke="#1d2429" stroke-width="3"/><text y="${r*.34}" text-anchor="middle" font-size="${r*.9}" font-weight="700" fill="${AT[e][1]}">${e}</text></g>`;
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹',subs=f=>f.replace(/(\d+)/g,'<sub>$1</sub>');
+const num=x=>(+x.toPrecision(4)).toLocaleString('ko-KR',{maximumFractionDigits:6});
+const split=x=>{const e=Math.floor(Math.log10(x));let m=+(x/10**e).toPrecision(4),k=e;if(m>=10){m/=10;k++}return[m,k]};
+/* 과학적 표기: sci는 HTML, sciU는 입력 칸과 SVG에 쓰는 글자 */
+const sci=x=>{if(x===0)return'0';if(x>=.001&&x<1e6)return num(x);const[m,e]=split(x);return`${m}×10<sup>${String(e).replace('-','−')}</sup>`};
+const sciU=x=>{if(x===0)return'0';if(x>=.001&&x<1e6)return num(x);const[m,e]=split(x);return`${m}×10${String(e).replace('-','⁻').replace(/\d/g,d=>SUPS[d])}`};
+/* 숫자와 단위가 줄 끝에서 갈라지지 않게 붙인다 */
+const nb=s=>s.replace(/(\d|몇) (g|kg|L|mL|몰|℃|cm|kJ|K|M)(?![a-zA-Z])/g,'$1\u00a0$2').replace(/(\d) : (?=\d)/g,'$1\u00a0:\u00a0');
+/* 받침에 맞는 조사: josa('물','을','를') → 물을 */
+const josa=(s,a,b)=>s+((s.charCodeAt(s.length-1)-44032)%28?a:b);
+/* 밑줄 고르기 단추를 만들고, 고른 것을 표시하는 함수를 돌려준다 */
+function picks(box,names,on){box.innerHTML=names.map((n,i)=>`<button type="button" aria-pressed="false" data-i="${i}">${n}</button>`).join('');
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)on(+b.dataset.i)});
+ return i=>[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+/* 큰 글자(.fit)가 화면 너비를 넘으면 그만큼만 줄인다 */
+function fit(e){e.style.fontSize='';const p=e.parentElement,cs=getComputedStyle(p),w=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),r=document.createRange();r.selectNodeContents(e);const n=r.getBoundingClientRect().width;if(n>w)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*w/n*.985+'px'}
+const fits=()=>$$('.fit,.ask .ans').forEach(e=>e.offsetParent&&fit(e));
+addEventListener('resize',()=>requestAnimationFrame(fits));document.fonts&&document.fonts.ready.then(fits);
+/* 화면에 보일 때만 움직이는 그림판. draw(g,너비,높이,시각). 돌려받은 함수는 단계가 바뀔 때마다 부른다 */
+function stage(id,draw){const s=$('#'+id),v=s.querySelector('canvas'),g=v.getContext('2d');let w=0,h=0,on=false;
+ const paint=t=>{g.globalAlpha=1;g.clearRect(0,0,w,h);draw(g,w,h,t)};
+ const sz=()=>{const d=Math.min(devicePixelRatio||1,2);w=s.clientWidth;h=s.clientHeight;v.width=w*d;v.height=h*d;g.setTransform(d,0,0,d,0,0);paint(performance.now())};
+ const tick=t=>{if(!on)return;paint(t);if(!still)requestAnimationFrame(tick)};
+ new ResizeObserver(sz).observe(s);
+ new IntersectionObserver(es=>{const x=es[es.length-1].isIntersecting;if(x&&!on){on=true;requestAnimationFrame(tick)}on=x}).observe(s);
+ return()=>{if(still)paint(performance.now()+1e5)}}
+/* 단계가 0..n-1인 장면의 fwd·back */
+const stepper=(get,set,n)=>({init:()=>set(0),fwd:()=>get()<n-1&&(set(get()+1),1),back:()=>get()>0&&(set(get()-1),1)});
+/* 위쪽 글자색을 장면에 맞춘다. 장면의 w를 도중에 바꿨으면 부른다 */
+function navTone(){const s=$$('.scene').find(s=>{const r=s.getBoundingClientRect();return r.top<=30&&r.bottom>30});if(s)$('#nav').classList.toggle('w',s.classList.contains('w'))}
+
+const narrow=()=>innerWidth<700;
+const INK='stroke="#1d2429" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const Y='#f0c22e',WH='#ffffff',SK='#7cc4e8',NEG='#c4301d';
+const pt=(x,y,c=Y,r=10)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#1d2429" stroke-width="3"/>`;
+const put=(x,y,s,h)=>`<g transform="translate(${x} ${y}) scale(${s})">${h}</g>`;
+const press=(svg,on)=>{svg.onclick=e=>{const g=e.target.closest('[role=button]');if(g)on(g.dataset.d)};svg.onkeydown=e=>{const g=e.target.closest('[role=button]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();on(g.dataset.d)}}};
+const tx=(x,y,s,t,o='text-anchor="middle"')=>`<text x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`,big=(x,y,s,t,o='text-anchor="middle"')=>`<text class="sy" x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`;
+/* 꼬리에 + 표시가 있는 쌍극자 화살표 */
+const arrow=(x1,y1,x2,y2,c,w=9)=>{const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,h=w*2.1;return`<g transform="translate(${x1} ${y1}) rotate(${a})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0 H${L} M${L-h} ${-h} L${L} 0 L${L-h} ${h} M${h} ${-h*.9} V${h*.9}"/></g>`};
+
+/* ===== 돌려 보는 입체 그림 =====
+   중심 원자가 원점이고 결합 길이가 1이다. x는 오른쪽, y는 위쪽, z는 보는 사람 쪽.
+   조각: ['a',자리,원소,반지름] 원자 · ['b',방향,결합 수,중심 반지름,바깥 반지름] 결합 · ['l',방향,비공유면 1] 전자쌍 · ['o',방향,색] 풍선 · ['e',점,점,색,굵기] 선 · ['c',방향,방향,글자] 각 · ['v',점,점,색,옆으로 옮길 거리,굵기] 화살표 */
+const U=130,RAD=Math.PI/180,COL={H:['#fff','#1d2429'],C:['#3a454c','#fff'],N:['#2f63c8','#fff'],O:['#d23a26','#fff'],F:['#7cc4e8','#1d2429'],Cl:['#2c9a58','#fff'],S:['#f0c22e','#1d2429'],Be:['#c9d3b4','#1d2429'],B:['#efb08c','#1d2429'],P:['#e98a35','#1d2429']};
+const rot=([x,y,z],a,b)=>{const X=x*Math.cos(a)+z*Math.sin(a),Z=z*Math.cos(a)-x*Math.sin(a);return[X,y*Math.cos(b)-Z*Math.sin(b),y*Math.sin(b)+Z*Math.cos(b)]};
+const mul=(v,k)=>v.map(x=>x*k),dot=(p,q)=>p.reduce((s,x,k)=>s+x*q[k],0),deg=(p,q)=>Math.acos(clamp(dot(p,q),-1,1))/RAD;
+const solid=(items,a,b)=>{const P=v=>{const r=rot(v,a,b),p=1/(1-r[2]*.17);return[r[0]*p*U,-r[1]*p*U,p,r[2]]},out=[];
+ /* 방향 v에 놓인 달걀꼴: 중심까지 거리 d, 반길이 h, 반너비 w */
+ const egg=(v,d,h,w)=>{const c=P(mul(v,d)),r=rot(v,a,b),s=Math.hypot(r[0],r[1]);return{c,x:Math.sqrt(w*w+(h*h-w*w)*s*s)*U*c[2],y:w*U*c[2],t:Math.atan2(-r[1],r[0])/RAD}};
+ items.forEach(q=>{const k=q[0];
+  if(k==='a'){const[x,y,p,z]=P(q[1]),r=q[3]*p,[f,g]=COL[q[2]];out.push([z,`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#1d2429" stroke-width="4"/><text class="sy" x="${x}" y="${y+r*.36}" text-anchor="middle" font-size="${r*(q[2].length>1?.88:1.05)}" fill="${g}">${q[2]}</text>`])}
+  else if(k==='b'){const A=P(mul(q[1],q[3]*.8/U)),B=P(mul(q[1],1-q[4]*.8/U)),L=Math.hypot(B[0]-A[0],B[1]-A[1])||1,u=-(B[1]-A[1])/L,v=(B[0]-A[0])/L,w=q[2]>1?5:8;let h='';
+   for(let j=0;j<q[2];j++){const s=(j-(q[2]-1)/2)*20,e=(M,g)=>`${M[0]+u*(s+g*w)*M[2]} ${M[1]+v*(s+g*w)*M[2]}`;h+=`<path d="M${e(A,-1)} L${e(B,-1)} L${e(B,1)} L${e(A,1)}Z" fill="#fff" stroke="#1d2429" stroke-width="4" stroke-linejoin="round"/>`}out.push([(A[3]+B[3])/2,h])}
+  else if(k==='l'){const o=q[2]?egg(q[1],.78,.5,.36):egg(q[1],.72,.46,.27),s=o.c[2];out.push([o.c[3],`<g transform="translate(${o.c[0]} ${o.c[1]}) rotate(${o.t})"><ellipse rx="${o.x}" ry="${o.y}" fill="${q[2]?'#cfe9f7':'#fbe7a0'}" stroke="#1d2429" stroke-width="4"/>${pt(0,-15*s,q[2]?SK:Y,10*s)+pt(0,15*s,q[2]?SK:Y,10*s)}</g>`])}
+  else if(k==='o'){const o=egg(q[1],1.02,.74,.54),n=Math.hypot(o.c[0],o.c[1]);out.push([o.c[3],`<g transform="rotate(${o.t})"><path d="M0 0 L${n} ${-o.y*.62} V${o.y*.62}Z" fill="${q[2]}" ${INK}/><ellipse cx="${n}" rx="${o.x}" ry="${o.y}" fill="${q[2]}" ${INK}/><ellipse cx="${n}" rx="${o.x*.94}" ry="${o.y*.94}" fill="${q[2]}"/></g><ellipse cx="${o.c[0]-o.y*.3}" cy="${o.c[1]-o.y*.36}" rx="${o.y*.16}" ry="${o.y*.1}" transform="rotate(-35 ${o.c[0]-o.y*.3} ${o.c[1]-o.y*.36})" fill="#fff" opacity=".75"/>`])}
+  else if(k==='e'){const A=P(q[1]),B=P(q[2]);out.push([(A[3]+B[3])/2-.02,`<path d="M${A[0]} ${A[1]} L${B[0]} ${B[1]}" stroke="${q[3]}" stroke-width="${q[4]||5}" stroke-linecap="round"/>`])}
+  else if(k==='v'){const A=P(q[1]),B=P(q[2]),L=Math.hypot(B[0]-A[0],B[1]-A[1])||1;let u=-(B[1]-A[1])/L,v=(B[0]-A[0])/L;/* 화살표는 막대 위쪽에, 거의 선 막대이면 왼쪽에 놓는다 */if(Math.abs(v)<.45?u>0:v>0){u=-u;v=-v}const o=q[4]||0,w=q[5]||9;out.push([8,L<w*2.4?`<circle cx="${(A[0]+B[0])/2+u*o}" cy="${(A[1]+B[1])/2+v*o}" r="${w}" fill="${q[3]}"/>`:arrow(A[0]+u*o,A[1]+v*o,B[0]+u*o,B[1]+v*o,q[3],w)])}
+  else{const t=Math.acos(clamp(dot(q[1],q[2]),-1,1)),s=Math.sin(t),R=q[4]||.62,at=(f,r)=>P(mul(s<.01?[Math.cos(f*Math.PI),Math.sin(f*Math.PI),0]:q[1].map((x,j)=>(Math.sin((1-f)*t)*x+Math.sin(f*t)*q[2][j])/s),r)),m=at(.5,R+.34);
+   out.push([9,`<path d="${Array.from({length:25},(_,j)=>{const p=at(j/24,R);return(j?'L':'M')+p[0]+' '+p[1]}).join(' ')}" fill="none" stroke="${q[5]||NEG}" stroke-width="7" stroke-linecap="round"/>${q[3]?`<text class="sy" x="${m[0]}" y="${m[1]+14}" text-anchor="middle" font-size="42" fill="${NEG}" stroke="#e8eef0" stroke-width="10" paint-order="stroke" stroke-linejoin="round">${q[3]}</text>`:''}`])}});
+ return out.sort((p,q)=>p[0]-q[0]).map(x=>x[1]).join('')};
+/* 보일 때만 천천히 흔들리거나 도는 그림판. 끌면 원하는 쪽으로 돌고, 놓으면 그대로 있다 */
+const spin=(id,paint,a0=.35,b0=.22,full=0)=>{const s=$('#'+id),o={a:a0,b:b0,free:1,reset(){o.a=a0;o.b=b0;o.free=1;t1=0;paint()}};let on=false,d=null,t1=0,tp=0;
+ const tick=t=>{if(!on)return;if(o.free&&!still){t1+=Math.min(60,t-tp);o.a=full?a0+t1*.0006:a0+Math.sin(t1*.0011)*.45;paint()}tp=t;requestAnimationFrame(tick)};
+ new IntersectionObserver(es=>{const x=es[es.length-1].isIntersecting;if(x&&!on){on=true;tp=performance.now();requestAnimationFrame(tick)}on=x}).observe(s);
+ s.classList.add('turn');
+ s.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];o.free=0;s.setPointerCapture(e.pointerId)});
+ s.addEventListener('pointermove',e=>{if(!d)return;o.a+=(e.clientX-d[0])*.011;o.b=clamp(o.b+(e.clientY-d[1])*.011,-1.5,1.5);d=[e.clientX,e.clientY];paint()});
+ ['pointerup','pointercancel'].forEach(k=>s.addEventListener(k,()=>d=null));
+ addEventListener('resize',paint);return o};
+/* 방향 묶음. 삼각뿔과 굽은 형은 비공유 전자쌍이 위쪽에 온다 */
+const on3=t=>[0,1,2].map(k=>{const f=(90+k*120)*RAD;return[Math.cos(f),Math.sin(f),0]}),LIN=[[-1,0,0],[1,0,0]],TRI=on3();
+const pyr=t=>{const s=Math.sqrt((1-Math.cos(t*RAD))*2/3),c=-Math.sqrt(1-s*s);return[150,30,270].map(f=>[s*Math.cos(f*RAD),c,s*Math.sin(f*RAD)])};
+const bent=t=>[-1,1].map(k=>[k*Math.sin(t*RAD/2),-Math.cos(t*RAD/2),0]),UP=[[0,1,0]],EAR=[-1,1].map(k=>[0,Math.sin(35*RAD),k*Math.cos(35*RAD)]);
+const tetra=[...pyr(109.47),[0,1,0]];
+/* 분자: 식, 이름, 중심 원자, 바깥 원자, 방향, 비공유 전자쌍 방향, 결합각, 모양, 결합 수 */
+const M3={BeF2:['BeF₂','플루오린화 베릴륨','Be','FF',LIN,[],'180°','선형'],BeCl2:['BeCl₂','염화 베릴륨','Be','GG',LIN,[],'180°','선형'],BCl3:['BCl₃','삼염화 붕소','B','GGG',TRI,[],'120°','평면 삼각형'],BF3:['BF₃','삼플루오린화 붕소','B','FFF',TRI,[],'120°','평면 삼각형'],
+ CF4:['CF₄','사플루오린화 탄소','C','FFFF',tetra,[],'109.5°','정사면체'],CCl4:['CCl₄','사염화 탄소','C','GGGG',tetra,[],'109.5°','정사면체'],CH4:['CH₄','메테인','C','HHHH',tetra,[],'109.5°','정사면체'],
+ CH3Cl:['CH₃Cl','염화 메틸','C','HHHG',tetra,[],'','사면체'],
+ NF3:['NF₃','삼플루오린화 질소','N','FFF',pyr(102),UP,'102°','삼각뿔'],NH3:['NH₃','암모니아','N','HHH',pyr(107),UP,'107°','삼각뿔'],PH3:['PH₃','포스핀','P','HHH',pyr(94),UP,'94°','삼각뿔'],
+ H2S:['H₂S','황화 수소','S','HH',bent(92),EAR,'92°','굽은 형'],H2O:['H₂O','물','O','HH',bent(104.5),EAR,'104.5°','굽은 형'],OF2:['OF₂','이플루오린화 산소','O','FF',bent(103),EAR,'103°','굽은 형'],
+ CO2:['CO₂','이산화 탄소','C','OO',LIN,[],'180°','선형',[2,2]],HCHO:['HCHO','폼알데하이드','C','OHH',TRI,[],'','평면 삼각형',[2,1,1]],HCN:['HCN','사이안화 수소','C','HN',LIN,[],'180°','선형',[1,3]]};
+const RR={H:28,F:34,G:40,O:38,N:38};
+/* w: 'a' 원자 · 'l' 비공유 전자쌍 · 'p' 원자 대신 공유 전자쌍 · 'c' 결합각 */
+const model=(id,w='a')=>{const[,,c,o,D,L,,,m=[]]=M3[id],r=c==='Be'||c==='B'?40:44,h=[['a',[0,0,0],c,r]];D.forEach((v,k)=>{const e=o[k],R=RR[e];if(w.includes('p'))h.push(['l',v,0]);else h.push(['b',v,m[k]||1,r,R],['a',v,e==='G'?'Cl':e,R])});if(w.includes('l'))L.forEach(v=>h.push(['l',v,1]));if(w.includes('c'))h.push(['c',D[0],D[1],'',0,w.includes('y')?Y:NEG]);return h};
+/* 굽은 형은 조금 아래에서 봐야 비공유 전자쌍이 중심 원자를 가리지 않는다 */
+const view=(id,w,V)=>solid(model(id,w),V.a,V.b-(M3[id][7]==='굽은 형'?.4:0));
+
+const EN={H:2.2,B:2,C:2.6,N:3,O:3.4,F:4,S:2.6,Cl:3.2},BL='#0b5c94',AX=['물','우유'];let guess=-1;
+/* 이원자 분자는 두 원자를 좌우에 놓는다 */
+const D2={HF:['HF','플루오린화 수소','H','F'],HCl:['HCl','염화 수소','H','Cl'],Cl2:['Cl₂','염소','Cl','Cl']},RX={H:34,F:42,Cl:48},nameOf=id=>(D2[id]||M3[id]).slice(0,2);
+/* 분자에 결합의 쌍극자 모멘트 화살표를 붙이고 모두 더한다. 화살표는 δ⁺에서 δ⁻ 쪽, 길이는 전기음성도 차이를 따른다 */
+const dip=(id,c=NEG)=>{if(D2[id]){const[,,a,b]=D2[id],d=EN[b]-EN[a],p=[-.6+(RX[a]+4)/U,0,0],q=[.6-(RX[b]+4)/U,0,0],h=[['e',p,q,'#1d2429',24],['e',p,q,'#fff',16],['a',[-.6,0,0],a,RX[a]],['a',[.6,0,0],b,RX[b]]];return{items:d?[...h,['v',[-.45,0,0],[.45,0,0],c,66]]:h,sum:[d,0,0]}}
+ const m=M3[id],C=EN[m[2]],s=[0,0,0],h=model(id);m[4].forEach((v,k)=>{const d=EN[m[3][k]==='G'?'Cl':m[3][k]]-C;if(Math.abs(d)<.05)return;v.forEach((x,j)=>s[j]+=x*d);const L=clamp(.34+Math.abs(d)*.3,.4,.66)/2,p=mul(v,.6-L),q=mul(v,.6+L);h.push(d>0?['v',p,q,c,40]:['v',q,p,c,40])});return{items:h,sum:s}};
+/* 합한 화살표. 0이면 숫자 0 */
+const total=(id,c,V)=>{const s=dip(id).sum,L=Math.hypot(...s);if(L<.01)return big(0,48,150,'0',`text-anchor="middle" fill="${c}"`);const u=mul(s,clamp(.5+L*.45,.6,1.25)/L/2);return solid([['v',mul(u,-1),u,c,0,16]],V.a,V.b)};
+const glass=(w,h,fill,top=.16)=>`<path d="M${-w/2+6} ${-h+h*top} H${w/2-6} L${w/2-18} -8 H${-w/2+18}Z" fill="${fill}"/><path d="M${-w/2} ${-h} L${-w/2+14} 0 H${w/2-14} L${w/2} ${-h}" fill="none" ${INK}/>`;
+const plus=(x,y,s,c)=>`<path d="M${x-s} ${y} H${x+s} M${x} ${y-s} V${y+s}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,minus=(x,y,s,c)=>`<path d="M${x-s} ${y} H${x+s}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+
+/* ===== 매운 떡볶이 ===== */
+{let i=0;const mark=picks($('#hrp'),AX,k=>{guess=k;mark(k);say()});
+ const dish=()=>`<path d="M-250 -20 Q-240 130 -110 150 H110 Q240 130 250 -20Z" fill="#fffdf6" ${INK}/><ellipse cy="-20" rx="250" ry="78" fill="#fffdf6" ${INK}/><ellipse cy="-16" rx="218" ry="60" fill="#d0341c" ${INK}/>${[[-140,-34,-18],[-62,-52,14],[34,-50,-12],[128,-34,20],[-104,4,10],[-8,-8,-22],[86,2,12],[-38,26,-6],[150,4,-30]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-44" y="-16" width="88" height="32" rx="16" fill="#f5a184" ${INK}/><ellipse cx="32" rx="9" ry="13" fill="#ffd9c8" stroke="#1d2429" stroke-width="2.5"/></g>`).join('')}<path d="M36 22 l58 -16 l10 34Z" fill="#e0a64a" ${INK}/>${[-90,0,90].map(x=>`<path d="M${x} -112 q-16 -18 0 -36 q16 -18 0 -36" fill="none" stroke="#1d2429" stroke-width="5" stroke-linecap="round" opacity=".55"/>`).join('')}`;
+ const say=()=>$('#hrt').textContent=!i?'떡볶이를 먹고 입안이 얼얼하다. 매운맛을 내는 물질은 캡사이신이다.':guess<0?'매운맛을 줄이려면 어느 쪽이 나을까? 먼저 골라 보자.':`${josa(AX[guess],'을','를')} 골랐다. 까닭은 물질의 극성에 있다.`;
+ const draw=()=>{const n=narrow();$('#hrs').setAttribute('viewBox',n?'0 0 600 440':'0 0 1200 400');$('#hrs').innerHTML=i?[[n?170:430,'#cfe9f7','물'],[n?430:770,'#fffdf6','우유']].map(([x,f,t])=>put(x,320,1,glass(170,270,f)+tx(0,62,46,t))).join(''):put(n?300:600,n?240:218,n?1.05:1.15,dish())};
+ const set=k=>{i=k;$('#hrh').textContent=i?'물과 우유, 무엇을 마실까?':'입안이 매울 때 어떻게 할까?';$('#hrb').textContent=i?'처음으로':'마실 것 고르기';$('#hrp').hidden=!i;say();draw()};addEventListener('resize',draw);$('#hrb').onclick=()=>set(1-i);API.hr=stepper(()=>i,set,2)}
+
+/* ===== 돌 당기기 ===== */
+{let i=0,ang=180;const R=$('#rkr'),P=[[180,2,2],[180,2,3],[105,2,2]],mark=picks($('#rkp'),['같은 힘','다른 힘','비스듬히'],k=>set(k));
+ const draw=()=>{const n=narrow(),[,f,g]=P[i],A=[90+ang/2,90-ang/2].map(t=>[Math.cos(t*RAD),-Math.sin(t*RAD)]),s=[A[0][0]*f+A[1][0]*g,A[0][1]*f+A[1][1]*g],L=Math.hypot(...s),z=L<.05,mx=s[0]*22,my=s[1]*22,cx=n?300:400,cy=n?260:260;
+  $('#rks').setAttribute('viewBox',n?'0 0 600 640':'0 0 1200 400');
+  const pull=(d,w,c)=>arrow(d[0]*74,d[1]*74,d[0]*(74+w*58),d[1]*(74+w*58),c,13);
+  $('#rks').innerHTML=`<g transform="translate(${cx} ${cy})">${z?'':`<path d="M-62 34 Q-72 -22 -30 -48 Q18 -66 54 -30 Q78 8 56 40Z" fill="none" stroke="#7d8d96" stroke-width="4" stroke-dasharray="4 11" stroke-linecap="round"/>`}<g transform="translate(${mx} ${my})">${pull(A[0],f,NEG)+pull(A[1],g,NEG)}<path d="M-62 34 Q-72 -22 -30 -48 Q18 -66 54 -30 Q78 8 56 40Z" fill="#9aa7ae" ${INK}/><path d="M-26 -22 q16 -12 34 -6" fill="none" stroke="#1d2429" stroke-width="3" stroke-linecap="round"/></g></g>`
+   +(n?tx(300,470,36,'합한 힘')+big(300,600,130,z?'0':L.toFixed(1),`text-anchor="middle" fill="${z?BL:NEG}"`):tx(930,110,42,'합한 힘')+big(930,300,200,z?'0':L.toFixed(1),`text-anchor="middle" fill="${z?BL:NEG}"`));
+  $('#rkh').textContent=z?'서로 비겨 돌이 움직이지 않는다':i===1&&ang>179?'힘이 센 쪽으로 움직인다':'두 화살표 사이로 움직인다';
+  $('#rkt').textContent=z?'반대쪽에서 같은 힘으로 당긴다. 각을 줄이면 어떻게 될까?':i===1&&ang>179?'반대쪽이라도 힘이 다르면 합이 0이 아니다. 왼쪽은 2, 오른쪽은 3이다.':'각이 180°⁠보다 작으면 같은 힘으로 당겨도 비기지 않는다.';R.value=ang;$('#rka').textContent=Math.round(ang)+'°'};
+ const set=k=>{i=k;ang=P[k][0];mark(k);draw()};R.oninput=()=>{ang=+R.value;draw()};addEventListener('resize',draw);API.rk=stepper(()=>i,set,3)}
+
+/* ===== 결합의 화살표를 더하면 ===== */
+{let k=0;const ID=['HF','CO2','H2O'],T=[['전자쌍이 플루오린 쪽으로 치우친다. 화살표가 하나뿐이라 그대로 남는다.'],['양쪽 화살표의 크기가 같고 방향이 반대이다. 결합은 극성이지만 분자는 무극성이다.'],['굽은 형이라 화살표가 비기지 않는다. 산소 쪽으로 합해진다.']],mark=picks($('#adp'),['HF','CO₂','H₂O'],j=>set(j*2));
+ const draw=()=>{const n=narrow(),id=ID[k>>1],o=k&1;$('#ads').setAttribute('viewBox',n?'0 0 600 700':'0 0 1200 400');
+  $('#ads').innerHTML=put(n?300:330,(n?180:195)-(id==='H2O'?20:0),n?1.15:1.25,solid(dip(id,'#ff9a86').items,V.a,V.b))+(n?tx(300,390,36,'모두 더하면'):tx(870,60,42,'모두 더하면'))+put(n?300:870,n?505:190,1,o?total(id,Y,V):big(0,48,150,'?'))+(o?n?big(300,670,56,id==='CO2'?'무극성 분자':'극성 분자'):big(870,375,64,id==='CO2'?'무극성 분자':'극성 분자'):'')};
+ const set=j=>{k=j;const c=k>>1,o=k&1,f=nameOf(ID[c])[0];mark(c);$('#adh').textContent=o?c===1?'CO₂의 화살표는 서로 지워진다':`${f}의 화살표는 지워지지 않는다`:c?`${f}의 화살표를 더해 보자`:'결합마다 화살표를 그린다';$('#adt').textContent=o?T[c][0]:c?'결합의 쌍극자 모멘트를 모두 더하면 0이 될까?':'화살표는 결합의 쌍극자 모멘트이다. δ⁺⁠에서 δ⁻ 쪽을 가리킨다.';$('#adb').textContent=o?k<5?'다음 분자':'처음부터':'더해 보기';V.reset()};
+ const V=spin('ads',()=>draw(),.1,.2);$('#adb').onclick=()=>set((k+1)%6);API.ad=stepper(()=>k,set,6)}
+
+/* ===== 극성 분자 찾기 ===== */
+{const M=[['Cl2',0,'같은 원자끼리 결합했다. 화살표가 없다.'],['HCl',1,'이원자 분자는 결합이 극성이면 분자도 극성이다.'],['BCl3',0,'평면 삼각형의 세 방향으로 똑같이 당겨 서로 지워진다.'],['NH3',1,'삼각뿔이라 화살표가 질소 쪽으로 합해진다.'],['CH4',0,'정사면체의 네 방향 화살표가 서로 지워진다.'],['CH3Cl',1,'수소 하나가 염소로 바뀌어 네 화살표가 비기지 않는다.'],['HCN',1,'선형이지만 양쪽 원자가 다르다. 질소 쪽으로 합해진다.'],['H2S',1,'물처럼 굽은 형이다. 황 쪽으로 합해진다.']],R=M.map(()=>-1),last=M.length-1;let i=0;const mark=picks($('#pnp'),['극성 분자','무극성 분자'],k=>{R[i]=k;up()});
+ const draw=()=>{const n=narrow(),[id,p]=M[i],o=R[i]>=0,sh=(M3[id]||[])[7],/* 사면체와 삼각뿔은 한 원자가 앞에 오게, 굽은 형은 조금 아래에서 본다 */A=sh==='정사면체'||sh==='사면체'||sh==='삼각뿔'?{a:Math.PI+(V.a-.3)*.5,b:V.b+.24}:{a:V.a,b:V.b-(sh==='굽은 형'?.3:0)};$('#pns').setAttribute('viewBox',n?'0 0 600 640':'0 0 1200 400');
+  $('#pns').innerHTML=o?put(n?300:360,n?190:195,n?1.05:1.1,solid(dip(id).items,A.a,A.b))+(n?tx(300,405,36,'모두 더하면'):tx(880,70,42,'모두 더하면'))+put(n?300:880,n?530:215,1,total(id,BL,A)):big(n?300:600,n?340:285,n?190:250,nameOf(id)[0])};
+ const up=()=>{const[id,p,t]=M[i],o=R[i]>=0,mine=o&&R[i]<9;mark(mine?R[i]:-1);const f=nameOf(id)[0];$('#pnh').textContent=o?`${f}: ${p?'극성 분자':'무극성 분자'}`:`${f}는 극성 분자일까, 무극성 분자일까?`;$('#pnt').textContent=o?(mine?(R[i]===0)===!!p?'맞혔다. ':'아쉽다. ':'')+t:'모양을 떠올리고 결합마다 화살표를 그려 본 다음 고른다.';$('#pnb').textContent=o?i<last?'다음 분자':'처음부터':'화살표 보기';
+  const own=R.filter(x=>x>=0&&x<9).length;$('#pnc').textContent=`${i+1} / ${M.length}`+(own===M.length?`, ${M.filter((q,k)=>(R[k]===0)===!!q[1]).length}개를 맞혔다`:'');V.reset()};
+ const V=spin('pns',()=>draw(),.3,.22);$('#pnb').onclick=()=>{if(R[i]<0)R[i]=9;else if(i<last)i++;else{i=0;R.fill(-1)}up()};
+ API.pn={init:up,fwd:()=>{if(R[i]<0)R[i]=9;else if(i<last)i++;else return 0;up();return 1},back:()=>{if(R[i]>=0)R[i]=-1;else if(i)i--;else return 0;up();return 1}}}
+
+QS.a=[{q:'무극성 분자는?',g:'모양을 떠올리고 화살표를 더해 보자.',c:['HCl','NH<sub>3</sub>','CCl<sub>4</sub>','H<sub>2</sub>S'],r:2,s:'정사면체의 네 방향 화살표가 서로 지워진다.'},
+ {q:'CO<sub>2</sub>의 결합은 극성인데 분자는 왜 무극성일까?',g:'탄소와 산소의 전기음성도는 2.6과 3.4이다.',a:'합이 0',s:'선형이라 크기가 같은 두 화살표가 반대쪽을 가리켜 서로 지워진다.'},
+ {q:'분자의 모양이 선형인 극성 분자는?',g:'양쪽에 붙은 원자를 견주어 보자.',c:['CO<sub>2</sub>','BeF<sub>2</sub>','H<sub>2</sub>O','HCN'],r:3,s:'HCN은 선형이지만 양쪽 원자가 달라 화살표가 지워지지 않는다. H<sub>2</sub>O은 굽은 형이다.'}];
+
+/* ===== 휘는 물줄기 ===== */
+{let i=0,near=0,run=0;const R=$('#wtr'),mark=picks($('#wtp'),['플라스틱 막대 (−)','유리 막대 (+)'],k=>set(k*2));
+ const draw=()=>{const n=narrow(),pos=i>1,cx=n?170:330,b=near*near*150,tip=cx+62+(1-near)*(n?200:230),H=n?430:400,W=n?590:700,c=pos?NEG:'#2f63c8',on=smooth(.25,.8,near);$('#wts').setAttribute('viewBox',n?'0 0 600 800':'0 0 1200 400');
+  const sg=pos?plus:minus;let h=`<path d="M${cx-30} 0 V52 L${cx-8} 84 V104 H${cx+8} V84 L${cx+30} 52 V0" fill="#fffdf6" ${INK}/><path d="M${cx-26} 0 H${cx+26} V50 L${cx} 84 L${cx-26} 50Z" fill="#9fd3ee"/><path d="M${cx} 104 V150 Q${cx+b*.12} ${H*.62} ${cx+b} ${H-30}" fill="none" stroke="#4aa3d6" stroke-width="13" stroke-linecap="round"/><path d="M${cx-110} ${H-42} L${cx-96} ${H-4} H${cx+216} L${cx+230} ${H-42}" fill="#9fd3ee" ${INK}/>`
+   +`<rect x="${tip}" y="158" width="${Math.max(W-tip,60)}" height="46" rx="23" fill="${pos?'#e6f1f5':'#f5a184'}" ${INK}/>${[0,1,2,3].map(k=>tip+34+k*44).filter(x=>x<W-16).map(x=>sg(x,181,11,c)).join('')}`;
+  /* 물 분자 확대: 막대는 오른쪽에 있다 */
+  const zx=n?300:960,zy=n?615:200,t=lerp(pos?-70:115,pos?180:0,on)*RAD,at=(r,f)=>[r*Math.cos(t+f),r*Math.sin(t+f)],A=at(95,52*RAD),B=at(95,-52*RAD),O=at(-20,0),sh=at(-26,0),q=p=>[p[0]+sh[0],p[1]+sh[1]],el=(p,e,r)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${COL[e][0]}" ${INK}/><text class="sy" x="${p[0]}" y="${p[1]+r*.36}" text-anchor="middle" font-size="${r}" fill="${COL[e][1]}">${e}</text>`;
+  const a=q(A),d=q(B),o2=q(O),ot=at(-136,0);
+  h+=`<g transform="translate(${zx} ${zy})"><circle r="172" fill="#d6ebf5" ${INK}/><path d="M${a} L${o2} L${d}" fill="none" stroke="#1d2429" stroke-width="20"/><path d="M${a} L${o2} L${d}" fill="none" stroke="#fff" stroke-width="12"/>${el(a,'H',35)+el(d,'H',35)+el(o2,'O',54)}${[[a,1],[d,1]].map(([p])=>{const x=p[0]-o2[0],y=p[1]-o2[1],L=Math.hypot(x,y);return tx(p[0]+x/L*58,p[1]+y/L*58+12,38,'δ⁺',`text-anchor="middle" fill="${NEG}"`)}).join('')}${tx(ot[0],ot[1]+12,38,'δ⁻','text-anchor="middle" fill="#2f63c8"')}<g opacity="${.25+on*.75}"><rect x="186" y="-62" width="42" height="124" rx="20" fill="${pos?'#e6f1f5':'#f5a184'}" ${INK}/>${[-34,0,34].map(y=>sg(207,y,10,c)).join('')}</g></g>`;
+  $('#wts').innerHTML=h;const ok=near>.75;R.value=near;
+  $('#wth').textContent=ok?pos?'(+) 막대에도 끌려온다':'물줄기가 막대 쪽으로 휜다':pos?'(+) 막대를 대면 밀려날까?':'물줄기에 막대를 대면 어떻게 될까?';
+  $('#wtt').textContent=ok?pos?'이번에는 δ⁻⁠를 띠는 산소 쪽이 막대를 향한다. 방향만 바뀌고 끌려오는 것은 같다.':'δ⁺⁠를 띠는 수소 쪽이 (−) 막대를 향하면서 끌려온다.':pos?'유리 막대를 명주 헝겊에 문지르면 (+)\u2060전하를 띤다. 예상한 뒤 가까이 대어 보자.':'플라스틱 막대를 명주 헝겊에 문지르면 (−)\u2060전하를 띤다. 막대를 가까이 대어 보자.'};
+ const set=(k,quick=1)=>{i=k;mark(k>>1);const to=k&1?1:0,id=++run;if(quick||still){near=to;return draw()}const t0=performance.now(),from=near,f=t=>{if(id!==run)return;const e=smooth(0,1100,t-t0);near=lerp(from,to,e);draw();if(e<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+ R.oninput=()=>{run++;near=+R.value;i=(i&2)+(near>.75?1:0);draw()};addEventListener('resize',draw);
+ API.wt={init:()=>set(0),fwd:()=>{if(i>2)return 0;set(i+1,i&1);return 1},back:()=>{if(!i)return 0;set(i-1);return 1}}}
+
+/* ===== 전기장에서 줄 서기 ===== */
+{let i=0;const T=[['기체 분자는 제멋대로 놓여 있다','전기장을 걸어 주면 두 기체는 어떻게 될까?','전기장 걸기'],['극성 분자만 줄을 선다','HF의 수소 쪽(δ⁺)은 (−)극을, 플루오린 쪽(δ⁻)은 (+)극을 향한다. CO₂는 그대로이다.','두 극 바꾸기'],['극을 바꾸면 반대로 돈다','CO₂는 이번에도 줄을 서지 않는다. 분자에 δ⁺와 δ⁻로 나뉜 양 끝이 없기 때문이다.','전기장 끄기']];
+ const hf=`<circle cx="-34" r="22" fill="#fff" ${INK}/><circle cx="14" r="32" fill="${COL.F[0]}" ${INK}/><text class="sy" x="-37" y="9" text-anchor="middle" font-size="26">H</text><text class="sy" x="16" y="13" text-anchor="middle" font-size="36">F</text>`,co=`<circle cx="-46" r="25" fill="${COL.O[0]}" ${INK}/><circle cx="46" r="25" fill="${COL.O[0]}" ${INK}/><circle r="29" fill="${COL.C[0]}" ${INK}/><text class="sy" x="-48" y="10" text-anchor="middle" font-size="28" fill="#fff">O</text><text class="sy" x="48" y="10" text-anchor="middle" font-size="28" fill="#fff">O</text><text class="sy" y="11" text-anchor="middle" font-size="30" fill="#fff">C</text>`;
+ const N=12,A=Array.from({length:N},(_,k)=>rnd(k,3)*300-150),B=Array.from({length:N},(_,k)=>rnd(k,7)*170-85);
+ $('#els').innerHTML=[0,1].map(g=>`<g id="elg${g}"><g id="elp${g}"></g>${Array.from({length:N},(_,k)=>`<g transform="translate(${92+(k%4)*119+(rnd(k,g)-.5)*14} ${108+Math.floor(k/4)*96+(rnd(k,g+5)-.5)*12})"><g class="at tn" data-g="${g}" data-k="${k}"><g transform="scale(${g?.63:.92})">${g?co:hf}</g></g></g>`).join('')}</g>`).join('');
+ const draw=()=>{const n=narrow();$('#els').setAttribute('viewBox',n?'0 0 600 800':'0 0 1200 380');[0,1].forEach(g=>{$('#elg'+g).setAttribute('transform',n?`translate(24 ${g*405})`:`translate(${g*630} 0)`);const s=i===2?-1:1,bar=(x,q)=>`<rect x="${x}" y="58" width="32" height="290" rx="6" fill="${i?q>0?NEG:'#2f63c8':'#9aa7ae'}" ${INK}/>${i?[110,203,296].map(y=>(q>0?plus:minus)(x+16,y,10,'#fff')).join(''):''}`;
+   $('#elp'+g).innerHTML=tx(276,34,36,g?'CO₂ 무극성 분자':'HF 극성 분자')+bar(0,s)+bar(520,-s)});
+  $$('#els [data-k]').forEach(e=>{const k=+e.dataset.k,g=+e.dataset.g,j=(rnd(k,9)-.5)*16;/* HF 그림은 H가 왼쪽, F가 오른쪽이다. F가 (+)극을 향한다 */e.style.transform=`rotate(${g?B[k]:i===0?A[k]:i===1?(A[k]>0?180:-180)+j:j}deg)`})};
+ const set=k=>{i=k;$('#elh').textContent=T[k][0];$('#elt').textContent=T[k][1].replace(/([⁺⁻])(?=[가-힣])/g,'$1⁠');$('#elb').textContent=T[k][2];draw()};addEventListener('resize',draw);$('#elb').onclick=()=>set((i+1)%3);API.el=stepper(()=>i,set,3)}
+
+QS.b=[{q:'기체 HF에 전기장을 걸면 수소 원자는 어느 극을 향할까?',g:'전기음성도는 H 2.2, F 4.0이다.',a:'(−)극',s:'수소 쪽은 δ⁺⁠를 띠므로 (−)극 쪽으로 끌린다.'},
+ {q:'전기장 안에서 일정한 방향으로 줄을 서는 기체는?',g:'분자의 쌍극자 모멘트가 0인지 살펴보자.',c:['CO<sub>2</sub>','CH<sub>4</sub>','HCl','N<sub>2</sub>'],r:2,s:'극성 분자인 HCl만 줄을 선다.'},
+ {q:'에탄올 줄기에 (+) 막대를 가까이 대면?',g:'에탄올 C<sub>2</sub>H<sub>5</sub>OH는 극성 분자이다.',c:['막대 쪽으로 끌려온다','막대 반대쪽으로 밀려난다','곧게 떨어진다','위로 솟는다'],r:0,s:'물처럼 δ⁻⁠를 띠는 쪽이 (+) 막대를 향하면서 끌려온다.'}];
+
+/* ===== 어느 층에 녹을까 ===== */
+{let i=0;const G={1:-1,3:-1},T=[['물과 헥세인은 층을 이룬다','극성인 물과 무극성인 헥세인은 섞이지 않는다. 가벼운 헥세인이 위에 뜬다.','황산 구리(Ⅱ) 오수화물 넣기'],['푸른 결정은 어느 층에 녹을까?','황산 구리(Ⅱ) 오수화물은 이온 결합 물질이다. 먼저 골라 보자.','저어 주기'],['물 층이 푸르게 변했다','이온 결합 물질은 극성 용매인 물에 잘 녹는다.','아이오딘 넣기'],['아이오딘은 어느 층에 녹을까?','아이오딘 I₂는 무극성 분자이다. 먼저 골라 보자.','저어 주기'],['헥세인 층이 보라색으로 변했다','무극성 분자는 무극성 용매인 헥세인에 잘 녹는다.','처음부터']];
+ const mark=picks($('#hxp'),['위층 헥세인','아래층 물'],k=>{const q=i;if(!(q&1))return;G[q]=k;set(q+1)});
+ const draw=()=>{const n=narrow(),cx=n?190:400,w=170,H=n?460:400;$('#hxs').setAttribute('viewBox',n?'0 0 600 480':'0 0 1200 400');const L=cx-w/2,top=n?60:40,mid=top+165,bot=mid+150,wa=i>1?'#2f86d6':'#d6ebf5',he=i===4?'#9a4fb5':'#fbf6df';
+  const dot=(c,y,d)=>Array.from({length:9},(_,k)=>`<path d="M0 -9 L9 0 L0 9 L-9 0Z" transform="translate(${cx-52+(k%5)*26+(k>4?13:0)} ${y-(k>4?15:0)})" fill="${c}" stroke="#1d2429" stroke-width="2"/>`).join('');
+  const lab=(y,a,b)=>`<path d="M${cx+w/2+12} ${y} H${cx+w/2+(n?40:90)}" ${INK}/>`+big(cx+w/2+(n?52:110),y+2,n?38:52,a,'')+tx(cx+w/2+(n?52:110),y+(n?42:50),n?28:36,b,'');
+  $('#hxs').innerHTML=`<path d="M${L} ${top} V${mid} H${L+w} V${top}Z" fill="${he}"/><path d="M${L} ${mid} V${bot} H${L+w} V${mid}Z" fill="${wa}"/><path d="M${L} ${mid} H${L+w}" stroke="#1d2429" stroke-width="4"/><path d="M${L} ${top} H${L+w}" stroke="#1d2429" stroke-width="3"/>${[0,1,2,3,4,5].map(k=>`<path d="M${L+w-34} ${top+30+k*50} H${L+w}" stroke="#1d2429" stroke-width="3"/>`).join('')}<path d="M${L-16} ${top-38} L${L} ${top-24} V${bot} H${L+w} V${top-30}" fill="none" ${INK}/><path d="M${L-34} ${bot+16} H${L+w+34}" stroke="#1d2429" stroke-width="22" stroke-linecap="round"/>${i===1?dot('#2f86d6',bot-14):i===3?dot('#4a2a5e',mid-12):''}`
+   +lab(top+72,'헥세인','무극성')+lab(mid+72,'물','극성')};
+ const set=k=>{i=k;const ask=k&1,g=G[k-1],r=k===2?1:0;if(k===0)G[1]=G[3]=-1;$('#hxp').hidden=!ask;mark(-1);$('#hxh').textContent=T[k][0];$('#hxt').textContent=(k&&!ask&&g>=0?g===r?'맞혔다. ':'아쉽다. ':'')+T[k][1];$('#hxb').textContent=T[k][2];draw()};
+ addEventListener('resize',draw);$('#hxb').onclick=()=>set((i+1)%5);API.hx={...stepper(()=>i,k=>{if(k&1)G[k]=-1;set(k)},5)}}
+
+/* ===== 비슷한 것끼리 섞인다 ===== */
+{let k=0;const M=[['물','에탄올',1,1,1,'극성과 극성은 섞인다','물과 에탄올은 δ⁺와 δ⁻⁠가 서로 끌어당겨 고르게 섞인다.'],['헥세인','식용유',0,0,1,'무극성과 무극성은 섞인다','둘 다 무극성이라 자기들끼리만 세게 뭉치지 않는다. 그래서 쉽게 섞인다.'],['물','헥세인',1,0,0,'극성과 무극성은 섞이지 않는다','물 분자끼리 서로 세게 끌어당겨 헥세인이 끼어들지 못한다.']],mark=picks($('#lkp'),M.map(m=>`${m[0]}과 ${m[1]}`.replace('헥세인과','헥세인과')),j=>set(j*2));
+ const C=10,Rw=6,PX=n=>54,pos=(c,r)=>[(c-(C-1)/2)*56,(r-(Rw-1)/2)*52],order=Array.from({length:C*Rw},(_,j)=>j).sort((a,b)=>rnd(a,21)-rnd(b,21));
+ $('#lks').innerHTML=`<g id="lkg"><rect x="-300" y="-168" width="600" height="336" rx="26" fill="#0a4f80" stroke="#fff" stroke-width="5"/>${Array.from({length:C*Rw},(_,j)=>`<g class="at" data-j="${j}"></g>`).join('')}</g><g id="lkl"></g>`;
+ const draw=()=>{const n=narrow(),[a,b,p,q,mix]=M[k>>1],o=k&1&&mix;$('#lks').setAttribute('viewBox',n?'0 0 640 520':'0 0 1200 400');$('#lkg').setAttribute('transform',n?'translate(320 190)':'translate(520 190)');
+  $$('#lks [data-j]').forEach((g,j)=>{const up=j<C*Rw/2,pol=up?p:q,c=up?'#7cc4e8':Y,s=o?order[j]:(j+C*Rw/2)%(C*Rw),[x,y]=pos(s%C,Math.floor(s/C));/* 첫째 물질이 아래쪽 */
+   g.innerHTML=pol?`<g transform="rotate(${Math.floor(rnd(j,4)*360)})"><circle r="20" fill="${c}" stroke="#1d2429" stroke-width="3"/><path d="M-13 0 h8 M4 0 h9 M8.500 -4.500 v9" stroke="#1d2429" stroke-width="3" stroke-linecap="round"/></g>`:`<circle r="20" fill="${c}" stroke="#1d2429" stroke-width="3"/>`;g.style.transform=`translate(${x}px,${y}px)`});
+  const key=(x,y,c,t,s)=>`<circle cx="${x}" cy="${y}" r="20" fill="${c}" stroke="#1d2429" stroke-width="3"/>`+tx(x+36,y+13,n?32:40,t,'')+tx(x+36,y+(n?50:60),n?26:32,s,'');
+  $('#lkl').innerHTML=n?key(70,410,Y,b,q?'극성':'무극성')+key(380,410,'#7cc4e8',a,p?'극성':'무극성'):key(890,120,Y,b,q?'극성':'무극성')+key(890,260,'#7cc4e8',a,p?'극성':'무극성')};
+ const set=j=>{k=j;const m=M[k>>1],o=k&1;mark(k>>1);$('#lkh').textContent=o?m[5]:`${josa(m[0],'과','와')} ${josa(m[1],'은','는')} 섞일까?`;$('#lkt').textContent=o?m[6]:'두 물질의 극성을 견주어 예상해 보자.';$('#lkb').textContent=o?k<5?'다음 짝':'처음부터':'흔들어 보기';draw()};
+ addEventListener('resize',draw);$('#lkb').onclick=()=>set((k+1)%6);API.lk=stepper(()=>k,set,6)}
+
+/* ===== 오렌지즙과 풍선 ===== */
+{let i=0,g=-1;const T=[['오렌지즙으로 풍선을 터뜨릴 수 있을까?','오렌지 껍질의 즙에는 리모넨이라는 무극성 물질이 들어 있다.','물 떨어뜨리기'],['물은 그대로 흘러내린다','물은 극성이다. 무극성인 고무를 녹이지 못한다.','오렌지즙 떨어뜨리기'],['펑! 리모넨이 고무를 녹였다','무극성인 리모넨이 무극성인 고무를 녹여 얇아진 곳에서 터진다.','처음부터']];const mark=picks($('#orp'),['터진다','터지지 않는다'],k=>{g=k;mark(k)});
+ const drop=(c)=>`<path d="M0 -40 Q30 4 22 20 Q0 46 -22 20 Q-30 4 0 -40Z" fill="${c}" ${INK}/>`,orange=`<circle r="98" fill="#f08a24" ${INK}/><circle r="80" fill="#fff1d6" stroke="#1d2429" stroke-width="3"/>${[0,1,2,3,4,5,6,7].map(k=>`<path transform="rotate(${k*45})" d="M0 -10 L-24 -62 Q0 -80 24 -62Z" fill="#f5a13a" stroke="#1d2429" stroke-width="2.500" stroke-linejoin="round"/>`).join('')}`;
+ const draw=()=>{const n=narrow(),cx=n?300:640;$('#ors').setAttribute('viewBox',n?'0 0 600 560':'0 0 1200 400');const sc=n?1.35:1.12,by=n?470:385;
+  const ball=`<g transform="translate(${cx} ${by}) scale(${sc})">${solid([['o',[0,1,0],'#2c9a58']],0,0)}<path d="M0 0 q-14 10 4 22" fill="none" ${INK}/></g>`,ty=by-236*sc;
+  const burst=`<g transform="translate(${cx} ${n?300:225})">${Array.from({length:12},(_,k)=>{const a=k*30*RAD,r=96+(k%2)*22;return`<path d="M${Math.cos(a)*r} ${Math.sin(a)*r} L${Math.cos(a)*(r+50)} ${Math.sin(a)*(r+50)}" ${INK}/>`}).join('')}${[[-58,-34,20],[44,-52,80],[64,30,140],[-30,52,220],[2,2,300]].map(([x,y,r])=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M-30 -14 Q4 -34 34 -8 Q14 2 22 22 Q-12 8 -30 -14Z" fill="#2c9a58" ${INK}/>`).join('')}</g>`;
+  $('#ors').innerHTML=(i<2?ball:burst)+(i===1?put(cx-4,ty-44,.9,drop('#9fd3ee'))+put(cx+66*sc/1.12,ty+130,.75,drop('#9fd3ee')):'')+(n?put(110,110,.8,orange):put(260,210,1.25,orange))};
+ const set=k=>{i=k;if(!k)g=-1;mark(g);$('#orp').hidden=k>0;$('#orh').textContent=T[k][0];$('#ort').textContent=(k===2&&g>=0?g?'예상과 달랐다. ':'맞혔다. ':'')+T[k][1];$('#orb').textContent=T[k][2];draw()};addEventListener('resize',draw);$('#orb').onclick=()=>set((i+1)%3);API.or=stepper(()=>i,set,3)}
+
+/* ===== 비누의 두 얼굴 ===== */
+{let i=0,g=-1;const T=[['기름때는 물만으로 지워지지 않는다','기름때는 무극성, 물은 극성이다. 둘 사이를 이어 줄 것이 필요하다.','비누 넣기'],['비누 분자는 두 얼굴을 가졌다','머리는 물과 친한 부분, 꼬리는 기름과 친한 무극성 부분이다. 기름에 박히는 쪽은?','지켜보기'],['꼬리가 기름에 박힌다','머리는 물 쪽에 남는다. 비누가 기름때를 둘러싼다.','헹구기'],['기름때가 물에 실려 떨어진다','겉은 모두 물과 친한 머리이다. 그래서 물에 쓸려 나간다.','처음부터']],N=14;const mark=picks($('#sop'),['머리','꼬리'],k=>{g=k;set(2)});
+ const soap=`<path d="M0 0 l13 8 l13 -16 l13 16 l13 -16 l13 12" fill="none" stroke="#1d2429" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle r="17" fill="#fff" ${INK}/>`;
+ $('#sos').innerHTML=`<g id="soc"></g><g class="at" id="soo"><circle r="92" fill="#e0a22e" ${INK}/></g>${Array.from({length:N},(_,k)=>`<g class="at" data-k="${k}">${soap}</g>`).join('')}<g class="at" id="sol"><text class="sy" y="15" text-anchor="middle" font-size="42" stroke="#e0a22e" stroke-width="14" stroke-linejoin="round" paint-order="stroke">기름</text></g>`;
+ const draw=()=>{const n=narrow(),W=n?600:1200,H=n?520:400,cx=W/2,fl=H-34,oy=i<3?fl-78:H/2-18,r0=n?112:112;$('#sos').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('#soc').innerHTML=`<rect width="${W}" height="${H}" rx="18" fill="#cfe9f7"/><path d="M0 ${fl} ${Array.from({length:W/40},(_,k)=>`q10 -12 20 0 t20 0`).join(' ')} V${H} H0Z" fill="#f3e9dc" ${INK}/>${tx(40,52,38,'물','')}${tx(40,fl-18,34,'옷감','')}`;
+  const o=$('#soo');o.style.transform=$('#sol').style.transform=`translate(${cx}px,${oy}px)`;
+  $$('#sos [data-k]').forEach((e,k)=>{let x,y,a;if(i<2){a=rnd(k,3)*70-35;if(!n){x=110+(k%7)*154;y=66+Math.floor(k/7)*74}else{x=50+(k%5)*110;y=100+Math.floor(k/5)*72}}else{const t=(i===2?-190+k*200/(N-1):-180+k*360/N)*RAD;x=cx+Math.cos(t)*r0;y=oy+Math.sin(t)*r0;a=t/RAD+180}
+   e.style.transform=`translate(${x}px,${y}px) rotate(${a}deg)`;e.style.opacity=i?1:0})};
+ const set=k=>{i=k;if(k<2)g=-1;mark(-1);$('#sop').hidden=k!==1;$('#soh').textContent=T[k][0];$('#sot').textContent=(k===2&&g>=0?g?'맞혔다. ':'아쉽다. ':'')+T[k][1];$('#sob').textContent=T[k][2];draw()};addEventListener('resize',draw);$('#sob').onclick=()=>set((i+1)%4);API.so=stepper(()=>i,set,4)}
+
+QS.c=[{q:'헥세인에 잘 녹는 것은?',g:'헥세인은 무극성 용매이다.',c:['NH<sub>3</sub>','Br<sub>2</sub>','HCN','NaCl'],r:1,s:'브로민 Br<sub>2</sub>는 무극성 분자이다. 나머지는 극성 분자이거나 이온 결합 물질이다.'},
+ {q:'물과 투명한 액체 A가 두 층을 이룬다. 물 층을 찾으려면 무엇을 넣을까?',g:'앞의 실험에서 넣었던 물질 가운데 고른다.',a:'황산 구리(Ⅱ)',s:'황산 구리(Ⅱ) 오수화물을 넣고 저으면 물 층만 푸르게 변한다.'},
+ {q:'마요네즈에서 식용유와 식초를 이어 주는 것은?',g:'비누처럼 극성 부분과 무극성 부분을 모두 가졌다.',c:['소금','설탕','달걀노른자의 레시틴','물'],r:2,s:'레시틴이 무극성인 식용유와 극성인 식초 사이를 이어 준다.'}];
+
+/* ===== 물에 녹을까, 기름에 녹을까 ===== */
+{const I=[['설탕',1,'sugar'],['유성 물감',2],['바이타민 C',1],['베타 카로텐',2],['소금',1],['껌',2],['바이타민 A',2],['식초',1]],S=I.map(()=>0);let seen=0;const all=()=>I.every((m,k)=>S[k]===m[1]);
+ $('#vss').innerHTML=`<g id="vsb"></g>${I.map((m,k)=>{const w=m[0].replace(' ','').length*29+38;return`<g class="at" role="button" tabindex="0" data-d="${k}" aria-label="${m[0]} 옮기기"><rect class="hit" x="${-w/2}" y="-32" width="${w}" height="64" rx="32" fill="#fff" ${INK}/><path class="bad" d="M${-w/2+26} 24 H${w/2-26}" stroke="${NEG}" stroke-width="7" stroke-linecap="round"/><text y="11" text-anchor="middle" font-size="31">${m[0]}</text></g>`}).join('')}`;
+ const draw=()=>{const n=narrow(),c=[0,0,0];$('#vss').setAttribute('viewBox',n?'0 0 620 900':'0 0 1200 420');
+  const jar=(x,y,w,h,f,t)=>`<path d="M${x} ${y+46} H${x+w} V${y+h-20} Q${x+w} ${y+h} ${x+w-20} ${y+h} H${x+20} Q${x} ${y+h} ${x} ${y+h-20}Z" fill="${f}"/><path d="M${x} ${y} V${y+h-20} Q${x} ${y+h} ${x+20} ${y+h} H${x+w-20} Q${x+w} ${y+h} ${x+w} ${y+h-20} V${y}" fill="none" ${INK}/>`+big(x+w/2,y+32,42,t);
+  $('#vsb').innerHTML=n?jar(6,6,608,300,'#cfe9f7','물')+jar(6,594,608,300,'#f6dc8c','기름'):jar(4,6,392,406,'#cfe9f7','물')+jar(804,6,392,406,'#f6dc8c','기름');
+  I.forEach((m,k)=>{const s=S[k],j=c[s]++;let x,y;if(n){x=[108,310,512][j%3];y=(s===1?98:s===2?686:356)+Math.floor(j/3)*76;if(s===0)y=362+Math.floor(j/3)*84}else if(s){x=(s===1?104:904)+(j%2)*192;y=102+Math.floor(j/2)*80}else{x=500+(j%2)*200;y=76+Math.floor(j/2)*88}
+   const g=$(`#vss [data-d="${k}"]`);g.style.transform=`translate(${x}px,${y}px)`;g.querySelector('.bad').style.opacity=seen&&S[k]!==m[1]?1:0});
+  const ok=I.filter((m,k)=>S[k]===m[1]).length,left=S.filter(x=>!x).length;$('#vsh').textContent=seen&&ok===8?'비슷한 것끼리 녹는다':'물에 잘 녹을까, 기름에 잘 녹을까?';$('#vst').textContent=!seen?left===8?'누르면 물로, 한 번 더 누르면 기름으로 옮겨 간다.':left?`${left}개가 남았다.`:'다 나누었으면 확인해 보자.':ok===8?'물에는 극성 물질과 이온 결합 물질이, 기름에는 무극성 물질이 잘 녹는다.':`8개 가운데 ${ok}개가 맞다. 붉은 밑줄이 있는 것을 다시 살펴보자.`};
+ press($('#vss'),k=>{S[k]=S[k]===1?2:1;seen=0;draw()});$('#vsa').onclick=()=>{seen=1;draw()};$('#vsr').onclick=()=>{S.fill(0);seen=0;draw()};addEventListener('resize',draw);
+ API.vs={init:()=>{S.fill(0);seen=0;draw()},fwd:()=>{if(seen&&all())return 0;I.forEach((m,k)=>S[k]=m[1]);seen=1;draw();return 1},back:()=>{if(!S.some(x=>x))return 0;S.fill(0);seen=0;draw();return 1}}}
+
+/* ===== 초콜릿 맛 껌 ===== */
+{let i=0;const T=[['초콜릿 맛 껌은 왜 만들기 어려울까?','껌의 주성분은 고무와 비슷한 무극성 물질이다. 초콜릿의 카카오버터도 무극성이다.','껌만 씹기'],['단맛은 사라지고 껌만 남는다','단맛을 내는 감미료는 극성이라 침에 녹는다. 무극성인 껌은 침에 녹지 않는다.','초콜릿과 함께 씹기'],['초콜릿과 씹으면 껌이 녹는다','무극성인 카카오버터가 무극성인 껌을 녹인다. 그래서 만들기 어렵다.','생각 넓히기'],['옷에 붙은 껌은 어떻게 뗄까?','공책에 5분 동안 써 보자. 껌의 성질, 쓸 물질, 그 까닭을 넣는다.','처음부터']];
+ const gum=(w,f)=>`<rect x="${-w/2}" y="-46" width="${w}" height="92" rx="14" fill="#f3a6b4" ${INK}/>${f?`<path d="M${-w/2+18} -22 l18 44 M${-w/2+52} -22 l18 44 M${-w/2+86} -22 l18 44 M${-w/2+120} -22 l18 44 M${-w/2+154} -22 l18 44" stroke="#1d2429" stroke-width="3" opacity=".35"/>`:''}`;
+ const choc=Array.from({length:6},(_,k)=>`<g transform="translate(${-84+(k%3)*84} ${-42+Math.floor(k/3)*84})"><rect x="-42" y="-42" width="84" height="84" rx="8" fill="#6b3e26" ${INK}/><rect x="-26" y="-26" width="52" height="52" rx="5" fill="none" stroke="#1d2429" stroke-width="3" opacity=".5"/></g>`).join('');
+ const blob=`<path d="M-150 10 Q-160 -70 -70 -78 Q0 -110 78 -74 Q164 -60 148 18 Q150 84 60 80 Q-10 108 -78 80 Q-150 74 -150 10Z" fill="#f3a6b4" ${INK}/>`;
+ const draw=()=>{const n=narrow(),cx=n?300:600;$('#gms').setAttribute('viewBox',n?'0 0 600 460':'0 0 1200 400');
+  $('#gms').innerHTML=i===0?(n?put(300,110,1.15,gum(220,1))+put(300,320,1,choc):put(390,200,1.5,gum(220,1))+big(640,225,90,'+')+put(850,200,1.25,choc)):i===1?put(cx,n?235:205,1.1,blob+big(0,16,50,'껌')+Array.from({length:12},(_,k)=>{const a=k*30*RAD+.2,r=k%2?1:1.22;return`<rect x="-11" y="-11" width="22" height="22" rx="4" transform="translate(${Math.cos(a)*(n?205:260)*r} ${Math.sin(a)*(n?150:138)*(k%2?1:1.1)}) rotate(${k*17})" fill="#fff" ${INK}/>`}).join(''))
+   :i===2?put(cx,n?230:200,n?1:1.1,`<path d="M-250 20 Q-250 -110 -100 -120 Q60 -170 170 -110 Q290 -60 250 50 Q220 150 60 138 Q-60 170 -170 124 Q-250 100 -250 20Z" fill="#6b3e26" ${INK}/>${[[-150,-40,30],[-60,-74,22],[40,-60,34],[140,-30,24],[-100,50,26],[0,30,36],[100,66,24],[190,30,18],[-190,44,16],[-20,96,18]].map(([x,y,r])=>`<path d="M${x-r} ${y} Q${x-r*.6} ${y-r} ${x+r*.3} ${y-r*.8} Q${x+r*1.2} ${y-r*.1} ${x+r*.5} ${y+r*.8} Q${x-r*.7} ${y+r} ${x-r} ${y}Z" fill="#f3a6b4" ${INK}/>`).join('')}`)
+   :put(cx,n?230:205,n?1:1.15,`<path d="M-90 -150 L-210 -90 L-170 10 L-122 -14 V160 H122 V-14 L170 10 L210 -90 L90 -150 Q0 -96 -90 -150Z" fill="#7cc4e8" ${INK}/><g transform="translate(28 46) scale(.42)">${blob}</g>`)};
+ const set=k=>{i=k;$('#gmh').textContent=T[k][0];$('#gmt').textContent=T[k][1];$('#gmb').textContent=T[k][2];draw()};addEventListener('resize',draw);$('#gmb').onclick=()=>set((i+1)%4);API.gm=stepper(()=>i,set,4)}
+
+OX.ox=[['무극성 공유 결합으로 이루어진 이원자 분자는 무극성 분자이다.','O','전자가 고르게 퍼져 치우치지 않는다.'],
+ ['극성 공유 결합이 있는 분자는 모두 극성 분자이다.','X','CO<sub>2</sub>나 CH<sub>4</sub>처럼 화살표가 서로 지워지면 무극성 분자이다.'],
+ ['무극성 분자도 전기장을 걸면 줄을 선다.','X','양 끝이 δ⁺⁠와 δ⁻⁠로 나뉘지 않아 줄을 서지 않는다.'],
+ ['물줄기에 (+) 막대를 가까이 대면 물줄기가 밀려난다.','X','산소 쪽이 막대를 향하면서 끌려온다.'],
+ ['황산 구리(Ⅱ) 오수화물은 헥세인보다 물에 잘 녹는다.','O','이온 결합 물질은 극성 용매에 잘 녹는다.'],
+ ['비누 분자에는 극성 부분과 무극성 부분이 모두 있다.','O','그래서 물과 기름 사이를 이어 준다.']];
+
+QS.d=[{q:'2주기 원소 X와 Y로 된 XY<sub>2</sub>가 무극성 분자이다. 분자의 모양은?',g:'중심 원자는 X이고, X와 Y의 전기음성도는 서로 다르다.',c:['굽은 형','선형','삼각뿔','평면 삼각형'],r:1,s:'결합의 화살표 두 개가 지워지려면 서로 반대쪽을 가리켜야 한다.'},
+ {q:'NH<sub>3</sub>, CH<sub>4</sub>, CO<sub>2</sub>, HCN 가운데 극성 분자를 모두 고르면?',g:'모양과 바깥 원자의 종류를 함께 살펴보자.',a:'NH₃, HCN',s:'암모니아는 삼각뿔이다. HCN은 선형이지만 양쪽 원자가 다르다.'},
+ {q:'유화 물감이 묻은 붓은 무엇으로 씻을까?',g:'유화 물감은 기름에 색소를 섞어 만든다.',c:['찬물','소금물','세척용 기름','식초'],r:2,s:'무극성인 유화 물감은 무극성인 기름에 잘 녹는다.'},
+ {q:'접시에 보드 마커로 그린 그림이 물 위에 뜨는 까닭은?',g:'물감 성분은 물에 녹지 않고 남는다.',a:'무극성',s:'마커의 유성 물감 성분은 무극성이라 물에 녹지 않는다. 접시에서 떨어져 물 위에 뜬다.'}];
+
+/* ===== 다시, 매운 떡볶이 ===== */
+{let i=0;const A=[['매운맛을 내는 캡사이신','무극성','분자의 대부분이 무극성이다. 물과 우유 가운데 어디에 잘 녹을까?'],['물 한 컵에 든 지방','0 g','극성인 물은 캡사이신을 잘 녹이지 못한다. 매운맛이 입안에 그대로 남는다.'],['우유 한 컵 200 mL에 든 지방','4 × 2 = 8 g','우유 100 mL에 지방이 약 4 g 들어 있다고 보았다.'],['그래서 우유를 마신다','우유','무극성인 캡사이신이 우유의 지방에 녹아 씻겨 내려간다.']],mark=picks($('#bap'),['캡사이신','물','우유','답하기'],k=>set(k));
+ const cap=(x,y,r=11)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${NEG}" stroke="#1d2429" stroke-width="3"/>`,FAT=[[-66,-150,24],[-8,-120,30],[56,-152,22],[-50,-80,26],[38,-66,28],[-6,-36,18],[74,-100,16]];
+ const cup=(kind)=>glass(220,250,kind?'#fffdf6':'#cfe9f7')+(kind?FAT.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f6dc8c" stroke="#1d2429" stroke-width="3"/>`+cap(x-r*.3,y,7)+cap(x+r*.35,y+r*.25,7)).join(''):Array.from({length:13},(_,k)=>cap(-60+(k%7)*20+(k>6?10:0),-18-(k>6?17:0))).join(''));
+ const draw=()=>{const n=narrow(),cx=n?300:600;$('#bas').setAttribute('viewBox',n?'0 0 600 290':'0 0 1200 290');
+  $('#bas').innerHTML=i===0?Array.from({length:17},(_,k)=>cap(cx+(k-8)*(n?32:56),140+Math.sin(k*1.7)*70,n?14:20)).join(''):i<3?put(cx,275,1.05,cup(i===2)):put(cx-(n?140:190),275,1.05,cup(0))+put(cx+(n?140:190),275,1.05,cup(1))};
+ const set=k=>{i=k;mark(k);$('#ba').className='scene'+(k===3?' blue w':'');navTone();$('#bah').textContent=nb(A[k][0]);$('#ban').textContent=nb(A[k][1]);$('#bat').textContent=nb(A[k][2])+(k===3&&guess>=0?guess?' 첫 예상이 맞았다.':' 첫 예상은 물이었다.':'');draw()};addEventListener('resize',draw);API.ba=stepper(()=>i,set,4)}
+
+/* ===== 설명 보기 ===== */
+NT.hr='<h3>오늘 할 일</h3><p>분자의 모양을 보고 극성을 알아낸 다음, 어떤 물질이 어디에 녹는지 설명한다.</p><h3>매운맛은 맛이 아니다</h3><p>캡사이신은 혀에서 뜨거움과 아픔을 느끼는 곳을 자극한다. 그래서 얼얼하고 덥다.</p>';
+NT.rk='<h3>돌과 분자</h3><p>돌은 분자의 중심 원자, 당기는 힘은 결합의 쌍극자 모멘트에 빗댄 것이다. 교과서 82쪽의 세 그림과 같다.</p><h3>해 보기</h3><p>막대로 각을 바꾸어 본다. 같은 힘으로 당길 때 합이 0이 되는 각은 180°뿐이다.</p><p>합한 힘의 숫자는 화살표의 길이를 견주려고 정한 값이다.</p>';
+NT.ad='<h3>분자의 쌍극자 모멘트</h3><p>결합의 쌍극자 모멘트를 방향까지 생각하여 모두 더한 것이다. 0이면 무극성 분자, 0이 아니면 극성 분자이다.</p><h3>모형의 화살표</h3><p>화살표의 길이는 전기음성도 차이로 어림했다. 실제 분자의 쌍극자 모멘트에는 비공유 전자쌍도 영향을 준다.</p>';
+NT.pn='<h3>판단하는 차례</h3><p>결합이 극성인지 본다. 분자의 모양을 떠올린다. 화살표가 서로 지워지는지 본다.</p><h3>중심 원자에 비공유 전자쌍이 있으면</h3><p>여기에 나온 분자처럼 모양이 삼각뿔이나 굽은 형이면 화살표가 지워지지 않아 극성 분자가 된다.</p>';
+NT.wt='<h3>직접 해 보기</h3><p>수도꼭지를 조금만 열어 물줄기를 가늘게 하고, 머리카락이나 헝겊에 문지른 플라스틱 자나 풍선을 가까이 댄다. 교과서 84쪽 탐구에서는 뷰렛을 쓴다.</p><h3>왜 늘 끌려올까</h3><p>물 분자는 δ⁺ 쪽과 δ⁻ 쪽을 모두 가졌다. 막대의 전하가 무엇이든 반대 전하를 띠는 쪽이 막대를 향한다.</p><p>확대한 그림은 분자 하나의 방향만 나타낸 모형이다.</p>';
+NT.el='<h3>모형과 실제</h3><p>실제 기체 분자는 쉬지 않고 움직이고 서로 부딪친다. 전기장을 걸어도 완전히 나란해지지 않고, 그 방향으로 놓인 분자가 많아진다.</p><p>그림에서는 차이가 잘 보이도록 가지런히 그렸다.</p>';
+NT.hx='<h3>화면으로만 보는 까닭</h3><p>헥세인은 불이 잘 붙고 몸에 해로우며, 아이오딘도 피부와 옷을 물들이고 해롭다. 학생이 직접 다루지 않고 교과서 86쪽의 도움 영상을 본다.</p><h3>색의 뜻</h3><p>푸른색은 물에 녹은 구리 이온, 보라색은 헥세인에 녹은 아이오딘의 색이다.</p>';
+NT.lk='<h3>용해성의 규칙</h3><p>극성 분자와 이온 결합 물질은 극성 용매에, 무극성 분자는 무극성 용매에 잘 녹는다.</p><h3>그림 읽기</h3><p>− + 표시가 있는 알갱이는 극성 분자, 표시가 없는 알갱이는 무극성 분자이다. 알갱이의 크기와 수는 실제와 다르다.</p><p>무극성 분자 사이에도 약하게 끌어당기는 힘이 있다.</p>';
+NT.or='<h3>왜 껍질의 즙일까</h3><p>리모넨은 주로 껍질에 들어 있다. 껍질을 풍선 쪽으로 구부려 눌러 짜면 즙이 튄다.</p><h3>해 볼 때</h3><p>보안경을 쓰고, 고무로 만든 풍선을 팽팽하게 분다. 풍선의 재질과 두께에 따라 터지지 않을 때도 있다. 고무 알레르기가 있는 사람은 만지지 않는다.</p>';
+NT.so='<h3>계면 활성제</h3><p>비누처럼 극성 부분과 무극성 부분을 모두 가진 물질이다. 샴푸와 세제에도 들어 있다.</p><h3>마요네즈도 같은 원리</h3><p>달걀노른자의 레시틴이 식용유와 식초를 이어 준다.</p><p>그림의 비누 분자는 크게 그렸다. 실제로는 기름방울 하나를 매우 많은 분자가 둘러싼다.</p>';
+NT.vs='<h3>생활에서 찾기</h3><p>당근은 기름에 볶으면 베타 카로텐이 잘 흡수된다. 바이타민 C는 물에 녹아 소변으로 나가고, 바이타민 A는 몸에 쌓이므로 지나치게 먹지 않는다.</p><p>마블링은 물과 섞이지 않는 유성 물감을 물 위에 띄워 무늬를 얻는다. 드라이클리닝은 무극성 용매로 기름때를 녹인다.</p><p>매니큐어를 지우는 아세톤은 극성과 무극성을 모두 가진 물질이다.</p>';
+NT.gm='<h3>껌 떼기</h3><p>식용유나 올리브유처럼 무극성인 기름을 바르고 잠시 기다린 뒤 떼어 낸다. 껌이 기름에 녹아 무르게 된다. 옷에 남은 기름은 비누로 지운다.</p><p>얼음으로 굳혀 떼는 방법도 있지만 극성을 이용한 방법은 아니다.</p><h3>혼합물</h3><p>껌과 초콜릿은 여러 물질이 섞인 것이다. 주성분이 무극성이라는 점으로 설명했다.</p>';
+NT.ba='<h3>값의 근거</h3><p>우유의 지방은 제품마다 다르다. 일반 우유 100 mL에 약 4 g이 들어 있다고 보고 계산했다. 집에 있는 우유의 영양 정보로 다시 계산해 보자.</p><h3>지방만의 힘은 아니다</h3><p>우유의 단백질도 캡사이신을 떼어 내는 데 도움을 준다고 알려져 있다. 그래서 지방이 적은 우유도 물보다 나을 수 있다.</p><p>그림의 알갱이 크기와 수는 실제와 다르다.</p>';
+
+/* ===== 문제: <section class="scene red w ask" data-q="키" data-t="목차 이름"></section> ===== */
+$$('.ask').forEach(sec=>{const Q=QS[sec.dataset.q],st=Q.map(()=>({open:false,pick:-1}));let i=0;sec.id=sec.id||'q'+sec.dataset.q;
+ const draw=()=>{const q=Q[i],o=st[i],len=q.q.replace(/<[^>]+>/g,'').length;
+  sec.classList.toggle('open',o.open||!!q.c);sec.style.setProperty('--q',len<22?'13vmin':len<30?'11vmin':'9.5vmin');
+  /* 점수는 보기 문제를 모두 직접 골랐을 때만 보인다. '다음'으로 정답만 넘겼으면 세지 않는다 */
+  const mc=Q.map((x,k)=>k).filter(k=>Q[k].c),score=mc.length>1&&mc.every(k=>st[k].pick>=0)?`${mc.length}문제 가운데 ${mc.filter(k=>st[k].pick===Q[k].r).length}문제를 맞혔다.`:'';
+  sec.innerHTML=`<h2>${nb(q.q)}</h2>${q.g?`<p class="given">${nb(q.g)}</p>`:''}`
+   +(q.c?`<div class="ch">${q.c.map((c,k)=>`<button type="button" data-c="${k}" ${o.open?'disabled':''} class="${o.open?(k===q.r?'yes':k===o.pick?'no':''):''}">${k+1}. ${nb(c)}</button>`).join('')}</div>${o.open?`<p class="sol">${nb(q.s)}</p>`:''}`
+   :o.open?`<p class="ans">${nb(q.a)}</p><p class="sol">${nb(q.s)}</p>`:'')
+   +`<div class="foot"><button type="button" class="act" data-a="t">${o.open?(q.c?'다시 풀기':'정답 가리기'):'정답 보기'}</button>${Q.length>1?`<button type="button" class="txt" data-a="p" ${i?'':'hidden'}>이전 문제</button><button type="button" class="txt" data-a="n" ${i<Q.length-1?'':'hidden'}>다음 문제</button><span class="cnt">${i+1} / ${Q.length}</span>`:''}<span class="grow"></span><span>${score}</span></div>`;
+  const a=sec.querySelector('.ans');if(a)fit(a)};
+ sec.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=b.dataset.a;
+  if(b.dataset.c)st[i]={open:true,pick:+b.dataset.c};else if(was==='t')st[i]={open:!st[i].open,pick:-1};else i+=was==='n'?1:-1;
+  draw();const f=was&&sec.querySelector(`[data-a="${was}"]:not([hidden])`)||sec.querySelector('[data-a="n"]:not([hidden])')||sec.querySelector('[data-a=t]');f&&f.focus({preventScroll:true})});
+ API[sec.id]={init:draw,fwd:()=>{if(!st[i].open)st[i].open=true;else if(i<Q.length-1)i++;else return;draw();return 1},back:()=>{if(st[i].open&&!Q[i].c)st[i].open=false;else if(i>0)i--;else return;draw();return 1}}});
+
+/* ===== O X: <section class="scene ox" id="ox" data-t="맞을까, 틀릴까"></section> ===== */
+$$('.ox').forEach(sec=>{const X=OX[sec.id],st=X.map(()=>null);let i=0;
+ sec.innerHTML='<h2 aria-live="polite"></h2><div class="oxn"><span></span><button type="button" class="txt" data-d="-1">이전 문장</button><button type="button" class="txt" data-d="1">다음 문장</button></div><div class="oxb"><button type="button" data-v="O"><b>O</b><span></span></button><button type="button" data-v="X"><b>X</b><span></span></button></div>';
+ const q=s=>sec.querySelector(s),B=[...sec.querySelectorAll('.oxb button')];
+ const draw=()=>{const x=X[i],o=st[i];q('h2').innerHTML=nb(x[0]);q('.oxn span').textContent=`${i+1} / ${X.length}`;q('[data-d="-1"]').hidden=i===0;q('[data-d="1"]').hidden=i===X.length-1;
+  B.forEach(b=>{const y=b.dataset.v===x[1];b.disabled=!!o;b.className=o?(y?'yes':'out'):'';b.querySelector('span').innerHTML=o?`<strong>${o==='-'?'정답은 '+x[1]:o===x[1]?'맞혔다':'아쉽다, 정답은 '+x[1]}</strong>${nb(x[2])}`:''})};
+ B.forEach(b=>b.onclick=()=>{st[i]=b.dataset.v;draw()});sec.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{i+=+b.dataset.d;draw()});
+ API[sec.id]={init:draw,fwd:()=>{if(!st[i])st[i]='-';else if(i<X.length-1)i++;else return;draw();return 1},back:()=>{if(st[i])st[i]=null;else if(i>0)i--;else return;draw();return 1}}});
+
+/* ===== 설명 칸 ===== */
+const note=$('#note');let opener=null;
+function shut(){if(note.classList.contains('on')){note.classList.remove('on');opener&&opener.focus({preventScroll:true})}}
+$$('[data-note]').forEach(b=>b.onclick=()=>{opener=b;$('#nt').innerHTML=nb(NT[b.dataset.note]);note.classList.add('on');note.scrollTop=0;$('#nx').focus({preventScroll:true})});
+$('#nx').onclick=shut;
+
+/* ===== 이동 ===== */
+const SC=$$('.scene'),nav=$('#nav'),toc=$('#toc');let cur=0;
+$('#tocin').innerHTML=SC.map((s,i)=>`${s.dataset.g||!i?`${i?'</div>':''}<div>${s.dataset.g?`<h3>${s.dataset.g}</h3>`:''}`:''}<button type="button" data-i="${i}">${s.dataset.t}</button>`).join('')+'</div>';
+function tocOpen(v){toc.hidden=!v;nav.classList.toggle('top',v);$('#tocb').setAttribute('aria-expanded',v);$('#tocb').textContent=v?'닫기':'목차';if(v)toc.querySelectorAll('button').forEach((b,i)=>i===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+$('#tocb').onclick=()=>{shut();tocOpen(toc.hidden)};
+$('#tocin').onclick=e=>{const b=e.target.closest('button');if(b){tocOpen(false);go(+b.dataset.i,true)}};
+function where(){const m=innerHeight/2,k=Math.max(0,SC.findIndex(s=>{const r=s.getBoundingClientRect();return r.top<=m&&r.bottom>m}));
+ if(k!==cur||!$('#where').textContent){cur=k;$('#where').textContent=`${k+1} / ${SC.length}  ${SC[k].dataset.t}`;history.replaceState(null,'','#'+SC[k].id)}navTone()}
+function go(i,now){const s=SC[i];if(s){shut();s.scrollIntoView({behavior:still||now?'auto':'smooth'})}}
+addEventListener('scroll',where,{passive:true});
+/* 프레젠터와 이전·다음 단추: 장면 안의 한 단계씩, 끝나면 다음 화면. 장면 안에서 움직였으면 참 */
+function move(d){if(!toc.hidden)return false;where();const a=API[SC[cur].id],f=a&&a[d>0?'fwd':'back'];if(f&&f())return true;go(cur+d);return false}
+$('#fw').onclick=()=>move(1);$('#bk').onclick=()=>move(-1);
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){shut();if(!toc.hidden)tocOpen(false);return}
+ if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName||''))return;
+ if(e.key==='PageDown'||e.key==='ArrowRight'){e.preventDefault();move(1)}
+ else if(e.key==='PageUp'||e.key==='ArrowLeft'){e.preventDefault();move(-1)}
+ else if(e.key==='f'||e.key==='F')$('#fs').click()});
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener('fullscreenchange',()=>$('#fs').textContent=document.fullscreenElement?'화면 줄이기':'전체 화면');
+
+window.lesson={move,ids:SC.map(s=>s.id)};   /* walk.mjs가 쓴다 */
+const h0=location.hash;
+Object.values(API).forEach(a=>a.init&&a.init());fits();
+if(h0){const i=SC.findIndex(s=>'#'+s.id===h0);if(i>0)go(i,true)}
+where();
+}
+</script>
+</body>
+</html>

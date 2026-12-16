@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>몰 수업 슬라이드</title>
+<meta name="description" content="고등학교 화학 몰 단원을 빔 프로젝터로 띄워 수업하는 세로 스크롤형 웹앱입니다. 물 한 숟가락 속 분자 수를 묻는 질문으로 시작해 마지막에 직접 계산합니다. 확대하는 숟가락, 원자 저울, 분자 나누기, 화학식량 만들기, 기체 1몰 상자, 몰 지도 계산기, 과학사, OX와 마무리 퀴즈가 들어 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 색은 화학에서 가져왔다: 물의 파랑, 산소의 빨강, 탄소의 먹색, 수소의 흰색 */
+:root{color-scheme:light;
+--water:#0b5c94;--deep:#084a79;--ghost:#3f86b5;--red:#c4301d;--ink:#1d2429;--paper:#e8eef0;--mute:#4d5a62;
+--fd:"Gothic A1","Malgun Gothic",sans-serif;--ft:"Noto Sans KR","Malgun Gothic",sans-serif;
+--pad:max(20px,4vw);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:500 clamp(17px,3vmin,34px)/1.5 var(--ft);color:var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:break-word}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--fd);font-weight:900;letter-spacing:-.04em;line-height:1.1;text-wrap:balance}
+sup{font-size:.58em;line-height:0;vertical-align:.62em}sub{font-size:.62em;line-height:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+[hidden]{display:none!important}
+
+.scene{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;padding:clamp(72px,12vmin,120px) var(--pad) clamp(20px,4vmin,44px)}
+.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:.5em .9em;align-items:center}
+.act{min-height:48px;padding:.35em 1.1em;font-weight:700;border-radius:8px;background:var(--b,var(--ink));color:var(--c,#fff)}
+.act:hover{filter:brightness(1.12)}.act:active{transform:translateY(1px)}
+.txt{min-height:48px;padding:.35em .3em;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.txt:hover{text-decoration-thickness:3px}
+.grow{flex:1}
+
+/* 위쪽 이동 */
+nav{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:1.2em;padding:.5em var(--pad);font-size:clamp(15px,2.4vmin,26px);color:var(--ink);transition:color .4s}
+nav.w{color:#fff}
+/* 1 숟가락 */
+#s1{color:var(--ink);background:var(--paper);cursor:zoom-in;transition:color .5s}
+#s1.deep{color:#fff}#s1.end{cursor:default}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#s1>*:not(canvas){position:relative}
+#say{font-size:clamp(40px,11vmin,130px)}
+#s1.mid #say{font-size:clamp(34px,8vmin,96px)}
+#s1.end #say{font-size:clamp(44px,15vmin,190px);margin-top:.35em}
+#say2{margin-top:.5em;font-size:1.1em}
+.scale{text-align:right;font-family:var(--fd);line-height:1.2}
+.scale b{display:block;font-weight:900;font-size:clamp(28px,6vmin,72px);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#s1 .act{--b:var(--ink)}#s1.deep .act{--b:#fff;--c:var(--deep)}
+
+/* 2 여섯 해 */
+#s2{background:var(--water);color:#fff;--b:#fff;--c:var(--deep)}
+#s2 h2{font-size:clamp(26px,5vmin,62px)}
+#num{font-family:var(--fd);font-weight:900;font-size:min(10.8vw,27vh);line-height:1.12;letter-spacing:-.045em;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;margin:auto 0;font-variant-numeric:tabular-nums}
+#num .g{display:flex;align-items:baseline}
+#num i{font-style:normal;color:var(--ghost);transition:color .35s var(--ease)}
+#num i.on{color:#fff}
+#num small{font-size:max(.22em,13px);letter-spacing:0;font-weight:700;margin-left:.3em;min-width:1em;color:#bfe0f3}
+#cap{min-height:3.1em;font-size:1.15em;max-width:44em}
+#cap b{font-weight:700}
+.pick{display:flex;flex-wrap:wrap;gap:0 1.5em}
+.pick button{min-height:48px;padding:.2em 0;border-bottom:4px solid transparent;color:#d5eaf6}
+.pick button:hover{color:#fff;border-color:var(--ghost)}
+.pick button[aria-pressed=true]{color:#fff;font-weight:700;border-color:#fff}
+
+@keyframes in{from{transform:translateY(.25em);opacity:0}}
+
+/* 저울 */
+#s4{background:var(--paper)}
+#s4 .top{display:flex;flex-wrap:wrap;gap:.4em 2em;align-items:baseline;justify-content:space-between}
+#s4 h2{font-size:clamp(30px,6.4vmin,80px)}
+#s4 .pick button{color:var(--mute)}#s4 .pick button:hover{color:var(--ink);border-color:#9fb0b8}
+#s4 .pick button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+#bal{flex:1 1 0;min-height:230px;width:100%;margin:.2em 0}
+#bal .at{cursor:pointer}
+#bal .new{animation:drop .32s cubic-bezier(.5,0,.9,.6)}
+@keyframes drop{from{transform:translateY(-190px)}}
+.ctl{display:grid;grid-template-columns:1fr minmax(0,1.5fr) 1fr;align-items:center;gap:1em}
+.side{display:flex;align-items:center;justify-content:center;gap:.6em}
+.side button{width:2.3em;height:2.3em;min-width:48px;min-height:48px;border-radius:50%;background:var(--ink);color:#fff;font:700 1.15em/1 var(--fd)}
+.side button:hover{background:#3b464d}.side button:active{transform:scale(.94)}.side button:disabled{background:#b7c3c9;cursor:default}
+.side b{font:700 1.1em var(--fd);min-width:5.2em;text-align:center;font-variant-numeric:tabular-nums}
+#msg{text-align:center;min-height:4.6em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em}
+#msg strong{font:900 clamp(26px,5.4vmin,66px)/1.15 var(--fd);letter-spacing:-.03em}
+#msg strong em{font-style:normal;color:var(--red)}
+#s4 .foot{margin-top:.3em}
+@media(max-width:700px){.ctl{grid-template-columns:1fr 1fr}#msg{grid-column:1/-1;order:-1}.side{flex-wrap:wrap}.side b{order:-1;width:100%}}
+
+/* 설명 칸 */
+#note{position:fixed;z-index:9;inset:0 0 0 auto;width:min(21em,100%);background:#fff;color:var(--ink);padding:clamp(20px,4.5vmin,48px);overflow:auto;transform:translateX(102%);visibility:hidden;transition:transform .35s var(--ease),visibility 0s .35s}
+#note.on{transform:none;visibility:visible;transition:transform .35s var(--ease)}
+#note h3{font:900 1.35em/1.25 var(--fd);letter-spacing:-.03em;margin:.6em 0 .5em}
+#note p{margin:0 0 .8em}
+#note .act{--b:var(--ink);--c:#fff}
+
+/* ===== 전체 단원에서 더한 모양 =====
+   바탕색의 뜻: 노랑=묶기, 파랑=물과 수, 빨강=문제, 먹색=과학사, 밝은 회색=직접 해 보기 */
+#nav button{min-height:44px;margin:0}#nav .r{margin-left:auto}#nav #tocb{font-weight:700}
+#where{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav.w{color:#fff}
+@media(max-width:700px){nav{gap:.8em}#where{display:none}}
+#toc{position:fixed;z-index:8;inset:0;background:var(--ink);color:#fff;overflow:auto;padding:clamp(64px,11vmin,110px) var(--pad) 24px;font-size:clamp(17px,2.9vmin,32px)}
+#tocin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:1.5em 2em}
+#toc h3{font:700 .85em/1.4 var(--fd);color:#a9b8c0;margin:0 0 .5em}
+#toc button{display:block;text-align:left;width:100%;min-height:44px;padding:.25em 0}
+#toc button:hover,#toc button[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.3em}
+#toc button[aria-current]{font-weight:700}
+nav.top{z-index:9;color:#fff}
+
+.full{position:absolute;inset:0;width:100%;height:100%}
+.scene>*:not(.full):not(.ball):not(#cv){position:relative}
+.top{display:flex;flex-wrap:wrap;gap:.3em 2em;align-items:baseline;justify-content:space-between}
+.top h2{font-size:clamp(28px,6.4vmin,80px)}
+.giant{font:900 clamp(64px,30vmin,400px)/1 var(--fd);letter-spacing:-.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.giant sup{font-size:.46em;vertical-align:.95em;letter-spacing:-.03em}
+.giant small{font-size:.38em;letter-spacing:-.03em;font-weight:700;margin-left:.15em}
+.line{font-size:1.15em;min-height:1.6em;margin-bottom:.6em}
+.step{display:flex;align-items:center;gap:.6em}
+.step button{width:2.1em;height:2.1em;min-width:48px;min-height:48px;border-radius:50%;background:var(--ink);color:#fff;font:700 1.15em/1 var(--fd)}
+.step button:hover{background:#3b464d}.step button:disabled{background:#b7c3c9;cursor:default}
+.step b{min-width:3.6em;text-align:center;font:700 1.15em var(--fd);font-variant-numeric:tabular-nums}
+.ink{background:var(--ink);color:#fff;--b:#fff;--c:var(--ink)}
+.ink .pick button{color:#b9c6cd}.ink .pick button:hover{border-color:#77868e}
+.scene:not(.w) .pick button{color:var(--mute)}
+.scene:not(.w) .pick button:hover{color:var(--ink);border-color:#8fa2ab}
+.scene:not(.w) .pick button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+
+/* 묶기 */
+#bd{background:#f0c22e;transition:background-color .5s}
+#bd h2{font-size:clamp(34px,11vmin,140px)}
+#bd.scene:not(.w) .pick button{color:#4b3d08}#bd.scene:not(.w) .pick button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+#bd.w h2{font-size:clamp(40px,17vmin,220px)}#bd.w{background:var(--water);color:#fff}#bd.w .pick button{color:#d5eaf6}
+
+/* 문제 */
+.ask{background:var(--red);color:#fff;--b:#fff;--c:#8d1e10}
+.ask h2{font-size:clamp(32px,var(--q,13vmin),170px);margin-top:.1em;max-width:15em;transition:font-size .35s var(--ease)}
+.ask .given{font-size:1.2em;margin-top:.8em;max-width:34em}
+.ask.open h2{font-size:clamp(22px,5vmin,62px);margin-top:0;max-width:none}
+.ask .ans{font:900 clamp(48px,27vmin,360px)/1.1 var(--fd);letter-spacing:-.055em;margin:auto 0 .05em;white-space:nowrap;animation:in .6s var(--ease)}
+.ask .ans sup{font-size:.46em;vertical-align:.95em}
+.ask .sol{font-size:1.25em;margin-bottom:auto}
+.ask .cnt{font-variant-numeric:tabular-nums}
+.ch{display:grid;margin:auto 0;max-width:30em;font:700 clamp(21px,5.2vmin,66px)/1.2 var(--fd);letter-spacing:-.03em}
+.ch button{text-align:left;padding:.3em .5em;margin-left:-.5em;border-radius:8px;min-height:48px;transition:opacity .3s}
+.ch button:hover:not(:disabled){background:#a72514}
+.ch button:disabled{cursor:default;opacity:.5}
+.ch button.yes{opacity:1;background:#fff;color:#8d1e10}
+.ch button.no{opacity:1;text-decoration:line-through;text-decoration-thickness:.1em}
+
+/* 나누기, 상자 */
+#brs,#gls,#mms{flex:1 1 0;min-height:150px;width:100%;margin:.2em 0}
+#brs .at,#gls .at{transition:transform .8s var(--ease)}
+#brs .lb{transition:opacity .4s .35s}
+#gls .shake{animation:shake .12s 12 alternate .7s}
+@keyframes shake{from{translate:-5px 0}to{translate:5px 0}}
+#brs text,#gls text{font-family:var(--fd)}
+
+/* 탄소 기준 */
+.ball{position:absolute;border-radius:50%;width:var(--s);height:var(--s);left:var(--x);top:var(--y);transform:translate(-50%,-50%);background:var(--k);transition:all .9s var(--ease);box-shadow:inset calc(var(--s)*-.08) calc(var(--s)*-.1) calc(var(--s)*.18) #0005}
+#st h2,#yr h2{font-size:clamp(24px,5vmin,62px)}
+#stc{margin:auto 0;display:grid;grid-template-columns:1fr;gap:2em}
+#stc.two{grid-template-columns:1fr 1fr}
+#stc .y{font:700 1.5em/1.3 var(--fd);letter-spacing:-.02em}
+#stc .e{font:900 clamp(46px,21vmin,280px)/1.1 var(--fd);letter-spacing:-.06em;white-space:nowrap}
+#stc .e sup{font-size:.45em;vertical-align:.95em}
+#stc.two .e{font-size:clamp(32px,12vmin,160px)}
+#stc p{max-width:22em;font-size:1.15em}
+
+/* 원자량 더하기 */
+#fma{display:flex;flex-wrap:wrap;gap:.2em .5em;align-items:center;align-content:center;flex:1;min-height:6em;font-size:clamp(17px,3.4vmin,40px)}
+#fma button{display:grid;justify-items:center;gap:.15em;font-weight:700;font-variant-numeric:tabular-nums;animation:pop .25s var(--ease)}
+@keyframes pop{from{transform:scale(.6)}}
+.atom{display:grid;place-items:center;width:var(--d);height:var(--d);border-radius:50%;background:var(--k);color:var(--t);font:700 calc(var(--d)*.4)/1 var(--fd);border:2px solid var(--ink)}
+#fmt{display:flex;align-items:baseline;justify-content:space-between;gap:.5em;border-top:6px solid var(--ink)}
+#fmf{font:900 clamp(30px,9vmin,120px)/1.3 var(--fd);letter-spacing:-.04em}
+#fmn{font:900 clamp(60px,25vmin,330px)/1.05 var(--fd);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+#fmn.ok{color:var(--red)}
+#fme{display:flex;flex-wrap:wrap;gap:.4em}
+#fme button{min-width:48px;min-height:48px;border-radius:50%}#fme button:hover .atom{transform:translateY(-3px)}
+
+/* 몰질량 */
+#mmh{font-size:clamp(28px,6.4vmin,80px)}
+#mmt{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+#mmt b{display:block;font:900 clamp(22px,10vmin,130px)/1.1 var(--fd);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#mmt b small{font-size:.45em;margin-left:.1em;letter-spacing:0}
+#mm .line{margin:.5em 0}
+
+/* 연도 */
+#yrn{margin:auto 0 0;font-size:min(45vh,38vw,560px)}
+#yrt{font-size:1.3em;max-width:30em;min-height:4.6em;margin-top:.3em}
+
+/* 기체 */
+#gv{background:#c4dde9}
+#gvc{margin-left:56%;margin-top:3vh}
+#gvh{font-size:clamp(22px,4.6vmin,58px)}
+#gvn{font-size:clamp(60px,25vmin,330px);margin:.12em 0 .1em}
+#gvt{font-size:1.15em;min-height:4.6em}
+@media(max-width:700px){#gvc{margin-left:0;margin-top:0}}
+
+/* 몰 지도 */
+#mps{font:inherit;font-weight:700;color:var(--ink);background:transparent;border:0;border-bottom:4px solid var(--red);min-height:48px;max-width:100%;border-radius:0}
+#mpg{flex:1;display:grid;grid-template-columns:1.25fr .8fr auto .8fr 1.25fr;grid-template-areas:"N a n b m" ". . c . ." ". V V V .";align-items:center;justify-items:center;align-content:space-evenly}
+.nd{display:grid;gap:.1em;text-align:center;justify-items:center;width:100%}
+.nd span{display:flex;align-items:baseline;justify-content:center;gap:.25em;font:700 1.3em/1.2 var(--fd);white-space:nowrap}
+.nd input{font:900 clamp(26px,6.6vmin,84px)/1.2 var(--fd);letter-spacing:-.04em;width:4.6em;text-align:center;border:0;border-bottom:4px solid var(--ink);background:transparent;color:inherit;border-radius:0;padding:0}
+.nd input:focus{outline:0;border-color:var(--red)}
+.nd input:disabled{opacity:1;font-size:clamp(20px,4vmin,50px);border-color:transparent;-webkit-text-fill-color:currentColor}
+.nd.mol{width:min(42vmin,100%);aspect-ratio:1;border-radius:50%;background:var(--water);color:#fff;align-content:center}
+.nd.mol input{width:3.2em;border-color:#fff}
+.op{display:grid;gap:.1em;text-align:center;font-weight:700;white-space:nowrap;font-size:.92em}
+.op.v{grid-template-columns:auto auto;gap:2em;padding:.5em 0}
+.op .on{color:var(--red)}
+#mpm{font-size:1.1em;min-height:1.6em}
+@media(max-width:900px){#mpg{grid-template-columns:1fr;grid-template-areas:"N" "a" "n" "b" "m" "c" "V";gap:.35em}.op{grid-template-columns:auto auto;gap:1.5em}.nd.mol{width:100%;aspect-ratio:auto;border-radius:12px;padding:.5em}}
+
+/* 수의 역사 */
+#nah{font-size:clamp(28px,7vmin,90px)}
+#nan{margin:auto 0 0;font-size:clamp(40px,25vmin,330px);line-height:1.15}
+#nat{font-size:1.2em;max-width:30em;min-height:4.6em;margin-top:.4em}
+
+/* O X */
+#ox{padding-bottom:0}
+#oxq{font-size:clamp(26px,7vmin,90px);min-height:2.25em;max-width:17em}
+.oxn{display:flex;align-items:center;gap:1em;margin:.5em 0}
+#oxb{flex:1;display:flex;margin:0 calc(var(--pad)*-1);min-height:40svh}
+#oxb button{flex:1 1 0;overflow:hidden;color:#fff;background:var(--water);display:flex;align-items:center;justify-content:center;gap:1.2em;transition:flex-grow .55s var(--ease);padding:0}
+#oxb button[data-v=X]{background:var(--red)}
+#oxb button:not(:disabled):hover b{transform:scale(1.06)}
+#oxb b{font:900 clamp(110px,44vmin,560px)/1 var(--fd);transition:transform .2s var(--ease)}
+#oxb span{display:none;text-align:left;font-size:1.25em;max-width:21em}
+#oxb span strong{display:block;font:900 1.5em/1.3 var(--fd);letter-spacing:-.03em;margin-bottom:.2em}
+#oxb button:disabled{cursor:default}
+#oxb button.yes{flex-grow:1}#oxb button.yes span{display:block}#oxb button.out{flex-grow:0}#oxb button.out b{display:none}
+#oxb button.yes b{font-size:clamp(90px,34vmin,440px)}
+@media(max-width:700px){#oxb button.yes{flex-direction:column;gap:.4em;padding:0 var(--pad)}}
+
+/* 마지막 */
+#en{transition:background-color .6s,color .4s}
+#en.w{background:var(--water);color:#fff;--b:#fff;--c:var(--deep)}
+#en canvas{transition:opacity .5s}#en.w canvas{opacity:0}
+#enh{font-size:clamp(28px,7vmin,90px)}
+#enn{margin:.25em 0 0;font-size:clamp(54px,27vmin,360px);line-height:1.1}
+#ent{font-size:1.25em}
+#en.w #enn{margin-top:auto}#en.w #ent{margin-bottom:auto}
+
+#su{background:var(--water);color:#fff}
+#su dl{margin:auto 0;display:grid;gap:clamp(10px,2.6vmin,30px)}
+#su dl div{display:grid;grid-template-columns:minmax(4.4em,auto) 1fr;font-size:1.3em;align-items:baseline;gap:0 1em}
+#su dt{font:900 clamp(26px,9vmin,120px)/1.15 var(--fd);letter-spacing:-.05em;width:5em}
+#su dd{margin:0}
+@media(max-width:700px){#su dl div{grid-template-columns:1fr;font-size:1em}}
+@media(max-width:700px){.ball{top:66%}#mmt b{font-size:5.8vw;white-space:nowrap}}
+
+/* 7차시: 정한 몰만큼 재기 */
+#cdc{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,60px);min-height:150px;margin:.4em 0}
+#cdc button{height:min(94%,36vmin);max-width:22%;aspect-ratio:.7;border:4px solid var(--ink);border-radius:14px;background:var(--water);color:#fff;font:900 clamp(26px,9vmin,120px)/1 var(--fd);letter-spacing:-.05em;transition:transform .35s var(--ease),opacity .35s}
+#cdc button:not(:disabled):hover{transform:translateY(-8px)}
+#cdc button.on{background:#fff;color:var(--red);transform:scale(1.08)}#cdc button.off{opacity:.25}
+#cdc small{display:block;font-size:.42em;letter-spacing:0;margin-top:.15em}
+#cdh,#rsh{font-size:clamp(28px,6.4vmin,80px)}
+#cdt{margin-bottom:.3em;display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+#cdt b{display:block;font:900 clamp(20px,9vmin,120px)/1.15 var(--fd);letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}#cdt b small{font-size:.45em;margin-left:.1em;letter-spacing:0}
+#cdt b.q{color:#93a1a8}
+#wts{flex:1 1 0;min-height:200px;width:100%;margin:.2em 0}#wts text{font-family:var(--fd);font-weight:700;fill:var(--ink)}#wts .dis{font:700 60px Consolas,monospace}
+#wt .act:disabled,#wt .txt:disabled{opacity:.35;cursor:default}
+#rsr{margin:auto 0;display:grid;gap:clamp(6px,1.6vmin,20px);font:700 clamp(19px,5.6vmin,72px)/1.3 var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#rsr label{display:grid;grid-template-columns:6em 6em 5.4em 1fr;align-items:baseline;gap:.2em;white-space:nowrap}
+#rsr input{font:inherit;width:3.9em;min-height:48px;border:0;border-bottom:4px solid var(--ink);background:transparent;color:inherit;border-radius:0;padding:0 .1em;text-align:right}
+#rsr input:focus{outline:0;border-color:var(--red)}#rsr i{font-style:normal;color:var(--mute);font-weight:500}#rsr strong{font-weight:900}#rsr strong.ok{color:var(--water)}
+@media(max-width:700px){#cdt b{font-size:6vw}#cdt{font-size:14px}#rsr label{grid-template-columns:1fr 1fr;border-bottom:1px solid #b7c3c9}#rsr label>span:first-child{grid-column:1/-1}#rsr i{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<nav id="nav" aria-label="화면 이동">
+  <button type="button" id="tocb" aria-expanded="false" aria-controls="toc">목차</button><span id="where"></span>
+  <button type="button" id="bk" class="r">이전</button><button type="button" id="fw">다음</button><button type="button" id="fs">전체 화면</button>
+</nav>
+<div id="toc" hidden><a href="index.html" style="display:inline-block;color:inherit;font-weight:700;padding:.4em 0;margin-bottom:.8em;text-underline-offset:.3em">수업 목록으로</a><div id="tocin"></div></div>
+
+<main>
+<section class="scene" id="s1" data-t="물 한 숟가락" data-g="4차시 · 몰과 아보가드로수">
+  <canvas id="cv" role="img" aria-label="물이 담긴 숟가락을 분자가 보일 때까지 확대하는 그림"></canvas>
+  <h1 id="say" aria-live="polite"></h1>
+  <p id="say2"></p>
+  <div class="foot">
+    <button type="button" class="act" id="zin">확대하기</button>
+    <button type="button" class="txt" id="zout">뒤로</button>
+    <button type="button" class="txt" data-note="sp">설명 보기</button>
+    <span class="grow"></span>
+    <p class="scale" id="scale">화면 너비<b id="wid"></b></p>
+  </div>
+</section>
+
+<section class="scene" id="bd" data-t="묶어서 세기">
+  <canvas class="full" role="img" aria-label="연필, 달걀, 마늘, 입자를 묶음만큼 그린 그림"></canvas>
+  <h2 id="bdh" aria-live="polite"></h2>
+  <div class="foot"><div class="pick" id="bdp"></div><span class="grow"></span><button type="button" class="txt" data-note="bd">설명 보기</button></div>
+</section>
+
+<section class="scene w" id="s2" data-t="1몰의 크기">
+  <h2 id="h2num">6.02×10<sup>23</sup>을 줄이지 않고 쓰면</h2>
+  <div id="num" role="img" aria-label="6020해"></div>
+  <p id="cap" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="cmp"></div><span class="grow"></span><button type="button" class="txt" data-note="big">설명 보기</button></div>
+</section>
+
+<section class="scene w ask" data-q="a" data-t="문제: 밀알 1몰"></section>
+
+<section class="scene" id="br" data-t="분자를 나누면">
+  <div class="top"><h2 id="brh"></h2><div class="pick" id="brp"></div></div>
+  <svg id="brs" viewBox="0 0 1200 460" role="img" aria-label="분자가 원자로 나뉘는 모형"></svg>
+  <p id="brm" class="line" aria-live="polite"></p>
+  <div class="foot"><button type="button" class="act" id="brb"></button><div class="step"><button type="button" data-d="-1" aria-label="줄이기">−</button><b id="bra"></b><button type="button" data-d="1" aria-label="늘리기">+</button></div><span class="grow"></span><button type="button" class="txt" data-note="br">설명 보기</button></div>
+</section>
+
+<section class="scene w ask" data-q="b" data-t="문제: 몰과 입자 수"></section>
+
+<section class="scene" id="s4" data-t="원자 저울" data-g="5차시 · 원자량과 화학식량">
+  <div class="top"><h2>저울을 수평으로 맞춰 보자</h2><div class="pick" id="els"></div></div>
+  <svg id="bal" viewBox="0 0 1200 560" role="img" aria-label="왼쪽에 탄소, 오른쪽에 고른 원자를 올리는 저울">
+    <path d="M600 120 L572 520 H628Z" fill="#1d2429"/><rect x="450" y="516" width="300" height="22" rx="4" fill="#1d2429"/>
+    <g id="beam"><rect x="205" y="92" width="790" height="16" rx="8" fill="#1d2429"/><circle cx="220" cy="100" r="13" fill="#1d2429"/><circle cx="980" cy="100" r="13" fill="#1d2429"/></g>
+    <circle cx="600" cy="100" r="25" fill="#c4301d"/>
+    <g id="pl"></g><g id="pr"></g>
+  </svg>
+  <div class="ctl">
+    <div class="side"><button type="button" data-k="l" data-d="-1" aria-label="탄소 빼기">−</button><b id="nl"></b><button type="button" data-k="l" data-d="1" aria-label="탄소 넣기">+</button></div>
+    <div id="msg" aria-live="polite"></div>
+    <div class="side"><button type="button" data-k="r" data-d="-1" aria-label="오른쪽 원자 빼기">−</button><b id="nr"></b><button type="button" data-k="r" data-d="1" aria-label="오른쪽 원자 넣기">+</button></div>
+  </div>
+  <div class="foot"><p>탄소(<sup>12</sup>C) 1개의 질량을 <b>12</b>로 정한다.</p><span class="grow"></span><button type="button" class="txt" data-note="ba">설명 보기</button></div>
+</section>
+
+<section class="scene w ink" id="st" data-t="왜 하필 탄소일까">
+  <i class="ball a"></i><i class="ball b"></i>
+  <h2>왜 하필 탄소가 기준일까?</h2>
+  <div id="stc" aria-live="polite"></div>
+  <div class="foot"><div class="pick" id="stp"></div><span class="grow"></span><button type="button" class="txt" data-note="st">설명 보기</button></div>
+</section>
+
+<section class="scene" id="fm" data-t="원자량 더하기">
+  <div class="top"><h2 id="fmh" aria-live="polite"></h2><div class="pick" id="fmp"></div></div>
+  <div id="fma"></div>
+  <div id="fmt"><span id="fmf"></span><b id="fmn"></b></div>
+  <div class="foot"><div id="fme"></div><span class="grow"></span><button type="button" class="txt" id="fmc">비우기</button><button type="button" class="txt" data-note="fm">설명 보기</button></div>
+</section>
+
+<section class="scene" id="mm" data-t="1몰을 저울에 올리면" data-g="6차시 · 몰질량과 기체의 부피">
+  <h2 id="mmh"></h2>
+  <svg id="mms" viewBox="0 0 1200 330" role="img" aria-label="탄소, 물, 알루미늄, 염화 나트륨 덩어리를 실제 비율로 그린 그림"></svg>
+  <div id="mmt"></div>
+  <p class="line" id="mml"></p>
+  <div class="foot"><div class="step"><button type="button" data-d="-1" aria-label="줄이기">−</button><b id="mma"></b><button type="button" data-d="1" aria-label="늘리기">+</button></div><span class="grow"></span><button type="button" class="txt" data-note="mm">설명 보기</button></div>
+</section>
+
+<section class="scene w ask" data-q="c" data-t="문제: 질량과 몰"></section>
+
+<section class="scene" id="gl" data-t="산소를 나눠 보자">
+  <div class="top"><h2>산소 한 상자로 수증기 두 상자?</h2><div class="pick" id="glp"></div></div>
+  <svg id="gls" viewBox="0 0 1200 400" role="img" aria-label="수소 두 상자와 산소 한 상자가 수증기 두 상자가 되는 모형"></svg>
+  <p class="line" id="glm" aria-live="polite"></p>
+  <div class="foot"><button type="button" class="act" id="glb"></button><span class="grow"></span><button type="button" class="txt" data-note="gl">설명 보기</button></div>
+</section>
+
+<section class="scene w ink" id="yr" data-t="50년 동안 잊힌 생각">
+  <h2>50년 동안 잊힌 생각</h2>
+  <div id="yrn" class="giant"></div>
+  <p id="yrt" aria-live="polite"></p>
+  <div class="foot"><div class="pick" id="yrp"></div><span class="grow"></span><button type="button" class="txt" data-note="yr">설명 보기</button></div>
+</section>
+
+<section class="scene" id="gv" data-t="기체 1몰의 부피">
+  <canvas class="full" role="img" aria-label="22.4 L 상자 속 기체 분자와 농구공의 크기 비교"></canvas>
+  <div id="gvc" aria-live="polite"><h2 id="gvh"></h2><div class="giant" id="gvn"></div><p id="gvt"></p></div>
+  <div class="foot"><div class="pick" id="gvp"></div><span class="grow"></span><button type="button" class="txt" data-note="gv">설명 보기</button></div>
+</section>
+
+<section class="scene w ask" data-q="d" data-t="문제: 기체의 부피"></section>
+
+<section class="scene" id="mp" data-t="몰 지도">
+  <div class="top"><h2>모든 길은 몰을 지난다</h2><select id="mps" aria-label="물질 고르기"></select></div>
+  <div id="mpg">
+    <label class="nd" style="grid-area:N">입자 수<span><input id="vN" inputmode="text" autocomplete="off"> 개</span></label>
+    <p class="op" style="grid-area:a"><span>÷ 6.02×10<sup>23</sup> →</span><span>← × 6.02×10<sup>23</sup></span></p>
+    <label class="nd mol" style="grid-area:n">물질의 양<span><input id="vn" inputmode="text" autocomplete="off"> 몰</span></label>
+    <p class="op" style="grid-area:b"><span>← ÷ 몰질량</span><span>× 몰질량 →</span></p>
+    <label class="nd" style="grid-area:m">질량<span><input id="vm" inputmode="text" autocomplete="off"> g</span></label>
+    <p class="op v" style="grid-area:c"><span>↑ ÷ 22.4</span><span>↓ × 22.4</span></p>
+    <label class="nd" style="grid-area:V">기체의 부피 (0 ℃, 1기압)<span><input id="vV" inputmode="text" autocomplete="off"> L</span></label>
+  </div>
+  <div class="foot"><p id="mpm" aria-live="polite"></p><span class="grow"></span><button type="button" class="txt" data-note="mp">설명 보기</button></div>
+</section>
+
+<section class="scene" id="cd" data-t="몇 몰을 잴까" data-g="7차시 · 정한 몰만큼 재기">
+  <h2 id="cdh" aria-live="polite"></h2>
+  <div id="cdc"></div>
+  <div id="cdt"></div>
+  <p class="line" id="cdl"></p>
+  <div class="foot"><button type="button" class="act" id="cdb"></button><span class="grow"></span><button type="button" class="txt" data-note="cd">설명 보기</button></div>
+</section>
+
+<section class="scene" id="wt" data-t="저울로 재 보자">
+  <div class="top"><h2 id="wth" aria-live="polite"></h2><div class="pick" id="wtp"></div></div>
+  <svg id="wts" role="img" aria-label="전자저울 위의 그릇에 물질을 담는 그림"></svg>
+  <p class="line" id="wtl" aria-live="polite"></p>
+  <div class="foot"><button type="button" class="act" id="wtz">영점 맞추기</button><button type="button" class="act" id="wta">많이 넣기</button><button type="button" class="act" id="wtb">조금 넣기</button><button type="button" class="txt" id="wtc">덜어 내기</button><span class="grow"></span><button type="button" class="txt" data-note="wt">설명 보기</button></div>
+</section>
+
+<section class="scene" id="rs" data-t="우리 모둠의 측정값">
+  <h2 id="rsh" aria-live="polite"></h2>
+  <div id="rsr"></div>
+  <p class="line" id="rsl" aria-live="polite"></p>
+  <div class="foot"><button type="button" class="act" id="rse">예시 값</button><button type="button" class="txt" id="rsx">모두 지우기</button><span class="grow"></span><button type="button" class="txt" data-note="rs">설명 보기</button></div>
+</section>
+
+<section class="scene w ask" data-q="e" data-t="문제: 저울과 몰"></section>
+
+<section class="scene w ink" id="na" data-t="이 수를 재기까지">
+  <canvas class="full" role="img" aria-label="그해의 발견을 나타낸 그림"></canvas>
+  <h2 id="nah" aria-live="polite"></h2>
+  <div class="giant fit" id="nan"></div>
+  <p id="nat"></p>
+  <div class="foot"><div class="pick" id="nap"></div><span class="grow"></span><button type="button" class="txt" data-note="na">설명 보기</button></div>
+</section>
+
+<section class="scene" id="ox" data-t="맞을까, 틀릴까" data-g="마무리">
+  <h2 id="oxq" aria-live="polite"></h2>
+  <div class="oxn"><span id="oxc"></span><button type="button" class="txt" id="oxp">이전 문장</button><button type="button" class="txt" id="oxx">다음 문장</button></div>
+  <div id="oxb"><button type="button" data-v="O"><b>O</b><span></span></button><button type="button" data-v="X"><b>X</b><span></span></button></div>
+</section>
+
+<section class="scene w ask" data-q="z" data-t="마무리 퀴즈"></section>
+
+<section class="scene" id="en" data-t="다시, 물 한 숟가락">
+  <canvas class="full" role="img" aria-label="물이 담긴 숟가락"></canvas>
+  <h2 id="enh" aria-live="polite"></h2>
+  <div class="giant fit" id="enn"></div>
+  <p id="ent"></p>
+  <div class="foot"><button type="button" class="act" id="enb"></button><button type="button" class="txt" id="enx">뒤로</button><span class="grow"></span><button type="button" class="txt" data-note="en">설명 보기</button></div>
+</section>
+
+<section class="scene w" id="su" data-t="오늘의 낱말">
+  <dl>
+    <div><dt>몰</dt><dd>입자 6.02×10<sup>23</sup>개를 묶은 단위</dd></div>
+    <div><dt>원자량</dt><dd><sup>12</sup>C를 12로 정하고 비교한 질량. 단위가 없다.</dd></div>
+    <div><dt>화학식량</dt><dd>화학식에 든 원자량을 모두 더한 값. 분자이면 분자량.</dd></div>
+    <div><dt>몰질량</dt><dd>1몰의 질량. 화학식량에 g/mol을 붙인 값</dd></div>
+    <div><dt>22.4 L</dt><dd>0 ℃, 1기압에서 기체 1몰의 부피</dd></div>
+  </dl>
+  <div class="foot"><p>다음 시간: 화학 반응식과 양적 관계</p></div>
+</section>
+</main>
+
+<aside id="note" aria-label="설명"><button type="button" class="act" id="nx">닫기</button><div id="nt"></div></aside>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+
+/* ===== 1. 숟가락 확대 ===== */
+const cv=$('#cv'),c=cv.getContext('2d'),s1=$('#s1');
+const Z=[
+ {w:.13,t:'물 한 숟가락',u:'5 mL. 화면을 누르면 점점 가까이 들어갑니다.'},
+ {w:1e-2,t:'물만 보인다.',u:'손톱만 한 너비'},
+ {w:1e-4,t:'아직 물만 보인다.',u:'머리카락 굵기만 한 너비'},
+ {w:1e-6,t:'그래도 물만 보인다.',u:'세균 한 마리만 한 너비'},
+ {w:4.5e-9,t:'물 분자가 보인다.',u:'빨간 산소 원자 1개에 흰 수소 원자 2개'},
+ {w:4.5e-9,t:'한 숟가락 속에<br>몇 개나 있을까?',u:''}];
+let zi=0,lw=Math.log10(Z[0].w),from=lw,to=lw,t0=0,dur=0,veil=0,W=0,H=0,vis=true,speed=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=s1.clientWidth;H=s1.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
+/* 물 분자 그림을 방향별로 미리 그려 둔다 */
+const SP=Array.from({length:24},(_,k)=>{const n=document.createElement('canvas');n.width=n.height=128;const g=n.getContext('2d');g.translate(64,64);g.rotate(k/24*6.283);
+ const ball=(x,y,r,a,b)=>{const q=g.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+ for(const s of[-1,1])ball(Math.cos(.912*s)*33,Math.sin(.912*s)*33,18,'#ffffff','#c3d2da');
+ ball(0,0,30,'#f0604c','#b82a18');return n});
+const rnd=(i,j,k)=>{const x=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return x-Math.floor(x)};
+const DUST=Array.from({length:70},(_,i)=>({a:rnd(i,1,1)*6.283,p:rnd(i,2,2)}));
+/* 숟가락 하나. ppm은 1 m를 몇 픽셀로 그릴지 */
+function spoon(c,fx,fy,ppm,flat){
+  c.save();c.translate(fx,fy);c.scale(ppm,ppm);
+  c.fillStyle='rgba(29,36,41,.13)';c.beginPath();c.ellipse(.001,.0035,.031,.0225,0,0,7);c.fill();
+  const hg=c.createLinearGradient(0,-.006,0,.007);hg.addColorStop(0,'#f7f9fa');hg.addColorStop(.45,'#aab6bc');hg.addColorStop(1,'#6d7a81');
+  c.fillStyle=hg;c.beginPath();c.moveTo(.024,-.007);c.bezierCurveTo(.036,-.0025,.045,-.0024,.06,-.003);c.lineTo(.15,-.0065);c.lineTo(.15,.0065);c.lineTo(.06,.003);c.bezierCurveTo(.045,.0024,.036,.0025,.024,.007);c.fill();
+  const bg=c.createLinearGradient(-.02,-.02,.02,.02);bg.addColorStop(0,'#fbfcfd');bg.addColorStop(.5,'#b4c0c6');bg.addColorStop(1,'#717e85');
+  c.fillStyle=bg;c.beginPath();c.ellipse(0,0,.0305,.0215,0,0,7);c.fill();
+  const wg=c.createRadialGradient(0,0,.006,0,0,.029);wg.addColorStop(0,flat);wg.addColorStop(.6,'#3a9dd0');wg.addColorStop(1,'#8fcbe6');
+  c.fillStyle=wg;c.beginPath();c.ellipse(0,0,.0278,.019,0,0,7);c.fill();
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=.0011;c.lineCap='round';c.beginPath();c.ellipse(0,0,.0235,.0152,0,3.5,4.35);c.stroke();
+  c.restore();
+}
+function draw(now){
+ const w=10**lw,ppm=W/w,fx=W*.5,fy=H*.6;
+ c.globalAlpha=1;
+ const dk=smooth(-2,-8,lw),flat=`rgb(${lerp(30,11,dk)|0},${lerp(134,92,dk)|0},${lerp(192,148,dk)|0})`;
+ if(w>.012){
+  c.fillStyle='#e8eef0';c.fillRect(0,0,W,H);
+  spoon(c,fx,fy,ppm,flat);
+ }else{c.fillStyle=flat;c.fillRect(0,0,W,H)}
+ /* 확대하는 동안에만 보이는 빛줄기 */
+ const sa=clamp(speed/3,0,1)*(1-smooth(-1.5,-1.1,lw))*(1-smooth(-7.2,-7.8,lw));
+ if(sa>.01){c.fillStyle='#fff';const R=Math.hypot(W,H)*.6;for(const d of DUST){let f=(d.p-lw*.5)%1;if(f<0)f+=1;const r=R*10**((f-1)*2);c.globalAlpha=sa*.35*f;c.beginPath();c.arc(fx+Math.cos(d.a)*r,fy+Math.sin(d.a)*r,1+6*f*f,0,7);c.fill()}c.globalAlpha=1}
+ /* 분자 */
+ const ma=1-smooth(-8.15,-7.55,lw);
+ if(ma>0){
+  const a=.31e-9*ppm,h=a*.88,ds=a*1.06,T=still?0:now/1000;
+  const ni=Math.ceil(W/2/a)+1,j0=Math.floor(-fy/h)-1,j1=Math.ceil((H-fy)/h)+1;
+  c.globalAlpha=ma;
+  for(let j=j0;j<=j1;j++)for(let i=-ni;i<=ni;i++){
+   const r1=rnd(i,j,1),r2=rnd(i,j,2),r3=rnd(i,j,3);
+   const x=fx+(i+(j&1)*.5+(r1-.5)*.34+Math.sin(T*(1.3+r2)+r3*6)*.07)*a,y=fy+(j+(r2-.5)*.3+Math.cos(T*(1.1+r3)+r1*6)*.07)*h;
+   const k=(((r3*24+Math.sin(T*(.5+r1)+r2*6)*2.2)|0)+24)%24;
+   c.drawImage(SP[k],x-ds/2,y-ds/2,ds,ds)}
+  const v=c.createLinearGradient(0,0,0,H);v.addColorStop(0,'rgba(11,92,148,1)');v.addColorStop(.3,'rgba(11,92,148,.94)');v.addColorStop(.44,'rgba(11,92,148,0)');v.addColorStop(.74,'rgba(11,92,148,0)');v.addColorStop(.88,'rgba(11,92,148,.94)');
+  c.fillStyle=v;c.fillRect(0,0,W,H);c.globalAlpha=1}
+ if(veil>.003){c.globalAlpha=veil;c.fillStyle='#0b5c94';c.fillRect(0,0,W,H);c.globalAlpha=1}
+ const n=(x,u)=>`${x>=10?Math.round(x):+x.toPrecision(2)} ${u}`;
+ $('#wid').textContent=w>=.0099?n(w*100,'cm'):w>=.99e-4?n(w*1e3,'mm'):w>=.99e-6?n(w*1e6,'µm'):n(w*1e9,'nm');
+ s1.classList.toggle('deep',w<.03);navTone();
+}
+let last=0;
+function loop(now){
+ if(!vis)return;
+ const k=dur?clamp((now-t0)/dur,0,1):1,e=k<.5?4*k*k*k:1-(-2*k+2)**3/2,prev=lw;
+ lw=lerp(from,to,e);
+ const dt=Math.max(1,now-last)/1000;speed=lerp(speed,Math.abs(lw-prev)/dt,.3);last=now;
+ veil=still?(zi===5?.84:0):lerp(veil,zi===5?.86:0,.14);
+ draw(now);requestAnimationFrame(loop)}
+function zoom(i){
+ i=clamp(i,0,5);const jump=Math.abs(Math.log10(Z[i].w)-lw);
+ zi=i;from=lw;to=Math.log10(Z[i].w);t0=performance.now();dur=still?0:jump<.01?0:700+jump*480;
+ $('#say').innerHTML=Z[i].t;$('#say2').textContent=Z[i].u;
+ s1.classList.toggle('mid',i>0&&i<5);s1.classList.toggle('end',i===5);
+ $('#scale').style.visibility=i===5?'hidden':'';
+ $('#zin').textContent=i===5?'처음부터 다시':i===4?'그래서 몇 개?':'확대하기';$('#zout').hidden=i===0||i===5}
+s1.addEventListener('click',e=>{if(e.target.closest('button'))return;if(zi<5)zoom(zi+1)});
+$('#zin').onclick=()=>zoom(zi===5?0:zi+1);$('#zout').onclick=()=>zoom(zi-1);
+new IntersectionObserver(es=>{const v=es[es.length-1].isIntersecting;if(v&&!vis){vis=true;requestAnimationFrame(loop)}vis=v}).observe(s1);
+new ResizeObserver(size).observe(s1);
+
+/* ===== 2. 줄이지 않은 1몰 ===== */
+const UN=['해','경','조','억','만',''],FULL='602'+'0'.repeat(21);
+const CM=[
+ {n:'우리나라 인구',d:'51700000',t:'우리나라 사람을 모두 세어도 <b>약 5170만</b>.'},
+ {n:'세계 인구',d:'8200000000',t:'전 세계 사람을 모두 세어도 <b>약 82억</b>.'},
+ {n:'몸속 세포',d:'36000000000000',t:'한 사람의 몸을 이루는 세포는 <b>약 36조</b> 개.'},
+ {n:'지구 나이(초)',d:'143000000000000000',t:'지구가 태어나 지금까지 흐른 시간은 <b>약 14경</b> 초.'},
+ {n:'우주의 별',d:'1'+'0'.repeat(23),t:'관측할 수 있는 우주의 별은 <b>1000해</b> 개쯤으로 추정된다. 이제야 자릿수가 같다.'},
+ {n:'1몰',d:FULL,t:'입자 <b>6.02×10<sup>23</sup>개</b>를 한 묶음으로 세고, 이 묶음을 <b>1몰</b>이라고 부른다.'}];
+$('#num').innerHTML=UN.map((u,g)=>`<span class="g">${[0,1,2,3].map(()=>'<i></i>').join('')}<small>${u}</small></span>`).join('');
+$('#cmp').innerHTML=CM.map((x,i)=>`<button type="button" aria-pressed="false" data-i="${i}">${x.n}</button>`).join('');
+let ci=-1;const cells=$$('#num i');
+function cmp(i){ci=clamp(i,-1,5);
+ const x=ci<0?null:CM[ci],d=x?x.d:FULL,off=24-d.length;
+ cells.forEach((e,k)=>{const on=k>=off;e.textContent=on?d[k-off]:FULL[k];e.classList.toggle('on',on);e.style.transitionDelay=still?'0s':(23-k)*14+'ms'});
+ $('#cap').innerHTML=x?x.t+(off?` 앞으로 <b>${off}자리</b>가 더 남는다.`:''):'0이 21개 붙는다. 우리말로는 6020해.';
+ $$('#cmp button').forEach((b,k)=>b.setAttribute('aria-pressed',k===ci))}
+$('#cmp').onclick=e=>{const b=e.target.closest('button');if(b)cmp(+b.dataset.i===ci?-1:+b.dataset.i)};
+cmp(-1);
+
+/* ===== 저울 ===== */
+const EL={C:{n:'탄소',m:12,r:29,f:'#2f383e',t:'#fff',max:12},H:{n:'수소',m:1,r:19,f:'#ffffff',t:'#1d2429',max:24,j:'의'},O:{n:'산소',m:16,r:30,f:'#d23a26',t:'#fff',max:12},S:{n:'황',m:32,r:39,f:'#f0c22e',t:'#1d2429',max:6}};
+let el='H',L=1,R=0,shown=false,ang=0,av=0,run=false,st=0;
+$('#els').innerHTML=['H','O','S'].map(k=>`<button type="button" data-e="${k}" aria-pressed="false">${EL[k].n}</button>`).join('');
+function pan(k,n,fresh){const E=EL[k],per=Math.floor(290/(2*E.r));let s='<path d="M0 0 L-165 330 M0 0 L165 330" stroke="#1d2429" stroke-width="3" fill="none"/>';
+ let i=0,row=0;while(i<n){const cap=per-(row%2),m=Math.min(cap,n-i);for(let q=0;q<m;q++,i++){const x=(q-(n<=per?m-1:cap-1)/2+(n<=per?0:Math.floor((cap-m)/2)))*2*E.r,y=328-E.r-row*E.r*1.75;
+  s+=`<g transform="translate(${x} ${y})"><g class="at${fresh&&i===n-1?' new':''}"><circle r="${E.r-1}" fill="${E.f}" stroke="#1d2429" stroke-width="2"/><text y="${E.r*.34}" text-anchor="middle" font-size="${E.r*.95}" font-weight="700" fill="${E.t}" font-family="Gothic A1,Malgun Gothic,sans-serif">${k}</text></g></g>`}row++}
+ return s+'<path d="M-185 328 H185 Q160 376 70 378 H-70 Q-160 376 -185 328Z" fill="#8fa0a8"/><rect x="-190" y="323" width="380" height="10" rx="5" fill="#1d2429"/>'}
+function target(){const d=R*EL[el].m-L*12;return 13*Math.tanh(d/11)}
+function pose(){const a=ang*Math.PI/180,dx=380*Math.cos(a),dy=380*Math.sin(a);
+ $('#beam').setAttribute('transform',`rotate(${ang} 600 100)`);
+ $('#pl').setAttribute('transform',`translate(${600-dx} ${100-dy})`);$('#pr').setAttribute('transform',`translate(${600+dx} ${100+dy})`)}
+function swing(now){const g=target();if(still){ang=g;pose();run=false;tell();return}
+ let k=clamp(Math.round((now-st)/16.7),1,30);st=now;
+ while(k--){av=(av+(g-ang)*.035)*.88;ang+=av}
+ if(Math.abs(av)<.02&&Math.abs(g-ang)<.06){ang=g;av=0;pose();run=false;tell();return}
+ pose();requestAnimationFrame(swing)}
+function bal(side){
+ const E=EL[el],d=R*E.m-L*12,ok=d===0&&L>0;if(!ok)shown=false;
+ if(side!=='r')$('#pl').innerHTML=pan('C',L,side==='l+');
+ if(side!=='l'&&side!=='l+')$('#pr').innerHTML=pan(el,R,side==='r+');
+ if(side==='r')$('#pr').innerHTML=pan(el,R,false);
+ $('#nl').textContent=`탄소 ${L}개`;$('#nr').textContent=`${E.n} ${R}개`;
+ $$('.side button').forEach(b=>{const n=b.dataset.k==='l'?L:R,m=b.dataset.k==='l'?12:E.max;b.disabled=b.dataset.d==='1'?n>=m:n<=0});
+ $$('#els button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===el));
+ if(!run){run=true;st=performance.now();requestAnimationFrame(swing)}
+ tell()}
+/* 저울이 완전히 멈춘 다음에야 '수평!'이라고 알려 준다 */
+function tell(){
+ const E=EL[el],d=R*E.m-L*12,ok=d===0&&L>0;
+ $('#msg').innerHTML=ok&&run?'':!ok?(L+R===0?'원자를 올려 보세요.':d>0?`${E.n} 쪽이 무겁다.`:'탄소 쪽이 무겁다.')
+  :shown?`<strong>${E.n}의 원자량 <em>${E.m}</em></strong><span>12 × ${L} ÷ ${R} = ${E.m}</span>`
+  :`<strong>수평!</strong><button type="button" class="act" id="aw">${E.n}의 원자량은?</button>`}
+function put(k,d){if(k==='l')L=clamp(L+d,0,12);else R=clamp(R+d,0,EL[el].max);bal(k+(d>0?'+':''))}
+$$('.side button').forEach(b=>b.onclick=()=>put(b.dataset.k,+b.dataset.d));
+$('#pl').addEventListener('click',e=>{if(e.target.closest('.at'))put('l',-1)});
+$('#pr').addEventListener('click',e=>{if(e.target.closest('.at'))put('r',-1)});
+$('#msg').onclick=e=>{if(e.target.closest('#aw')){shown=true;bal('x')}};
+$('#els').onclick=e=>{const b=e.target.closest('button');if(b){el=b.dataset.e;L=1;R=0;shown=false;bal('x')}};
+bal('x');
+
+/* ===== 함께 쓰는 도구 ===== */
+const API={};                       /* 장면마다 fwd(다음 단계), back(이전 단계). 더 갈 곳이 없으면 거짓 */
+const AT={H:['#ffffff','#1d2429',1,'수소'],C:['#3a454c','#fff',12,'탄소'],N:['#2f63c8','#fff',14,'질소'],O:['#d23a26','#fff',16,'산소'],Na:['#7a5ab0','#fff',23,'나트륨'],Al:['#9aa7ae','#1d2429',27,'알루미늄'],S:['#f0c22e','#1d2429',32,'황'],Cl:['#2c9a58','#fff',35.5,'염소'],Ca:['#7a8a5f','#fff',40,'칼슘']};
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹',subs=f=>f.replace(/(\d+)/g,'<sub>$1</sub>');
+const num=x=>(+x.toPrecision(4)).toLocaleString('ko-KR',{maximumFractionDigits:6});
+const split=x=>{const e=Math.floor(Math.log10(x));let m=+(x/10**e).toPrecision(4),k=e;if(m>=10){m/=10;k++}return[m,k]};
+/* 숫자와 단위가 줄 끝에서 갈라지지 않게 붙인다 */
+const nb=s=>s.replace(/(\d|몇) (g|L|mL|℃|cm|몰|%)(?![a-z])/g,'$1\u00a0$2').replace(/(산소|수소|염소) (원자|분자)/g,'$1\u00a0$2');
+const sci=x=>{if(x===0)return'0';if(x>=.001&&x<1e6)return num(x);const[m,e]=split(x);return`${m}×10<sup>${String(e).replace('-','−')}</sup>`};
+const sciU=x=>{if(x===0)return'0';if(x>=.001&&x<1e6)return num(x);const[m,e]=split(x);return`${m}×10${String(e).replace('-','⁻').replace(/\d/g,d=>SUPS[d])}`};
+function picks(box,names,on){box.innerHTML=names.map((n,i)=>`<button type="button" aria-pressed="false" data-i="${i}">${n}</button>`).join('');
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)on(+b.dataset.i)});
+ return i=>[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+/* 큰 글자가 화면 너비를 넘으면 그만큼만 줄인다 */
+function fit(e){e.style.fontSize='';const cs=getComputedStyle(e.parentElement),w=e.parentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const r=document.createRange();r.selectNodeContents(e);const n=r.getBoundingClientRect().width;if(n>w)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*w/n*.985+'px'}
+const fits=()=>$$('.fit,.ask .ans').forEach(e=>e.offsetParent&&fit(e));
+addEventListener('resize',()=>requestAnimationFrame(fits));document.fonts&&document.fonts.ready.then(fits);
+/* 화면에 보일 때만 움직이는 그림판 */
+function stage(id,draw){const s=$('#'+id),v=s.querySelector('canvas'),g=v.getContext('2d');let w=0,h=0,on=false;
+ const sz=()=>{const d=Math.min(devicePixelRatio||1,2);w=s.clientWidth;h=s.clientHeight;v.width=w*d;v.height=h*d;g.setTransform(d,0,0,d,0,0);if(still)paint(performance.now())};
+ const paint=t=>{g.globalAlpha=1;g.clearRect(0,0,w,h);draw(g,w,h,t)};
+ const tick=t=>{if(!on)return;paint(t);if(!still)requestAnimationFrame(tick)};
+ new ResizeObserver(sz).observe(s);
+ new IntersectionObserver(es=>{const x=es[es.length-1].isIntersecting;if(x&&!on){on=true;requestAnimationFrame(tick)}on=x}).observe(s);
+ return()=>{if(still)paint(performance.now()+1e5)}}
+const stepper=(get,set,n)=>({fwd:()=>get()<n-1&&(set(get()+1),1),back:()=>get()>0&&(set(get()-1),1)});
+
+API.s1={fwd:()=>zi<5&&(zoom(zi+1),1),back:()=>zi>0&&(zoom(zi-1),1)};
+API.s2={fwd:()=>ci<5&&(cmp(ci+1),1),back:()=>ci>-1&&(cmp(ci-1),1)};
+API.s4={fwd:()=>{if($('#aw')){shown=true;bal('x');return 1}}};
+
+/* ===== 묶어서 세기 ===== */
+{const B=[['연필 12자루는<br>1다스','연필'],['달걀 30개는<br>1판','달걀'],['마늘 100통은<br>1접','마늘'],['입자 6.02×10<sup>23</sup>개는<br>1몰','입자']];let i=0,t=performance.now();
+ const mark=picks($('#bdp'),B.map(x=>x[1]),k=>set(k));
+ const pop=(now,k,n)=>still?1:smooth(0,260,now-t-k/n*900);
+ const redo=stage('bd',(g,W,H,now)=>{
+  const px=Math.max(20,W*.04),top=H*(W<700?.36:.46),bot=H*(W<700?.76:.85),w=W-2*px,h=bot-top;
+  if(i===0){const p=w/12,b=Math.min(p*.5,h*.14);for(let k=0;k<12;k++){const a=pop(now,k,12);if(!a)continue;const x=px+p*k+(p-b)/2,y=top+(1-a)*40,L=h;g.globalAlpha=a;
+   g.fillStyle='#c4301d';g.fillRect(x,y,b,L*.8);g.fillStyle='#a12515';g.fillRect(x+b*.66,y,b*.34,L*.8);g.fillStyle='#8d9aa1';g.fillRect(x,y,b,L*.05);g.fillStyle='#e9a08f';g.fillRect(x,y-L*.06,b,L*.06);
+   g.fillStyle='#f3dcb4';g.beginPath();g.moveTo(x,y+L*.8);g.lineTo(x+b,y+L*.8);g.lineTo(x+b/2,y+L);g.fill();g.fillStyle='#1d2429';g.beginPath();g.moveTo(x+b*.35,y+L*.94);g.lineTo(x+b*.65,y+L*.94);g.lineTo(x+b/2,y+L);g.fill()}}
+  if(i===1||i===2){const n=i===1?30:100,c=W<700?(i===1?6:10):(i===1?10:20),r=n/c,p=w/c,q=h/r,R=Math.min(p,q)*.42;for(let k=0;k<n;k++){const a=pop(now,k,n);if(!a)continue;const x=px+p*(k%c+.5),y=top+q*(Math.floor(k/c)+.5);g.save();g.translate(x,y);g.scale(a,a);
+   if(i===1){g.fillStyle='#c98f5a';g.beginPath();g.ellipse(0,0,R*.82,R*1.05,0,0,7);g.fill();g.fillStyle='#e0ae7e';g.beginPath();g.ellipse(-R*.2,-R*.3,R*.42,R*.5,0,0,7);g.fill()}
+   else{g.fillStyle='#fff';g.beginPath();g.moveTo(0,-R*1.1);g.bezierCurveTo(R*.15,-R*.5,R,-R*.35,R*.9,R*.3);g.bezierCurveTo(R*.8,R*.95,-R*.8,R*.95,-R*.9,R*.3);g.bezierCurveTo(-R,-R*.35,-R*.15,-R*.5,0,-R*1.1);g.fill();g.strokeStyle='#8c7b9b';g.lineWidth=Math.max(1,R*.07);for(const s of[-.45,0,.45]){g.beginPath();g.moveTo(s*R*.25,-R*.75);g.quadraticCurveTo(s*R*1.5,0,s*R*.9,R*.7);g.stroke()}}
+   g.restore()}}
+  if(i===3){/* 점이 점점 촘촘해지다가 화면이 물빛으로 꽉 찬다 */
+   const u=still?1:clamp((now-t)/2600,0,1),d=44*Math.pow(.07,u);$('#bd').classList.toggle('w',u>.93);
+   if(u<1){g.fillStyle='#0b5c94';const r=d*lerp(.2,.62,u);if(d>7){for(let y=d/2;y<H+d;y+=d)for(let x=d/2;x<W+d;x+=d){g.beginPath();g.arc(x,y,r,0,7);g.fill()}}else{g.globalAlpha=smooth(.6,.95,u);g.fillRect(0,0,W,H);g.globalAlpha=1}}
+   navTone()}
+ });
+ const set=k=>{i=k;t=performance.now();$('#bd').classList.remove('w');$('#bdh').innerHTML=B[k][0];mark(k);navTone();redo()};
+ API.bd=stepper(()=>i,set,4);API.bd.init=()=>set(0)}
+
+/* ===== 문제 ===== */
+const QS={
+a:[{q:'밀알 1몰을 모으려면 몇 년이 걸릴까?',g:'전 세계에서 한 해에 거두는 밀알은 약 3.01×10<sup>16</sup>개다.',a:'2천만 년',s:'6.02×10<sup>23</sup> ÷ 3.01×10<sup>16</sup> = 2×10<sup>7</sup>'}],
+b:[{q:'구리 원자 0.5몰은 몇 개일까?',a:'3.01×10<sup>23</sup>개',s:'0.5 × 6.02×10<sup>23</sup>'},
+ {q:'산소 분자 6.02×10<sup>23</sup>개에 산소 원자는 몇 몰 들어 있을까?',a:'2몰',s:'O<sub>2</sub> 분자 1몰이고, 분자 1개에 원자가 2개씩 있다.'},
+ {q:'메테인 1.5몰에 수소 원자는 몇 몰 들어 있을까?',g:'메테인의 화학식은 CH<sub>4</sub>이다.',a:'6몰',s:'1.5 × 4 = 6'},
+ {q:'염화 칼슘 0.5몰에 음이온은 몇 몰 들어 있을까?',g:'염화 칼슘의 화학식은 CaCl<sub>2</sub>이다.',a:'1몰',s:'Ca<sup>2+</sup> 1개마다 Cl<sup>−</sup>이 2개씩 있다. 0.5 × 2 = 1'}],
+c:[{q:'산소 기체 16 g은 몇 몰일까?',g:'O의 원자량은 16이다.',a:'0.5몰',s:'O<sub>2</sub>의 몰질량은 32 g/mol이다. 16 ÷ 32 = 0.5'},
+ {q:'수산화 나트륨 4 g은 몇 몰일까?',g:'NaOH의 화학식량은 40이다.',a:'0.1몰',s:'4 ÷ 40 = 0.1'},
+ {q:'물 36 g에 든 분자와 원자는 각각 몇 몰일까?',g:'H의 원자량은 1, O의 원자량은 16이다.',a:'분자 2몰, H 4몰, O 2몰',s:'36 ÷ 18 = 2이고, 물 분자 1개에 H가 2개, O가 1개 있다.'}],
+d:[{q:'이산화 황 11.2 L는 몇 몰이고, 분자는 몇 개일까?',g:'0 ℃, 1기압이다. 이산화 황의 화학식은 SO<sub>2</sub>이다.',a:'0.5몰, 3.01×10<sup>23</sup>개',s:'11.2 ÷ 22.4 = 0.5, 0.5 × 6.02×10<sup>23</sup> = 3.01×10<sup>23</sup>'},
+ {q:'질소 기체 4.48 L의 질량은 몇 g일까?',g:'0 ℃, 1기압이다. N<sub>2</sub>의 분자량은 28이다.',a:'5.6 g',s:'4.48 ÷ 22.4 = 0.2몰, 0.2 × 28 = 5.6'},
+ {q:'프로페인 2.2 g의 부피는 몇 L일까?',g:'20 ℃, 1기압에서 기체 1몰은 24 L이다. C<sub>3</sub>H<sub>8</sub>의 분자량은 44이다.',a:'1.2 L',s:'2.2 ÷ 44 = 0.05몰, 0.05 × 24 = 1.2'}],
+e:[{q:'설탕 0.2몰을 재려면 몇 g이 필요할까?',g:'설탕(C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>)의 몰질량은 342 g/mol이다.',a:'68.4 g',s:'0.2 × 342 = 68.4'},
+ {q:'비커에 담긴 물은 몇 몰일까?',g:'빈 비커는 52 g이고, 물을 담은 비커는 88 g이다.',a:'2몰',s:'물은 88 − 52 = 36 g이다. 36 ÷ 18 = 2'},
+ {q:'1 g씩 담았을 때 물질의 양(mol)이 가장 큰 것은?',g:'몰질량(g/mol)은 물 18, 에탄올 46, 염화 나트륨 58.5, 설탕 342이다.',c:['물','에탄올','염화 나트륨','설탕'],r:0,s:'질량이 같으면 몰질량이 작을수록 몰이 크다. 1 ÷ 18 ≈ 0.056'}],
+z:[{q:'메테인(CH<sub>4</sub>) 0.5몰에 든 수소 원자는 몇 개일까?',c:['3.01×10<sup>23</sup>개','6.02×10<sup>23</sup>개','1.204×10<sup>24</sup>개','2.408×10<sup>24</sup>개'],r:2,s:'수소 원자는 0.5 × 4 = 2몰이다. 2 × 6.02×10<sup>23</sup> = 1.204×10<sup>24</sup>'},
+ {q:'수산화 나트륨 8 g은 몇 몰일까?',g:'NaOH의 화학식량은 40이다.',c:['0.1몰','0.2몰','2몰','5몰'],r:1,s:'8 ÷ 40 = 0.2'},
+ {q:'0 ℃, 1기압에서 이산화 탄소 5.6 L의 질량은?',g:'CO<sub>2</sub>의 분자량은 44이다.',c:['5.6 g','11 g','22 g','44 g'],r:1,s:'5.6 ÷ 22.4 = 0.25몰, 0.25 × 44 = 11'},
+ {q:'화학식량이 가장 큰 것은?',g:'원자량은 H 1, C 12, O 16, Na 23이다.',c:['C<sub>2</sub>H<sub>5</sub>OH','NaOH','H<sub>2</sub>O<sub>2</sub>','CO<sub>2</sub>'],r:0,s:'C<sub>2</sub>H<sub>5</sub>OH 46, CO<sub>2</sub> 44, NaOH 40, H<sub>2</sub>O<sub>2</sub> 34'},
+ {q:'입자 수가 많은 것부터 나열하면?',g:'(가) 물 9 g 속 물 분자<br>(나) 0 ℃, 1기압 암모니아(NH<sub>3</sub>) 11.2 L 속 수소 원자<br>(다) 염화 칼슘(CaCl<sub>2</sub>) 0.4몰 속 전체 이온',c:['(가) > (나) > (다)','(나) > (다) > (가)','(다) > (나) > (가)','(나) > (가) > (다)'],r:1,s:'(가) 0.5몰, (나) 0.5 × 3 = 1.5몰, (다) 0.4 × 3 = 1.2몰'}]};
+$$('.ask').forEach(sec=>{const Q=QS[sec.dataset.q],st=Q.map(()=>({open:false,pick:-1}));let i=0;sec.id='q'+sec.dataset.q;
+ const draw=()=>{const q=Q[i],o=st[i],len=q.q.replace(/<[^>]+>/g,'').length;
+  sec.classList.toggle('open',o.open||!!q.c);sec.style.setProperty('--q',len<22?'13vmin':len<30?'11vmin':'9.5vmin');
+  const score=q.c&&st.every(x=>x.pick>=0)?`${Q.length}문제 가운데 ${st.filter((x,k)=>x.pick===Q[k].r).length}문제를 맞혔다.`:'';
+  sec.innerHTML=`<h2>${nb(q.q)}</h2>${q.g?`<p class="given">${nb(q.g)}</p>`:''}`
+   +(q.c?`<div class="ch">${q.c.map((c,k)=>`<button type="button" data-c="${k}" ${o.open?'disabled':''} class="${o.open?(k===q.r?'yes':k===o.pick?'no':''):''}">${k+1}. ${c}</button>`).join('')}</div>${o.open?`<p class="sol">${q.s}</p>`:''}`
+   :o.open?`<p class="ans">${nb(q.a)}</p><p class="sol">${nb(q.s)}</p>`:'')
+   +`<div class="foot"><button type="button" class="act" data-a="t">${o.open?(q.c?'다시 풀기':'정답 가리기'):'정답 보기'}</button>${Q.length>1?`<button type="button" class="txt" data-a="p" ${i?'':'hidden'}>이전 문제</button><button type="button" class="txt" data-a="n" ${i<Q.length-1?'':'hidden'}>다음 문제</button><span class="cnt">${i+1} / ${Q.length}</span>`:''}<span class="grow"></span><span>${score}</span></div>`;
+  const a=sec.querySelector('.ans');if(a)fit(a)};
+ sec.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c){st[i]={open:true,pick:+b.dataset.c}}
+  else if(b.dataset.a==='t')st[i]={open:!st[i].open,pick:-1};
+  else i+=b.dataset.a==='n'?1:-1;
+  const was=b.dataset.a;draw();const f=was&&sec.querySelector(`[data-a="${was}"]:not([hidden])`)||sec.querySelector('[data-a="n"]:not([hidden])')||sec.querySelector('[data-a=t]');f&&f.focus({preventScroll:true})});
+ API[sec.id]={init:draw,fwd:()=>{if(!st[i].open)st[i].open=true;else if(i<Q.length-1)i++;else return;draw();return 1},back:()=>{if(st[i].open&&!Q[i].c)st[i].open=false;else if(i>0)i--;else return;draw();return 1}}});
+
+/* ===== 분자를 나누면 ===== */
+{const M=[{n:'물',f:'H2O',a:[['O',0,-25,74],['H',-92,50,48],['H',92,50,48]]},
+ {n:'이산화 탄소',f:'CO2',a:[['O',-135,0,70],['O',135,0,70],['C',0,0,66]]},
+ {n:'암모니아',f:'NH3',a:[['H',-92,48,46],['H',92,48,46],['N',0,-25,72],['H',0,74,46]]},
+ {n:'메테인',f:'CH4',a:[['H',-84,-70,46],['H',84,-70,46],['H',-84,74,46],['H',84,74,46],['C',0,0,68]]},
+ {n:'염화 나트륨',f:'NaCl',ion:1,a:[['Na',-80,0,56,'+'],['Cl',66,0,86,'−']]},
+ {n:'염화 칼슘',f:'CaCl2',ion:1,a:[['Cl',-150,0,86,'−'],['Cl',150,0,86,'−'],['Ca',0,0,58,'2+']]}];
+ let i=0,n=1,cut=false;const mark=picks($('#brp'),M.map(m=>subs(m.f)),k=>{i=k;cut=false;build()});
+ const groups=m=>{const g=[];m.a.forEach((a,k)=>{let x=g.find(y=>y.e===a[0]);if(!x)g.push(x={e:a[0],q:a[4],k:[]});x.k.push(k)});return g.sort((p,q)=>m.f.indexOf(p.e)-m.f.indexOf(q.e))};
+ const josa=s=>{const c=s.charCodeAt(s.length-1)-44032;return c%28?'을':'를'};
+ function build(){const m=M[i],g=groups(m);mark(i);
+  $('#brs').innerHTML=`<text class="lb" data-one x="600" y="440" text-anchor="middle" font-size="34" font-weight="700" fill="#4d5a62">${m.ion?'가장 간단한 이온 묶음 1개':'분자 1개'}</text>`
+   +g.map((x,k)=>{const cx=1200*(k+.5)/g.length;return`<g class="lb" data-two text-anchor="middle" fill="#1d2429"><text x="${cx}" y="352" font-size="104" font-weight="900" letter-spacing="-5" data-k="${k}"></text><text x="${cx}" y="418" font-size="36" font-weight="700" data-s="${k}"></text></g>`}).join('')
+   +m.a.map((a,k)=>`<g class="at" data-n="${k}"><circle r="${a[3]}" fill="${AT[a[0]][0]}" stroke="#1d2429" stroke-width="3"/><text y="${a[3]*.3}" text-anchor="middle" font-size="${a[3]*.82}" font-weight="700" fill="${AT[a[0]][1]}">${a[0]}${a[4]?`<tspan font-size="${a[3]*.5}" dy="${-a[3]*.36}">${a[4]}</tspan>`:''}</text></g>`).join('');
+  pose()}
+ function pose(){const m=M[i],g=groups(m),w=m.ion?'이온':'원자',tot=m.a.length;
+  $('#brh').textContent=`${m.n} ${num(n)}몰${cut?'을 나누면':josa('몰')+' 나눠 보자'}`;$('#bra').textContent=num(n)+'몰';
+  m.a.forEach((a,k)=>{let x=600+a[1]*1.25,y=200+a[2]*1.25,s=1.25;if(cut){const q=g.findIndex(z=>z.k.includes(k)),G=g[q],o=G.k.indexOf(k);s=Math.min(1.05,240/g.length/(a[3]*G.k.length)*2);x=1200*(q+.5)/g.length+(o-(G.k.length-1)/2)*a[3]*2.1*s;y=140}
+   $(`#brs [data-n="${k}"]`).style.transform=`translate(${x}px,${y}px) scale(${s})`});
+  $$('#brs [data-two]').forEach(e=>e.style.opacity=cut?1:0);$('#brs [data-one]').style.opacity=cut?0:1;
+  g.forEach((x,k)=>{$(`#brs [data-k="${k}"]`).textContent=num(n*x.k.length)+'몰';$(`#brs [data-s="${k}"]`).textContent=`${x.e==='Cl'?'염화':AT[x.e][3]} ${w} ${sciU(n*x.k.length*6.02e23)}개`});
+  $('#brm').innerHTML=cut?`${w}을 모두 합하면 ${num(n)} × ${tot} = <b>${num(n*tot)}몰</b>`.replace('원자을','원자를'):`1개에 ${w}이 몇 개 들어 있는지 먼저 세어 보자.`.replace('원자이','원자가');
+  $('#brb').textContent=cut?'다시 합치기':'나누기';$$('#br .step button').forEach(b=>b.disabled=b.dataset.d==='1'?n>=3:n<=.5)}
+ $('#brb').onclick=()=>{cut=!cut;pose()};$$('#br .step button').forEach(b=>b.onclick=()=>{n=clamp(n+.5*b.dataset.d,.5,3);pose()});
+ API.br={init:build,fwd:()=>{if(!cut)cut=true,pose();else if(i<5){i++;cut=false;build()}else return;return 1},back:()=>{if(cut)cut=false,pose();else if(i>0){i--;cut=true;build()}else return;return 1}}}
+
+/* ===== 왜 하필 탄소 ===== */
+{const S=[{y:'1800년대 초',e:'수소 = 1',p:'돌턴은 가장 가벼운 수소를 1로 정하고 다른 원자를 비교했다.',a:['78%','50%','30vmin','#f4f7f8'],b:['78%','50%','0vmin','#f4f7f8']},
+ {y:'1899년',e:'산소 = 16',p:'여러 원소가 산소와 잘 결합해, 산소를 기준으로 재는 편이 쉬웠다.',a:['78%','50%','62vmin','#d23a26'],b:['78%','50%','0vmin','#d23a26']},
+ {two:1,a:['42%','73%','25vmin','#d23a26'],b:['90%','73%','25vmin','#8d1e10']},
+ {y:'1961년',e:'<sup>12</sup>C = 12',p:'물리학자와 화학자가 탄소-12를 함께 쓰기로 합의했다.',a:['78%','50%','58vmin','#5b6a73'],b:['78%','50%','0vmin','#5b6a73']}];let i=0;
+ const mark=picks($('#stp'),['수소 기준','산소 기준','둘로 갈라진 기준','탄소 기준'],k=>set(k));
+ const set=k=>{i=k;mark(k);const s=S[k];$('#stc').className=s.two?'two':'';
+  $('#stc').innerHTML=s.two?`<div><p class="y">화학자</p><p class="e">산소 = 16</p><p>자연에 있는 산소를 그대로 썼다. 동위 원소가 섞여 있다.</p></div><div><p class="y">물리학자</p><p class="e"><sup>16</sup>O = 16</p><p>동위 원소 가운데 산소-16만 골라 썼다.</p></div>`:`<div><p class="y">${s.y}</p><p class="e">${s.e}</p><p>${s.p}</p></div>`;
+  ['a','b'].forEach(c=>{const b=$('#st .ball.'+c).style;['--x','--y','--s','--k'].forEach((p,q)=>b.setProperty(p,s[c][q]))})};
+ API.st=stepper(()=>i,set,4);API.st.init=()=>set(0)}
+
+/* ===== 원자량 더하기 ===== */
+{const T=[['물','H2O',{H:2,O:1},1],['이산화 탄소','CO2',{C:1,O:2},1],['암모니아','NH3',{N:1,H:3},1],['아세트산','CH3COOH',{C:2,H:4,O:2},1],['염화 나트륨','NaCl',{Na:1,Cl:1},0],['탄산 칼슘','CaCO3',{Ca:1,C:1,O:3},0]];let i=0,L=[];
+ const mark=picks($('#fmp'),T.map(t=>subs(t[1])),k=>{i=k;L=[];draw()});
+ $('#fme').innerHTML=Object.entries(AT).map(([e,a])=>`<button type="button" data-e="${e}" aria-label="${a[3]} 넣기, 원자량 ${a[2]}"><span class="atom" style="--d:max(48px,7.6vmin);--k:${a[0]};--t:${a[1]}">${e}</span></button>`).join('');
+ const sum=()=>L.reduce((s,e)=>s+AT[e][2],0);
+ const good=()=>{const c={};L.forEach(e=>c[e]=(c[e]||0)+1);const t=T[i][2];return L.length===Object.values(t).reduce((a,b)=>a+b)&&Object.keys(t).every(k=>c[k]===t[k])};
+ function draw(){const t=T[i],ok=good();mark(i);
+  $('#fmh').innerHTML=ok?`${t[0]}의 ${t[3]?'분자량':'화학식량'}은 ${sum()}`:`${subs(t[1])}를 만들어 보자`.replace('NaCl를','NaCl을').replace('COOH를','COOH를');
+  const d=L.length>8?'9vmin':'12vmin';
+  $('#fma').innerHTML=L.length?L.map((e,k)=>`<button type="button" data-k="${k}" aria-label="${AT[e][3]} 빼기" style="${k<L.length-1?'animation:none':''}"><span class="atom" style="--d:max(${L.length>8?38:46}px,${d});--k:${AT[e][0]};--t:${AT[e][1]}">${e}</span>${AT[e][2]}</button>${k<L.length-1?'<span>+</span>':''}`).join(''):'<p>아래에서 원자를 눌러 넣는다. 넣은 원자를 다시 누르면 빠진다.</p>';
+  $('#fmf').innerHTML=ok?subs(t[1]):L.length?'원자량의 합':'';$('#fmn').textContent=+sum().toFixed(1);$('#fmn').className=ok?'ok':''}
+ $('#fme').onclick=e=>{const b=e.target.closest('button');if(b&&L.length<12){L.push(b.dataset.e);draw()}};
+ $('#fma').onclick=e=>{const b=e.target.closest('button');if(b){L.splice(+b.dataset.k,1);draw()}};
+ $('#fmc').onclick=()=>{L=[];draw()};
+ const fill=()=>{L=Object.entries(T[i][2]).flatMap(([e,n])=>Array(n).fill(e))};
+ API.fm={init:draw,fwd:()=>{if(!good())fill();else if(i<5){i++;L=[]}else return;draw();return 1},back:()=>{if(L.length)L=[];else if(i>0){i--;fill()}else return;draw();return 1}}}
+
+/* ===== 몰질량: 실제 비율의 덩어리 ===== */
+{const U=[['탄소','C',12,5.3,'#3a454c','#56646c','#252d32'],['물','H2O',18,18,'#2d8fc6','#6bb8dd','#1b6fa0'],['알루미늄','Al',27,10,'#aab5bb','#ccd4d8','#87939a'],['염화 나트륨','NaCl',58.5,27,'#ffffff','#f3f6f7','#cdd6da']];let n=1;
+ $('#mmt').innerHTML=U.map((u,k)=>`<div>${u[0]}<b data-k="${k}"></b></div>`).join('');
+ function draw(){const P=42;$('#mmh').textContent=`${num(n)}몰을 저울에 올리면`;$('#mma').textContent=num(n)+'몰';
+  $('#mms').innerHTML=U.map((u,k)=>{const e=Math.cbrt(u[3]*n)*P,d=e*.32,x=300*k+150-(e+d)/2,y=322-e;return`<g stroke="#1d2429" stroke-width="2" stroke-linejoin="round"><path d="M${x} ${y}h${e}v${e}h${-e}z" fill="${u[4]}"/><path d="M${x} ${y}l${d} ${-d}h${e}l${-d} ${d}z" fill="${u[5]}"/><path d="M${x+e} ${y}l${d} ${-d}v${e}l${-d} ${d}z" fill="${u[6]}"/></g>`}).join('')
+   +`<circle cx="283" cy="${322-1.2*P}" r="${1.2*P}" fill="#d5dbde" stroke="#1d2429" stroke-width="2"/><text x="283" y="${322-1.2*P+10}" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2429">100원</text>`;
+  U.forEach((u,k)=>$(`#mmt [data-k="${k}"]`).innerHTML=`${num(u[2]*n)}<small>g</small>`);
+  $('#mml').innerHTML=`넷 다 ${sci(6.02e23*n)}개씩이다. 질량 = ${num(n)}몰 × 몰질량(g/mol)`;
+  $$('#mm .step button').forEach(b=>b.disabled=b.dataset.d==='1'?n>=3:n<=.5)}
+ $$('#mm .step button').forEach(b=>b.onclick=()=>{n=clamp(n+.5*b.dataset.d,.5,3);draw()});
+ API.mm={init:draw,fwd:()=>n<2&&(n+=.5,draw(),1),back:()=>n>1&&(n-=.5,draw(),1)}}
+
+/* ===== 게이뤼삭의 실험 ===== */
+{const BX=[25,225,480,785,985],W2=190,cx=k=>BX[k]+W2/2;let m=0,go2=false;
+ const mark=picks($('#glp'),['돌턴: 원자 하나','아보가드로: 분자'],k=>{m=k;go2=false;build()});
+ const ball=(k,e,r)=>`<g class="at" data-n="${k}"><g class="in"><circle r="${r}" fill="${AT[e][0]}" stroke="#1d2429" stroke-width="3"/><text y="${r*.34}" text-anchor="middle" font-size="${r*.9}" font-weight="700" fill="${AT[e][1]}">${e}</text></g></g>`;
+ /* [원소, 시작 위치, 끝 위치] */
+ const D=[[['H',cx(0),175,cx(3),175],['H',cx(1),175,cx(4),175],['O',cx(2),175,(cx(3)+cx(4))/2,175]],
+  [['H',cx(0)-28,175,cx(3)-48,204],['H',cx(0)+28,175,cx(3)+48,204],['H',cx(1)-28,175,cx(4)-48,204],['H',cx(1)+28,175,cx(4)+48,204],['O',cx(2)-36,175,cx(3),162],['O',cx(2)+36,175,cx(4),162]]];
+ function build(){mark(m);
+  $('#gls').innerHTML=BX.map(x=>`<rect x="${x}" y="80" width="${W2}" height="${W2}" rx="6" fill="#fff" stroke="#1d2429" stroke-width="5"/>`).join('')
+   +`<g font-size="84" font-weight="900" text-anchor="middle" fill="#1d2429"><text x="447" y="203">+</text><text x="728" y="203">→</text></g><g font-size="42" font-weight="700" text-anchor="middle" fill="#1d2429"><text x="220" y="335">수소 2부피</text><text x="${cx(2)}" y="335">산소 1부피</text><text x="980" y="335">수증기 2부피</text></g>`
+   +D[m].map((a,k)=>ball(k,a[0],a[0]==='O'?46:30)).join('');pose()}
+ function pose(){D[m].forEach((a,k)=>{const e=$(`#gls [data-n="${k}"]`);e.style.transform=`translate(${go2?a[3]:a[1]}px,${go2?a[4]:a[2]}px)`;e.firstChild.setAttribute('class','in'+(go2&&!m&&a[0]==='O'?' shake':''))});
+  $('#glm').innerHTML=!go2?(m?'수소와 산소가 원자 2개짜리 분자라면 어떨까?':'기체가 원자 하나씩으로 되어 있다면 어떨까?'):m?'<b>산소 분자가 둘로 나뉘어</b> 물 분자가 두 상자에 하나씩 생긴다.':'두 상자를 채우려면 산소 원자를 반으로 잘라야 한다. <b>원자는 자를 수 없다.</b>';
+  $('#glb').textContent=go2?'되돌리기':'반응시키기'}
+ $('#glb').onclick=()=>{go2=!go2;pose()};
+ API.gl={init:build,fwd:()=>{if(!go2)go2=true,pose();else if(!m){m=1;go2=false;build()}else return;return 1},back:()=>{if(go2)go2=false,pose();else if(m){m=0;go2=true;build()}else return;return 1}}}
+
+/* ===== 50년 ===== */
+{const Y=[[1808,'게이뤼삭은 기체가 간단한 정수비의 부피로 반응한다는 것을 알아냈다.'],[1811,'아보가드로는 온도와 압력이 같으면 같은 부피 속에 같은 수의 분자가 있다고 주장했다.'],[1856,'아보가드로가 세상을 떠났다. 그의 주장은 여전히 주목받지 못했다.'],[1860,'카를스루에 국제 화학 회의에서 칸니차로의 논문이 배포되어 아보가드로의 주장이 다시 알려졌다.'],[1869,'그 회의에 참석했던 멘델레예프가 통일된 원자량을 바탕으로 주기율표를 발표했다.']];let i=0,v=1808,id=0;
+ const mark=picks($('#yrp'),Y.map(y=>y[0]+'년'),k=>set(k));
+ const set=k=>{i=k;mark(k);const a=v,b=Y[k][0],t=performance.now(),d=still?1:Math.min(2600,300+Math.abs(b-a)*52),my=++id;$('#yrt').style.opacity=0;
+  const f=now=>{if(my!==id)return;const u=clamp((now-t)/d,0,1);v=Math.round(lerp(a,b,u));$('#yrn').textContent=v;if(u<1)requestAnimationFrame(f);else{$('#yrt').textContent=Y[k][1];$('#yrt').style.opacity=1}};requestAnimationFrame(f)};
+ API.yr=stepper(()=>i,set,5);API.yr.init=()=>set(0)}
+
+/* ===== 기체 1몰 ===== */
+{const G=[['수소','H2',2],['질소','N2',28],['이산화 탄소','CO2',44],['물(액체)','H2O',18]];let i=0,e0=1,last=0;
+ const P=Array.from({length:26},(_,k)=>({x:rnd(k,3,1),y:rnd(k,5,2),a:rnd(k,7,3)*6.283,r:rnd(k,9,4)*6.283}));
+ const mark=picks($('#gvp'),G.map(g=>g[0]),k=>set(k));
+ const redo=stage('gv',(g,W,H,now)=>{const nar=W<700,E=nar?Math.min(W*.37,H*.28):Math.min(W*.21,H*.42),d=E*.3,x0=nar?Math.max(20,W*.04):W*.04+W*.01,y1=nar?H*.79:H*.8,dt=Math.min(.05,(now-last)/1000);last=now;
+  const liq=i===3,want=liq?2.62/28.2:1;e0=still?want:lerp(e0,want,.1);const e=E*e0,f=e*.3;
+  const cube=(e,f,dash)=>{const y=y1-e;g.beginPath();g.rect(x0,y,e,e);g.moveTo(x0,y);g.lineTo(x0+f,y-f);g.lineTo(x0+e+f,y-f);g.lineTo(x0+e,y);g.moveTo(x0+e+f,y-f);g.lineTo(x0+e+f,y1-f);g.lineTo(x0+e,y1);g.setLineDash(dash);g.stroke();g.setLineDash([])};
+  g.strokeStyle='#1d2429';g.lineWidth=1.5;if(liq)cube(E,d,[7,7]);
+  g.fillStyle=liq?'#1d86c0':'#e4f1f7';g.fillRect(x0,y1-e,e,e);g.fillStyle=liq?'#5cb0da':'#f4fafc';g.beginPath();g.moveTo(x0,y1-e);g.lineTo(x0+f,y1-e-f);g.lineTo(x0+e+f,y1-e-f);g.lineTo(x0+e,y1-e);g.fill();g.fillStyle=liq?'#0b5c94':'#d3e6ef';g.beginPath();g.moveTo(x0+e,y1-e);g.lineTo(x0+e+f,y1-e-f);g.lineTo(x0+e+f,y1-f);g.lineTo(x0+e,y1);g.fill();
+  if(!liq&&e0>.9){const s=E*.024,v=.62/Math.sqrt(G[i][2]/2),M=i===0?[['H',-1,0,.9],['H',1,0,.9]]:i===1?[['N',-1,0,1.25],['N',1,0,1.25]]:[['O',-1.9,0,1.25],['O',1.9,0,1.25],['C',0,0,1.15]];
+   P.forEach(p=>{if(!still){p.x+=Math.cos(p.a)*v*dt;p.y+=Math.sin(p.a)*v*dt;p.r+=dt*v*3;if(p.x<0||p.x>1){p.a=Math.PI-p.a;p.x=clamp(p.x,0,1)}if(p.y<0||p.y>1){p.a=-p.a;p.y=clamp(p.y,0,1)}}
+    const m=s*3.4;g.save();g.translate(x0+m+p.x*(E-2*m),y1-E+m+p.y*(E-2*m));g.rotate(p.r);for(const[a,x,y,r]of M){g.fillStyle=AT[a][0];g.strokeStyle='#1d2429';g.lineWidth=1.2;g.beginPath();g.arc(x*s,y*s,r*s,0,7);g.fill();g.stroke()}g.restore()})}
+  g.strokeStyle='#1d2429';g.lineWidth=3;cube(e,f,[]);
+  const R=E*24.3/28.2/2,bx=x0+E+d+R+W*.012,by=y1-R;g.fillStyle='#d9792b';g.beginPath();g.arc(bx,by,R,0,7);g.fill();g.lineWidth=2.5;g.stroke();g.beginPath();g.moveTo(bx-R,by);g.lineTo(bx+R,by);g.moveTo(bx,by-R);g.lineTo(bx,by+R);g.stroke();g.save();g.clip(new Path2D(`M${bx-R} ${by}a${R} ${R} 0 1 0 ${2*R} 0a${R} ${R} 0 1 0 ${-2*R} 0`));for(const q of[-1,1]){g.beginPath();g.arc(bx+q*R*1.35,by,R*.95,0,7);g.stroke()}g.restore()});
+ const set=k=>{i=k;mark(k);const l=k===3;$('#gvh').textContent=l?'0 ℃, 1기압에서 물 1몰은':'0 ℃, 1기압에서 기체 1몰은';$('#gvn').innerHTML=l?'18<small>mL</small>':'22.4<small>L</small>';
+  $('#gvt').innerHTML=l?`질량은 <b>18 g</b>이다. 물은 기체가 아니어서 22.4 L를 쓸 수 없다.`:`${G[k][0]}의 질량은 <b>${G[k][2]} g</b>이다. 종류가 달라도 부피와 분자 수는 같다.`;redo()};
+ API.gv=stepper(()=>i,set,4);API.gv.init=()=>set(0)}
+
+/* ===== 몰 지도 ===== */
+{const S=[['산소','O2',32,1],['이산화 탄소','CO2',44,1],['암모니아','NH3',17,1],['메테인','CH4',16,1],['질소','N2',28,1],['물','H2O',18,0],['수산화 나트륨','NaOH',40,0],['염화 나트륨','NaCl',58.5,0],['포도당','C6H12O6',180,0]],K=['n','N','m','V'],A=6.02e23;let key='n',val=.5;
+ const uni=f=>f.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]),sel=$('#mps');sel.innerHTML=S.map((s,k)=>`<option value="${k}">${s[0]} ${uni(s[1])}, 몰질량 ${s[2]}</option>`).join('');
+ const read=t=>{t=t.replace(/[\s,]/g,'').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,d=>SUPS.indexOf(d)).replace(/[⁻−]/g,'-');const m=/^([\d.]+)[x×X*]10\^?(-?\d+)$/.exec(t);return m?+m[1]*10**+m[2]:t===''?NaN:Number(t)};
+ function calc(src){const s=S[+sel.value],f={n:1,N:A,m:s[2],V:22.4};if(key==='V'&&!s[3]){key='n';val=.5}
+  $('#vV').disabled=!s[3];const ok=val>=0&&isFinite(val),n=val/f[key];
+  K.forEach(k=>{const e=$('#v'+k);if(k!==src)e.value=k==='V'&&!s[3]?'기체가 아니다':ok?sciU(n*f[k]):''});
+  $$('#mpg .op span').forEach(o=>o.classList.remove('on'));
+  const op=$$('#mpg .op');if(ok&&key!=='n')op[{N:0,m:1,V:2}[key]].children[0].classList.add('on');
+  $('#mpm').innerHTML=!ok?'숫자를 넣어 보자. 예: 0.5, 3.01×10^23':key==='n'?`${s[0]} ${sci(n)}몰에서 출발한다. 값은 어느 칸에서나 바꿀 수 있다.`:key==='N'?`${sci(val)} ÷ 6.02×10<sup>23</sup> = <b>${sci(n)}몰</b>`:key==='m'?`${sci(val)} g ÷ ${s[2]} g/mol = <b>${sci(n)}몰</b>`:`${sci(val)} L ÷ 22.4 L/mol = <b>${sci(n)}몰</b>`}
+ K.forEach(k=>{const e=$('#v'+k);e.addEventListener('input',()=>{key=k;val=read(e.value);calc(k)});e.addEventListener('focus',()=>e.select());e.addEventListener('blur',()=>{if(key===k)calc()})});
+ sel.onchange=()=>calc();API.mp={init:calc}}
+
+
+/* ===== 7차시: 몇 몰을 잴까, 저울, 측정값. 고른 몰(MN)을 세 장면이 함께 쓴다 ===== */
+{const U=[['염화 나트륨','NaCl',58.4],['설탕','C12H22O11',342.3],['물','H2O',18],['에탄올','C2H5OH',46.1]],C=[.3,.1,.4,.2];let pk=-1,sh=0,MN=.3;const g1=x=>(Math.round(x*10+1e-6)/10).toFixed(1);
+ /* 카드 */
+ {const draw=()=>{$('#cdh').textContent=pk<0?'카드를 한 장 뽑아 보자':sh?nb(`넷 다 ${MN}몰이다`):nb(`${MN}몰은 각각 몇 g일까?`);
+  $('#cdc').innerHTML=C.map((c,k)=>`<button type="button" data-k="${k}" class="${pk<0?'':k===pk?'on':'off'}" ${pk<0?'':'disabled'} aria-label="${k===pk?c+'몰':(k+1)+'번째 카드'}">${k===pk?c+'<small>몰</small>':'?'}</button>`).join('');
+  $('#cdt').innerHTML=U.map(u=>`<div>${u[0]}<b class="${sh?'':'q'}">${sh?g1(MN*u[2])+'<small>g</small>':'?'}</b>${num(u[2])}&nbsp;g/mol</div>`).join('');
+  $('#cdl').innerHTML=nb(pk<0?'카드에 적힌 몰만큼 네 가지 물질을 잰다.':sh?`질량 = ${MN}몰 × 몰질량. 물질마다 재야 할 질량이 다르다.`:'몰질량에 몰을 곱해 먼저 계산해 보자.');
+  $('#cdb').textContent=pk<0?'한 장 뽑기':sh?'카드 다시 섞기':'질량 보기'};
+ const mix=()=>{for(let k=3;k>0;k--){const j=Math.floor(Math.random()*(k+1));[C[k],C[j]]=[C[j],C[k]]}};
+ const take=k=>{pk=k;MN=C[k];sh=0;draw();API.wt.init();API.rs.init()};
+ $('#cdc').onclick=e=>{const b=e.target.closest('button');if(b&&pk<0){take(+b.dataset.k);$('#cdb').focus({preventScroll:true})}};
+ const fwd=()=>{if(pk<0)take(Math.floor(Math.random()*4));else if(!sh){sh=1;draw()}else return;return 1};
+ $('#cdb').onclick=()=>{if(!fwd()){pk=-1;sh=0;mix();draw()}};
+ API.cd={init:draw,fwd,back:()=>{if(sh)sh=0;else if(pk>=0)pk=-1;else return;draw();return 1}}}
+ /* 저울 */
+ {let k=0,m=0,z=false;const V=[.62,.62,52.3,52.3],INK='stroke="#1d2429" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',T=()=>+g1(MN*U[k][2]),ok=()=>Math.abs(m-T())<=T()*.01+1e-9,j=()=>.9+Math.random()*.2;
+ const mark=picks($('#wtp'),U.map(u=>u[0]),q=>{k=q;m=0;z=false;draw()});
+ const crop=()=>$('#wts').setAttribute('viewBox',innerWidth<700?'230 0 740 460':'0 0 1200 460');addEventListener('resize',crop);crop();
+ const draw=()=>{mark(k);const liq=k>1,f=clamp(m/T(),0,1.3),done=z&&ok(),n=U[k][0];
+  /* 그릇 속 양은 실제 부피에 비례한다: 소금 2.17, 설탕 1.59, 물 1.00, 에탄올 0.79 g/mL */
+  const v=m/[2.17,1.59,1,.79][k],r=Math.cbrt(v)*23,hh=liq?clamp(v*3.6,0,150):0;
+  $('#wts').innerHTML=`<path d="M60 452 H1140" stroke="#1d2429" stroke-width="5"/><path d="M330 368 H870 L900 450 H300Z" fill="#9aa7ae" ${INK}/><rect x="430" y="382" width="340" height="58" rx="6" fill="#d7e6c3" ${INK}/><text class="dis" x="754" y="431" text-anchor="end">${((z?0:V[k])+m).toFixed(2)} g</text><rect x="380" y="348" width="440" height="20" rx="8" fill="#dfe5e7" ${INK}/>`
+   +(liq?`${hh?`<rect x="503" y="${344-hh}" width="194" height="${hh}" fill="${k===2?'#8fcbe6':'#d5e3ea'}"/>`:''}<path d="M490 130 L500 146 V330 Q500 346 516 346 H684 Q700 346 700 330 V130 Z" fill="none" stroke="#1d2429" stroke-width="5" stroke-linejoin="round"/><path d="M700 206 H672 M700 250 H660 M700 294 H672" ${INK}/>`
+    :`<path d="M420 346 L470 322 H730 L780 346Z" fill="#fff" ${INK}/>${m?`<path d="M${600-r*1.75} 336 Q${600-r*.5} ${334-r*1.35} 600 ${334-r*1.35} Q${600+r*.5} ${334-r*1.35} ${600+r*1.75} 336Z" fill="#fff" ${INK}/>`:''}`)
+   +(innerWidth<700?'':`<text x="60" y="180" font-size="36">목표</text><text x="60" y="250" font-size="74" style="font-weight:900">${T().toFixed(1)} g</text>`);
+  $('#wth').textContent=nb(!z?`${liq?'비커':'종이'}의 질량은 어떻게 뺄까?`:done?`${n} ${MN}몰을 쟀다`:`${n} ${T().toFixed(1)} g을 재 보자`);
+  $('#wtl').innerHTML=nb(!z?`빈 ${liq?'비커':'시약포지'}만 올려도 ${V[k]} g이다. 영점을 맞추면 0.00 g이 된다.`:done?`목표 ${T().toFixed(1)} g의 1 % 안쪽이다. 저울은 입자를 세는 도구가 되었다.`:m>T()?'너무 많다. 조금 덜어 내자.':!m?(liq?'비커에 부은 뒤 마지막은 스포이트로 맞춘다.':'약숟가락으로 조금씩 올린다.'):f>.8?'거의 다 왔다. 조금씩 넣자.':'아직 모자라다.');
+  $('#wtz').disabled=z;$('#wta').disabled=$('#wtb').disabled=!z||m>T()*1.2;$('#wtc').disabled=!z||!m};
+ const add=d=>{m=Math.max(0,Math.round((m+d)*100)/100);draw()};
+ $('#wtz').onclick=()=>{z=true;draw();$('#wta').focus({preventScroll:true})};$('#wta').onclick=()=>add(T()*.18*j());$('#wtb').onclick=()=>add(T()*.015*j());$('#wtc').onclick=()=>add(-T()*.04*j());
+ /* '다음'은 소금과 물만 보여 준다 */
+ let s=0;const go=q=>{s=q;k=q>2?2:0;z=q%3>0;m=q%3===2?T():0;draw()};
+ API.wt={init:()=>go(0),fwd:()=>s<5&&(go(s+1),1),back:()=>s>0&&(go(s-1),1)}}
+ /* 측정값 */
+ {let ex=false,why=false;const In=()=>$$('#rsr input'),val=e=>parseFloat(e.value.replace(',','.'));
+ $('#rsr').innerHTML=U.map((u,k)=>`<label><span>${u[0]}</span><span><input data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="${u[0]}의 질량"> g</span><i>÷ ${num(u[2])}</i><strong></strong></label>`).join('');
+ const draw=()=>{const R=In().map((e,k)=>val(e)/U[k][2]),n=R.filter(x=>x>0).length,same=n===4&&R.every(x=>Math.abs(x/MN-1)<=.05);
+  $$('#rsr strong').forEach((e,k)=>{e.textContent=R[k]>0?'= '+nb(R[k].toFixed(3)+' 몰'):In()[k].value?'숫자로':'= ?';e.className=R[k]>0&&Math.abs(R[k]/MN-1)<=.05?'ok':''});
+  $('#rsh').textContent=why?'입자 하나의 질량이 다르기 때문이다':same?'같은 몰인데 왜 질량이 다를까?':'잰 질량은 정말 '+nb(MN+'몰')+'일까?';
+  $('#rsl').textContent=nb(why?'설탕 분자 하나는 물 분자 하나보다 약 19배 무겁다. 같은 개수를 모으면 질량도 약 19배이다.':(ex?'예시 값이다. 실제 측정값이 아니다. ':'')+(same?'질량비는 몰질량비와 거의 같다.':'저울에서 읽은 값을 넣어 보자.'))};
+ const fill=()=>{In().forEach((e,k)=>e.value=(MN*U[k][2]*[1.004,.997,1.01,.985][k]).toFixed(2));ex=true;why=false;draw()},clear=()=>{In().forEach(e=>e.value='');ex=why=false;draw()};
+ In().forEach((e,k)=>{e.oninput=()=>{ex=why=false;draw()};e.onkeydown=v=>{if(v.key==='Enter'){v.preventDefault();(In()[k+1]||$('#rse')).focus()}}});
+ $('#rse').onclick=fill;$('#rsx').onclick=clear;
+ API.rs={init:clear,fwd:()=>{if(!In().some(e=>e.value))fill();else if(!why){why=true;draw()}else return;return 1},back:()=>{if(why){why=false;draw()}else if(ex)clear();else return;return 1}}}
+}
+
+/* ===== 아보가드로수를 재기까지 ===== */
+{const N=[['1811','아보가드로도 몰랐다','?','같은 수의 분자가 있다고 말했지만, 그 수가 얼마인지는 알지 못했다.'],
+ ['1865','로슈미트의 첫 어림','10<sup>22</sup>~10<sup>23</sup>','고등학교 교사였던 로슈미트가 기체 1 cm<sup>3</sup> 속 분자 수를 처음 어림했다.'],
+ ['1908','페랭, 알갱이를 좇다','6.7×10<sup>23</sup>','물속 알갱이가 흔들리는 브라운 운동을 현미경으로 관찰해 값을 구했다.'],
+ ['1971','몰이 기본 단위가 되다','<sup>12</sup>C 12 g','탄소-12 12 g 속 원자 수만큼을 1몰로 정했다. 수는 아직 측정값이었다.'],
+ ['2019','이제는 정해진 값','6.02214076×10<sup>23</sup>','실리콘 공 속 원자를 정밀하게 세는 등 여러 측정을 바탕으로 값을 정확히 정했다.']];let i=0,tr=[[0,0]],lt=0;
+ const mark=picks($('#nap'),N.map(n=>n[0]+'년'),k=>set(k));
+ const redo=stage('na',(g,W,H,now)=>{const x=W*(W<700?.5:.82),y=H*(W<700?.69:i===4?.78:.28),R=Math.min(W*.2,H*(W<700?.09:.155));
+  if(i===2){/* 브라운 운동: 알갱이가 지나간 길 */
+   const go=()=>{const p=tr[tr.length-1];let a=Math.random()*6.283,d=.06+Math.random()*.2,q=[p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d];if(Math.hypot(...q)>.92)q=[p[0]*.7,p[1]*.7];tr.push(q);if(tr.length>90)tr.shift()};
+   while(tr.length<40)go();if(!still&&now-lt>110){lt=now;go()}
+   g.strokeStyle='#77868e';g.lineWidth=2;g.beginPath();g.arc(x,y,R,0,7);g.stroke();g.strokeStyle='#f0c22e';g.lineWidth=2.5;g.lineJoin='round';g.beginPath();tr.forEach((p,k)=>g[k?'lineTo':'moveTo'](x+p[0]*R,y+p[1]*R));g.stroke();const p=tr[tr.length-1];g.fillStyle='#fff';g.beginPath();g.arc(x+p[0]*R,y+p[1]*R,R*.06,0,7);g.fill()}
+  if(i===4){const q=g.createRadialGradient(x-R*.35,y-R*.4,R*.05,x,y,R);q.addColorStop(0,'#fff');q.addColorStop(.35,'#b4c0c7');q.addColorStop(1,'#4d5a62');g.fillStyle=q;g.beginPath();g.arc(x,y,R,0,7);g.fill()}
+  if(i===3){const q=g.createRadialGradient(x-R*.3,y-R*.35,R*.05,x,y,R*.8);q.addColorStop(0,'#8c9aa2');q.addColorStop(1,'#3a454c');g.fillStyle=q;g.beginPath();g.arc(x,y,R*.8,0,7);g.fill()}
+  if(i===1){g.fillStyle='#9fd0ea';for(let k=0;k<60;k++){const s=still?0:now/1000;g.beginPath();g.arc(x+(Math.abs((rnd(k,1,1)*2+s*(rnd(k,2,2)-.5)*.5)%2+2)%2-1)*R,y+(Math.abs((rnd(k,3,3)*2+s*(rnd(k,4,4)-.5)*.5)%2+2)%2-1)*R,R*.028,0,7);g.fill()}g.strokeStyle='#77868e';g.lineWidth=2;g.strokeRect(x-R*1.05,y-R*1.05,R*2.1,R*2.1)}});
+ const set=k=>{i=k;mark(k);$('#nah').textContent=N[k][1];$('#nan').innerHTML=N[k][2];$('#nat').innerHTML=N[k][3];fit($('#nan'));redo()};
+ API.na=stepper(()=>i,set,5);API.na.init=()=>set(0)}
+
+/* ===== O X ===== */
+{const X=[['수소 기체와 산소 기체는 질량이 같으면 분자 수도 같다.','X','몰질량이 다르다. 32 g이면 H<sub>2</sub>는 16몰, O<sub>2</sub>는 1몰이다.'],
+ ['염소 분자 1몰에는 염소 원자가 1몰 들어 있다.','X','Cl<sub>2</sub> 분자 1개에 원자가 2개 있으니 원자는 2몰이다.'],
+ ['원자량은 탄소-12의 질량을 1로 정하고 비교한 값이다.','X','탄소-12의 질량을 12로 정한다.'],
+ ['화학식량이 100인 물질 0.1몰은 10 g이다.','O','0.1 × 100 = 10'],
+ ['0 ℃, 1기압에서 물 1몰의 부피는 22.4 L이다.','X','물은 기체가 아니다. 물 1몰은 약 18 mL이다.'],
+ ['0 ℃, 1기압에서 수소 1몰과 이산화 탄소 1몰은 부피가 같다.','O','온도와 압력이 같으면 기체 1몰의 부피는 종류와 관계없이 같다.']],st=X.map(()=>null);let i=0;
+ const B=$$('#oxb button');
+ const draw=()=>{const x=X[i],o=st[i];$('#oxq').textContent=nb(x[0]);$('#oxc').textContent=`${i+1} / ${X.length}`;$('#oxp').hidden=i===0;$('#oxx').hidden=i===X.length-1;
+  B.forEach(b=>{const y=b.dataset.v===x[1];b.disabled=!!o;b.className=o?(y?'yes':'out'):'';b.querySelector('span').innerHTML=o?`<strong>${o==='-'?'정답은 '+x[1]:o===x[1]?'맞혔다':'아쉽다, 정답은 '+x[1]}</strong>${x[2]}`:''})};
+ B.forEach(b=>b.onclick=()=>{st[i]=b.dataset.v;draw()});$('#oxp').onclick=()=>{i--;draw()};$('#oxx').onclick=()=>{i++;draw()};
+ API.ox={init:draw,fwd:()=>{if(!st[i])st[i]='-';else if(i<5)i++;else return;draw();return 1},back:()=>{if(st[i])st[i]=null;else if(i>0)i--;else return;draw();return 1}}}
+
+/* ===== 다시, 물 한 숟가락 ===== */
+{const E=[['다시, 물 한 숟가락','5<small>mL</small>','몇 개나 들어 있는지 이제 계산할 수 있다.','질량은?'],['물 1 mL는 약 1 g','5<small>g</small>','질량을 알면 몰로 바꿀 수 있다.','몇 몰?'],['5 g ÷ 18 g/mol','0.28<small>몰</small>','물의 몰질량은 18 g/mol이다.','몇 개?'],['0.28 × 6.02×10<sup>23</sup>','1.7×10<sup>23</sup><small>개</small>','물 한 숟가락 속에 든 물 분자의 수','처음부터 다시']];let i=0;
+ const redo=stage('en',(g,W,H)=>spoon(g,W*(W<700?.42:.66),H*(W<700?.68:.66),W/(W<700?.11:.16),'rgb(30,134,192)'));
+ const set=k=>{i=k;const e=E[k];$('#enh').innerHTML=e[0];$('#enn').innerHTML=e[1];$('#ent').innerHTML=e[2];$('#enb').textContent=e[3];$('#enx').hidden=k===0;$('#en').classList.toggle('w',k===3);fit($('#enn'));navTone();redo()};
+ $('#enb').onclick=()=>set(i===3?0:i+1);$('#enx').onclick=()=>set(i-1);
+ API.en=stepper(()=>i,set,4);API.en.init=()=>set(0)}
+
+/* ===== 설명 칸 ===== */
+const NT={
+sp:`<h3>오늘 배울 것</h3><p>몰과 아보가드로수의 뜻을 설명하고, 원자량과 화학식량을 구하고, 입자 수와 질량과 기체 부피를 몰로 바꾼다.</p><h3>왜 끝까지 물만 보일까?</h3><p>물 분자 하나의 크기는 약 0.3 nm이다. 화면 너비가 1 µm일 때도 분자가 가로로 3천 개쯤 늘어서 있어 하나하나 보이지 않는다.</p><p>그림은 모형이다. 실제 분자는 더 빽빽하고 훨씬 빠르게 움직인다.</p>`,
+bd:`<h3>몰이라는 이름</h3><p>독일 화학자 오스트발트가 1894년 무렵 '분자(Molekül)'라는 낱말에서 따왔다.</p><p>단위는 '몰' 또는 'mol'로 쓴다.</p><p>연필이든 달걀이든 묶음의 이름은 개수를 뜻한다. 몰도 무게나 크기가 아니라 개수를 뜻한다.</p>`,
+big:`<h3>몰과 아보가드로수</h3><p>입자 6.02×10<sup>23</sup>개를 1몰로 센다. 이 수를 아보가드로수라고 한다.</p><p>원자, 분자, 이온 모두 1몰이면 입자 수가 같다.</p><p>비교한 값은 모두 대략값이다. 별의 수는 추정마다 10배쯤 차이가 난다.</p>`,
+br:`<h3>무엇의 1몰인지 말하기</h3><p>'산소 1몰'이라고만 하면 원자인지 분자인지 알 수 없다. '산소 원자 1몰', '산소 분자 1몰'처럼 입자를 함께 말한다.</p><p>염화 나트륨은 분자가 아니라 이온이 되풀이되는 물질이다. 그래서 화학식 NaCl을 묶음의 기준으로 쓴다.</p>`,
+ba:`<h3>원자량은 비교한 값</h3><p>수소 원자 1개는 1.67×10<sup>−24</sup> g이다. 너무 작아서 g으로 쓰기 불편하다.</p><p>그래서 질량수 12인 탄소 원자(<sup>12</sup>C)의 질량을 12로 정하고, 다른 원자를 이것과 비교한다.</p><p>비교한 값이므로 원자량에는 단위가 없다.</p><p>원자량은 H 1, O 16, S 32로 어림해 사용했다.</p>`,
+st:`<h3>기준이 바뀌면 값도 크게 바뀔까?</h3><p>거의 바뀌지 않았다. 원자끼리의 질량비는 그대로이고, 탄소-12를 쓰면 옛 값과 차이가 작았다.</p><p>물리학 쪽은 1960년, 화학 쪽은 1961년에 새 기준을 받아들였다.</p><p>원자량의 기준은 자연이 정해 준 것이 아니라 과학자들이 합의한 것이다.</p>`,
+fm:`<h3>분자량과 화학식량</h3><p>분자로 된 물질은 분자량, 분자가 없는 물질은 화학식량이라고 부른다. 구하는 방법은 같다.</p><p>염화 나트륨과 탄산 칼슘은 이온으로 된 물질이라 화학식량이라고 한다.</p>`,
+mm:`<h3>몰질량</h3><p>물질 1몰의 질량을 몰질량이라고 한다. 화학식량에 g/mol을 붙이면 된다.</p><p>물질의 양(mol) = 질량(g) ÷ 몰질량(g/mol)</p><p>덩어리의 크기는 밀도로 계산해 100원 동전(지름 2.4 cm)과 같은 비율로 그렸다. 탄소는 흑연이다.</p>`,
+gl:`<h3>기체 반응 법칙</h3><p>게이뤼삭은 온도와 압력이 같을 때 수소 2부피와 산소 1부피가 반응해 수증기 2부피가 되는 것을 알아냈다.</p><p>그림에서 상자 하나는 같은 부피이고, 같은 수의 입자가 들었다고 본다. 알아보기 쉽게 하나씩만 그렸다.</p><p>돌턴은 원자를 쪼갤 수 없으므로 게이뤼삭의 결과를 믿지 않았다.</p>`,
+yr:`<h3>왜 오래 묻혔을까?</h3><p>같은 원자끼리 결합해 분자를 이룬다는 생각이 당시에는 받아들여지기 어려웠다.</p><p>그동안 과학자마다 원자량이 달라 같은 물질의 화학식도 서로 달랐다. 1860년 회의 뒤 원자량이 차츰 통일되었다.</p>`,
+gv:`<h3>아보가드로 법칙</h3><p>온도와 압력이 같으면 같은 부피 속에 같은 수의 기체 분자가 있다.</p><p>22.4 L는 한 변이 약 28 cm인 상자이다. 농구공(지름 약 24 cm)을 같은 비율로 그렸다.</p><p>온도나 압력이 달라지면 1몰의 부피도 달라진다. 20 ℃, 1기압에서는 약 24 L이다.</p><p>분자는 실제보다 훨씬 크게, 적게 그렸다.</p>`,
+mp:`<h3>몰을 거쳐 가기</h3><p>입자 수를 질량으로, 질량을 부피로 바꿀 때는 먼저 몰로 바꾼다.</p><p>값은 어느 칸에서나 바꿀 수 있다. 큰 수는 3.01×10^23 또는 3.01e23으로 쓴다.</p><p>부피는 0 ℃, 1기압에서 기체인 물질만 계산한다.</p>`,
+cd:`<h3>실험 준비</h3><p>모둠마다 카드를 한 장 뽑고, 그 몰만큼 네 가지 물질을 잰다. 몰질량은 '몰질량 계산기'를 검색해 찾을 수 있다.</p><p>몰질량은 소수 첫째 자리까지 썼다. 앞에서 어림한 58.5 g/mol은 원자량을 Na 23, Cl 35.5로 본 값이다.</p><p>0.4몰보다 많으면 설탕이 너무 많이 든다. 0.4몰만 해도 약 137 g이다.</p>`,
+wt:`<h3>고체와 액체는 도구가 다르다</h3><p>가루는 약숟가락과 시약포지를, 액체는 비커와 스포이트를 쓴다.</p><h3>안전</h3><p>실험복, 보안경, 장갑을 쓴다. 에탄올은 불을 멀리하고, 눈에 들어가면 흐르는 물로 충분히 씻는다. 남은 에탄올은 유기계 폐수통에 버린다.</p><p>실험에 쓴 설탕과 소금은 먹지 않는다.</p><p>종이와 비커의 질량은 예로 정한 값이다.</p>`,
+rs:`<h3>쓰는 방법</h3><p>저울에서 읽은 질량을 쓴다. 카드에 적힌 몰과 5 % 안쪽으로 맞으면 파란색이 된다. 새로 고치면 지워진다.</p><h3>이야기해 보기</h3><p>네 물질의 질량비와 몰질량비를 비교해 보자.</p><p>염화 나트륨은 분자가 아니다. 이온 묶음 NaCl을 입자 하나로 센다.</p>`,
+na:`<h3>과학 지식은 고쳐진다</h3><p>아보가드로수라는 이름은 1909년 페랭이 붙였다. 페랭은 1926년 노벨 물리학상을 받았다.</p><p>아인슈타인이 1905년에 낸 이론을 페랭이 실험으로 확인하면서 원자가 실제로 있다는 강한 증거가 되었다.</p><p>값이 거듭 고쳐진 까닭은 무엇일까? 새로운 증거, 더 정밀한 실험, 여러 나라 과학자의 합의를 이야기해 보자.</p>`,
+en:`<h3>어림한 값</h3><p>5 ÷ 18 = 0.277…이므로 약 0.28몰이다. 개수는 약 1.7×10<sup>23</sup>개이고, 한 자리로 어림하면 2×10<sup>23</sup>개이다.</p><p>숟가락 하나로 1몰의 4분의 1이 넘는 물 분자를 뜬 셈이다.</p>`};
+const note=$('#note');let opener=null;
+function shut(){if(note.classList.contains('on')){note.classList.remove('on');opener&&opener.focus({preventScroll:true})}}
+$$('[data-note]').forEach(b=>b.onclick=()=>{opener=b;$('#nt').innerHTML=NT[b.dataset.note];note.classList.add('on');$('#nx').focus({preventScroll:true})});
+$('#nx').onclick=shut;
+
+/* ===== 이동 ===== */
+const SC=$$('.scene'),nav=$('#nav'),toc=$('#toc');let cur=0;
+let gi=0;$('#tocin').innerHTML=SC.map((s,i)=>`${s.dataset.g?`${i?'</div>':''}<div><h3>${s.dataset.g}</h3>`:''}<button type="button" data-i="${i}">${s.dataset.t}</button>`).join('')+'</div>';
+function tocOpen(v){toc.hidden=!v;nav.classList.toggle('top',v);$('#tocb').setAttribute('aria-expanded',v);$('#tocb').textContent=v?'닫기':'목차';if(v)toc.querySelectorAll('button').forEach((b,i)=>i===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+$('#tocb').onclick=()=>{shut();tocOpen(toc.hidden)};
+$('#tocin').onclick=e=>{const b=e.target.closest('button');if(b){tocOpen(false);go(+b.dataset.i,true)}};
+function navTone(){const s=$$('.scene').find(s=>{const r=s.getBoundingClientRect();return r.top<=30&&r.bottom>30});if(s)$('#nav').classList.toggle('w',s.id==='s1'?s.classList.contains('deep'):s.classList.contains('w'))}
+function where(){const m=innerHeight/2,k=Math.max(0,SC.findIndex(s=>{const r=s.getBoundingClientRect();return r.top<=m&&r.bottom>m}));
+ if(k!==cur||!$('#where').textContent){cur=k;$('#where').textContent=`${k+1} / ${SC.length}  ${SC[k].dataset.t}`;history.replaceState(null,'','#'+SC[k].id)}navTone()}
+function go(i,now){const s=SC[i];if(s){shut();s.scrollIntoView({behavior:still||now?'auto':'smooth'})}}
+addEventListener('scroll',where,{passive:true});
+/* 프레젠터와 이전·다음 버튼: 장면 안의 한 단계씩, 끝나면 다음 화면 */
+function move(d){if(!toc.hidden)return;where();const a=API[SC[cur].id],f=a&&a[d>0?'fwd':'back'];if(!(f&&f()))go(cur+d)}
+$('#fw').onclick=()=>move(1);$('#bk').onclick=()=>move(-1);
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){shut();if(!toc.hidden)tocOpen(false);return}
+ if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName||''))return;
+ if(e.key==='PageDown'||e.key==='ArrowRight'){e.preventDefault();move(1)}
+ else if(e.key==='PageUp'||e.key==='ArrowLeft'){e.preventDefault();move(-1)}
+ else if(e.key==='f'||e.key==='F')$('#fs').click()});
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener('fullscreenchange',()=>$('#fs').textContent=document.fullscreenElement?'화면 줄이기':'전체 화면');
+
+const h0=location.hash;
+size();zoom(0);Object.values(API).forEach(a=>a.init&&a.init());
+if(h0){const i=SC.findIndex(s=>'#'+s.id===h0);if(i>0)go(i,true)}
+where();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
