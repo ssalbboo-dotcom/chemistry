@@ -12,35 +12,57 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;font:500 clamp(16px,2.6vmin,28px)/1.5 var(--ft);color:#1d2429;background:#e8eef0;word-break:keep-all}
 h1,h2,p,ol{margin:0;padding:0}
-section{min-height:100svh;display:flex;flex-direction:column;padding:clamp(28px,6vmin,64px) var(--pad) clamp(24px,5vmin,52px)}
+.list{min-height:100svh;display:flex;flex-direction:column;padding:clamp(28px,6vmin,64px) var(--pad) clamp(24px,5vmin,52px)}
 .two{background:#0b5c94;color:#fff}
 .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1em 1em}
 h1,h2{font:700 clamp(19px,3.2vmin,36px)/1.4 var(--fd);letter-spacing:-.02em}
 .say{opacity:.8}
 ol{list-style:none;margin:auto 0}
-a{display:grid;grid-template-columns:5.2em 1fr;align-items:baseline;column-gap:1em;padding:clamp(10px,1.7vmin,20px) 0;color:inherit;text-decoration:none}
-a b{font:900 clamp(25px,6vmin,78px)/1.16 var(--fd);letter-spacing:-.045em;text-decoration:underline transparent .07em;text-underline-offset:.14em;text-wrap:balance;transition:text-decoration-color .2s}
-.two a b{font-size:clamp(25px,5.3vmin,70px)}
-a span{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-a i{grid-column:2;font-style:normal;opacity:.8}
-a:hover b{text-decoration-color:currentColor}
+ol a{display:grid;grid-template-columns:5.2em 1fr;align-items:baseline;column-gap:1em;padding:clamp(10px,1.7vmin,20px) 0;color:inherit;text-decoration:none}
+ol b{font:900 clamp(25px,6vmin,78px)/1.16 var(--fd);letter-spacing:-.045em;text-decoration:underline transparent .07em;text-underline-offset:.14em;text-wrap:balance;transition:text-decoration-color .2s}
+.two ol b{font-size:clamp(25px,4.9vmin,66px)}
+.two ol a{padding:clamp(8px,1.2vmin,16px) 0}
+ol span{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+ol i{grid-column:2;font-style:normal;opacity:.8}
+ol a:hover b{text-decoration-color:currentColor}
 a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
-@media(max-width:700px){a{grid-template-columns:1fr}a i{grid-column:1}}
+/* 단원 고르기: 화면 전체를 색으로 나눈다 */
+#units{height:100svh;min-height:560px;display:flex}
+#units a{position:relative;flex:1 1 0;overflow:hidden;display:flex;flex-direction:column;padding:clamp(28px,6vmin,64px) var(--pad);color:#1d2429;text-decoration:none;transition:flex-grow .55s cubic-bezier(.22,1,.36,1)}
+#units a.two{color:#fff}
+#units .top{height:clamp(27px,4.5vmin,51px)}
+#units a:hover,#units a:focus-visible{flex-grow:1.18}
+#units a:focus-visible{outline-offset:-10px}
+#units .n{height:clamp(90px,36vmin,460px);align-self:flex-start;margin-top:6vmin;fill:currentColor}
+#units h2{font:900 clamp(28px,6.6vmin,86px)/1.14 var(--fd);letter-spacing:-.045em;margin-top:auto;text-wrap:balance}
+#units .q{font-size:1.15em;margin-top:.5em;max-width:17em}
+#units .t{font-weight:700;margin-top:.8em}
+.foot{display:flex;justify-content:space-between;gap:1em}
+.foot a{min-height:48px;display:inline-flex;align-items:center;font-weight:700;color:inherit;text-underline-offset:.3em;text-decoration-thickness:1px}
+.foot a:hover{text-decoration-thickness:3px}
+@media(max-width:700px){ol a{grid-template-columns:1fr}ol i{grid-column:1}
+#units{flex-direction:column}#units a{padding:20px var(--pad)}#units .n{position:absolute;right:var(--pad);top:20px;margin:0;height:76px}#units .top{padding-right:80px}#units .q{margin-top:.4em}#units .t{margin-top:.4em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <meta name="robots" content="noindex">
 </head>
 <body>
 <main>
-<section>
-  <div class="top"><h1>화학 Ⅰ단원 · 화학의 언어</h1><p class="say">질문을 누르면 수업이 열린다.</p></div>
+<div id="units">
+  <a href="#u1"><div class="top"><h1>화학 수업</h1></div><svg class="n" viewBox="0 0 48 100" aria-hidden="true"><path d="M0 0h48v13H34v74h14v13H0V87h14V13H0z"/></svg><h2 aria-label="Ⅰ단원 화학의 언어">화학의 언어</h2><p class="q">물 한 숟가락에 분자가 몇&nbsp;개 있을까?</p><p class="t">1~14차시</p></a>
+  <a href="#u2" class="two"><div class="top"><p class="say">단원을 누르면 수업 목록이 나온다.</p></div><svg class="n" viewBox="0 0 88 100" aria-hidden="true"><path d="M0 0h88v13H74v74h14v13H0V87h14V13H0zM34 13v74h20V13z"/></svg><h2 aria-label="Ⅱ단원 물질의 구조와 성질">물질의 구조와 성질</h2><p class="q">풍선 네 개를 묶으면 어떤 모양이 될까?</p><p class="t">1~20차시</p></a>
+</div>
+<section class="list" id="u1">
+  <div class="top"><h2>화학 Ⅰ단원 · 화학의 언어</h2><p class="say">질문을 누르면 수업이 열린다.</p></div>
   <ol>
     <li><a href="1-01.html"><span>1~3차시</span><b>내 방에서 화학을 지우면 무엇이 남을까?</b><i>화학의 유용성</i></a></li>
     <li><a href="1-04.html"><span>4~7차시</span><b>물 한 숟가락에 분자가 몇 개 있을까?</b><i>몰</i></a></li>
     <li><a href="1-08.html"><span>8~11차시</span><b>에어백을 부풀리려면 고체가 몇&nbsp;g 필요할까?</b><i>화학 반응식과 양적 관계</i></a></li>
     <li><a href="1-12.html"><span>12~14차시</span><b>화성에서 감자 키울 물을 만들 수 있을까?</b><i>창의 프로젝트와 Ⅰ단원 마무리</i></a></li>
   </ol>
+  <div class="foot"><a href="#units">단원 고르기</a><a href="#u2">다음 단원으로</a></div>
 </section>
-<section class="two">
+<section class="list two" id="u2">
   <div class="top"><h2>화학 Ⅱ단원 · 물질의 구조와 성질</h2></div>
   <ol>
     <li><a href="2-01.html"><span>1~3차시</span><b>물 한 컵으로 수소차는 얼마나 달릴까?</b><i>화학 결합의 전기적 성질</i></a></li>
@@ -50,6 +72,7 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
     <li><a href="2-14.html"><span>14~17차시</span><b>입안이 매울 때 물과 우유, 무엇을 마실까?</b><i>분자의 극성</i></a></li>
     <li><a href="2-18.html"><span>18~20차시</span><b>어느 거품이 더 오래갈까?</b><i>생크림 프로젝트와 Ⅱ단원 마무리</i></a></li>
   </ol>
+  <div class="foot"><a href="#units">단원 고르기</a></div>
 </section>
 </main>
 </body>
