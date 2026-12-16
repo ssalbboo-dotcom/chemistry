@@ -14,6 +14,7 @@ body{margin:0;font:500 clamp(16px,2.6vmin,28px)/1.5 var(--ft);color:#1d2429;back
 h1,h2,p,ol{margin:0;padding:0}
 .list{min-height:100svh;display:flex;flex-direction:column;padding:clamp(28px,6vmin,64px) var(--pad) clamp(24px,5vmin,52px)}
 .two{background:#0b5c94;color:#fff}
+.three{background:#f0c22e}
 .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1em 1em}
 h1,h2{font:700 clamp(19px,3.2vmin,36px)/1.4 var(--fd);letter-spacing:-.02em}
 .say{opacity:.8}
@@ -33,15 +34,15 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 #units .top{height:clamp(27px,4.5vmin,51px)}
 #units a:hover,#units a:focus-visible{flex-grow:1.18}
 #units a:focus-visible{outline-offset:-10px}
-#units .n{height:clamp(90px,36vmin,460px);align-self:flex-start;margin-top:6vmin;fill:currentColor}
+#units .n{height:min(36vmin,19vw,460px);align-self:flex-start;margin-top:6vmin;fill:currentColor}
 #units h2{font:900 clamp(28px,6.6vmin,86px)/1.14 var(--fd);letter-spacing:-.045em;margin-top:auto;text-wrap:balance}
-#units .q{font-size:1.15em;margin-top:.5em;max-width:17em}
+#units .q{font-size:1.15em;margin-top:.5em;max-width:17em;min-height:3em;text-wrap:balance}
 #units .t{font-weight:700;margin-top:.8em}
 .foot{display:flex;justify-content:space-between;gap:1em}
 .foot a{min-height:48px;display:inline-flex;align-items:center;font-weight:700;color:inherit;text-underline-offset:.3em;text-decoration-thickness:1px}
 .foot a:hover{text-decoration-thickness:3px}
 @media(max-width:700px){ol a{grid-template-columns:1fr}ol i{grid-column:1}
-#units{flex-direction:column}#units a{padding:20px var(--pad)}#units .n{position:absolute;right:var(--pad);top:20px;margin:0;height:76px}#units .top{padding-right:80px}#units .q{margin-top:.4em}#units .t{margin-top:.4em}}
+#units{flex-direction:column}#units a{padding:20px var(--pad)}#units .n{position:absolute;right:var(--pad);top:20px;margin:0;height:76px}#units .top{padding-right:80px}#units .q{margin-top:.4em;min-height:0}#units .t{margin-top:.4em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <meta name="robots" content="noindex">
@@ -51,6 +52,7 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 <div id="units">
   <a href="#u1"><div class="top"><h1>화학 수업</h1></div><svg class="n" viewBox="0 0 48 100" aria-hidden="true"><path d="M0 0h48v13H34v74h14v13H0V87h14V13H0z"/></svg><h2 aria-label="Ⅰ단원 화학의 언어">화학의 언어</h2><p class="q">물 한 숟가락에 분자가 몇&nbsp;개 있을까?</p><p class="t">1~14차시</p></a>
   <a href="#u2" class="two"><div class="top"><p class="say">단원을 누르면 수업 목록이 나온다.</p></div><svg class="n" viewBox="0 0 88 100" aria-hidden="true"><path d="M0 0h88v13H74v74h14v13H0V87h14V13H0zM34 13v74h20V13z"/></svg><h2 aria-label="Ⅱ단원 물질의 구조와 성질">물질의 구조와 성질</h2><p class="q">풍선 네 개를 묶으면 어떤 모양이 될까?</p><p class="t">1~20차시</p></a>
+  <a href="#u3" class="three"><div class="top"></div><svg class="n" viewBox="0 0 128 100" aria-hidden="true"><path d="M0 0h128v13h-14v74h14v13H0V87h14V13H0zM34 13v74h20V13zM74 13v74h20V13z"/></svg><h2 aria-label="Ⅲ단원 화학 평형">화학 평형</h2><p class="q">뚜껑을 닫은 사이다는 가만히 있을까?</p><p class="t">1~14차시</p></a>
 </div>
 <section class="list" id="u1">
   <div class="top"><h2>화학 Ⅰ단원 · 화학의 언어</h2><p class="say">질문을 누르면 수업이 열린다.</p></div>
@@ -71,6 +73,17 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
     <li><a href="2-10.html"><span>10~13차시</span><b>풍선 네 개를 묶으면 어떤 모양이 될까?</b><i>분자의 구조</i></a></li>
     <li><a href="2-14.html"><span>14~17차시</span><b>입안이 매울 때 물과 우유, 무엇을 마실까?</b><i>분자의 극성</i></a></li>
     <li><a href="2-18.html"><span>18~20차시</span><b>어느 거품이 더 오래갈까?</b><i>생크림 프로젝트와 Ⅱ단원 마무리</i></a></li>
+  </ol>
+  <div class="foot"><a href="#units">단원 고르기</a><a href="#u3">다음 단원으로</a></div>
+</section>
+<section class="list three" id="u3">
+  <div class="top"><h2>화학 Ⅲ단원 · 화학 평형</h2></div>
+  <ol>
+    <li><a href="3-01.html"><span>1~3차시</span><b>뚜껑을 닫은 사이다는 가만히 있을까?</b><i>가역 반응과 화학 평형</i></a></li>
+    <li><a href="3-04.html"><span>4~6차시</span><b>공기 1000개 속에 일산화 탄소가 몇 개면 위험할까?</b><i>평형 상수</i></a></li>
+    <li><a href="3-07.html"><span>7~9차시</span><b>갈색 기체를 누르면 색이 진해질까, 옅어질까?</b><i>평형의 이동: 농도와 압력</i></a></li>
+    <li><a href="3-10.html"><span>10~11차시</span><b>암모니아 공장은 왜 손해인 줄 알면서 뜨겁게 할까?</b><i>평형의 이동: 온도와 암모니아</i></a></li>
+    <li><a href="3-12.html"><span>12~14차시</span><b>만지지 않고 뜨거운 컵을 알아볼 수 있을까?</b><i>창의 프로젝트와 Ⅲ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#units">단원 고르기</a></div>
 </section>
