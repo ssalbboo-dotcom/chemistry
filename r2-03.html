@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>표준 환원 전위</title>
+<meta name="description" content="고등학교 화학 반응의 세계 Ⅱ단원 6~8차시를 빔 프로젝터로 띄워 수업하는 세로 스크롤형 웹앱입니다. 전압을 높이려면 무엇을 바꾸어야 하는지 묻는 것으로 시작해 다니엘 전지의 원리, 염다리, 표준 환원 전위를 익히고, 가장 큰 전지 전위를 계산하며 마칩니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 공통 모양. 단원마다 고치지 말고 src/scenes.css에 더한다.
+   바탕색의 뜻: blue=중심 개념과 답, yellow=일상 비유, red=문제, ink=과학사, 바탕색 없음(밝은 회색)=직접 해 보기, sky=기체
+   글자가 흰색인 어두운 장면에는 w를 함께 붙인다(위쪽 이동 글자도 흰색으로 바뀐다). */
+:root{color-scheme:light;
+--water:#0b5c94;--deep:#084a79;--ghost:#3f86b5;--red:#c4301d;--ink:#1d2429;--paper:#e8eef0;--mute:#4d5a62;--yellow:#f0c22e;--sky:#c4dde9;
+--fd:"Gothic A1","Malgun Gothic",sans-serif;--ft:"Noto Sans KR","Malgun Gothic",sans-serif;
+--pad:max(20px,4vw);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:500 clamp(17px,3vmin,34px)/1.5 var(--ft);color:var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2{font-family:var(--fd);font-weight:900;letter-spacing:-.04em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(40px,11vmin,130px)}h2{font-size:clamp(28px,6.4vmin,80px)}
+h2.small{font-size:clamp(24px,5vmin,62px)}h2.big{font-size:clamp(34px,11vmin,140px)}
+sup{font-size:.58em;line-height:0;vertical-align:.62em}sub{font-size:.62em;line-height:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+[hidden]{display:none!important}
+
+/* 장면: 한 화면에 하나 */
+.scene{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;padding:clamp(72px,12vmin,120px) var(--pad) clamp(20px,4vmin,44px);transition:background-color .5s,color .4s}
+.full{position:absolute;inset:0;width:100%;height:100%}
+.scene>*:not(.full){position:relative}
+.blue{background:var(--water);--b:#fff;--c:var(--deep)}.red{background:var(--red);--b:#fff;--c:#8d1e10}.ink{background:var(--ink);--b:#fff;--c:var(--ink)}
+.yellow{background:var(--yellow)}.sky{background:var(--sky)}.scene.w{color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:.3em 2em;align-items:baseline;justify-content:space-between}
+.mid{margin:auto 0}
+.draw{flex:1 1 0;min-height:150px;width:100%;margin:.2em 0}
+.draw text{font-family:var(--fd)}
+.lead{font-size:1.2em;max-width:30em;margin-top:.5em}
+.line{font-size:1.15em;min-height:1.6em;margin-bottom:.6em}
+.giant{font:900 clamp(64px,30vmin,400px)/1.05 var(--fd);letter-spacing:-.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.giant sup{font-size:.46em;vertical-align:.95em;letter-spacing:-.03em}
+.giant small{font-size:.38em;letter-spacing:-.03em;font-weight:700;margin-left:.15em}
+
+/* 조작 */
+.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:.5em .9em;align-items:center}
+.grow{flex:1}
+.act{min-height:48px;padding:.35em 1.1em;font-weight:700;border-radius:8px;background:var(--b,var(--ink));color:var(--c,#fff)}
+.act:hover{filter:brightness(1.12)}.act:active{transform:translateY(1px)}
+.txt{min-height:48px;padding:.35em .3em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.txt:hover{text-decoration-thickness:3px}
+.pick{display:flex;flex-wrap:wrap;gap:0 1.5em}
+.pick button{min-height:48px;padding:.2em 0;border-bottom:4px solid transparent;color:var(--mute)}
+.pick button:hover{color:var(--ink);border-color:#8fa2ab}
+.pick button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--red)}
+.w .pick button{color:#d5e2ea}.w .pick button:hover{color:#fff;border-color:#8fa9b8}.w .pick button[aria-pressed=true]{color:#fff;border-color:#fff}
+.yellow:not(.w) .pick button{color:#4b3d08}.yellow:not(.w) .pick button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.step{display:flex;align-items:center;gap:.6em}
+.step button{width:2.1em;height:2.1em;min-width:48px;min-height:48px;border-radius:50%;background:var(--ink);color:#fff;font:700 1.15em/1 var(--fd)}
+.step button:hover{background:#3b464d}.step button:disabled{background:#b7c3c9;cursor:default}
+.step b{min-width:2em;text-align:center;font:700 1.15em var(--fd);font-variant-numeric:tabular-nums}
+
+/* 위쪽 이동과 목차 */
+nav{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:1.2em;padding:.5em var(--pad);font-size:clamp(15px,2.4vmin,26px);color:var(--ink);transition:color .4s}
+nav.w,nav.top{color:#fff}nav.top{z-index:9}
+nav button{min-height:44px}nav button:hover{text-decoration:underline;text-underline-offset:.3em}
+nav .r{margin-left:auto}#tocb{font-weight:700}
+#where{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){nav{gap:.8em}#where{display:none}}
+#toc{position:fixed;z-index:8;inset:0;background:var(--ink);color:#fff;overflow:auto;padding:clamp(64px,11vmin,110px) var(--pad) 24px;font-size:clamp(17px,2.9vmin,32px)}
+#tocin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:1.5em 2em}
+#toc h3{font:700 .85em/1.4 var(--fd);color:#a9b8c0;margin:0 0 .5em}
+#toc button{display:block;text-align:left;width:100%;min-height:44px;padding:.25em 0}
+#toc button:hover,#toc button[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.3em}
+#toc button[aria-current]{font-weight:700}
+
+/* 문제(.ask): 한 화면에 한 문제 */
+.ask h2{font-size:clamp(32px,var(--q,13vmin),170px);margin-top:.1em;max-width:15em;transition:font-size .35s var(--ease)}
+.ask .given{font-size:1.2em;margin-top:.8em;max-width:34em}
+.ask.open h2{font-size:clamp(22px,5vmin,62px);margin-top:0;max-width:none}
+.ask .ans{font:900 clamp(48px,27vmin,360px)/1.1 var(--fd);letter-spacing:-.055em;margin:auto 0 .05em;white-space:nowrap;animation:in .6s var(--ease)}
+.ask .ans sup{font-size:.46em;vertical-align:.95em}
+.ask .sol{font-size:1.25em;margin-bottom:auto}
+.ask .cnt{font-variant-numeric:tabular-nums}
+.ch{display:grid;margin:auto 0;max-width:30em;font:700 clamp(21px,5.2vmin,66px)/1.2 var(--fd);letter-spacing:-.03em}
+.ch button{text-align:left;padding:.3em .5em;margin-left:-.5em;border-radius:8px;min-height:48px;transition:opacity .3s}
+.ch button:hover:not(:disabled){background:#a72514}
+.ch button:disabled{cursor:default;opacity:.5}
+.ch button.yes{opacity:1;background:#fff;color:#8d1e10}
+.ch button.no{opacity:1;text-decoration:line-through;text-decoration-thickness:.1em}
+@keyframes in{from{transform:translateY(.25em);opacity:0}}
+
+/* O X(.ox): 화면을 반씩 나눈 큰 단추 */
+.scene.ox{padding-bottom:0}
+.ox h2{font-size:clamp(26px,7vmin,90px);min-height:2.25em;max-width:17em}
+.oxn{display:flex;align-items:center;gap:1em;margin:.5em 0}
+.oxb{flex:1;display:flex;margin:0 calc(var(--pad)*-1);min-height:40svh}
+.oxb button{flex:1 1 0;overflow:hidden;color:#fff;background:var(--water);display:flex;align-items:center;justify-content:center;gap:1.2em;transition:flex-grow .55s var(--ease);padding:0}
+.oxb button[data-v=X]{background:var(--red)}
+.oxb button:not(:disabled):hover b{transform:scale(1.06)}
+.oxb b{font:900 clamp(110px,44vmin,560px)/1 var(--fd);transition:transform .2s var(--ease)}
+.oxb span{display:none;text-align:left;font-size:1.25em;max-width:21em}
+.oxb span strong{display:block;font:900 1.5em/1.3 var(--fd);letter-spacing:-.03em;margin-bottom:.2em}
+.oxb button:disabled{cursor:default}
+.oxb button.yes span{display:block}.oxb button.out{flex-grow:0}.oxb button.out b{display:none}
+.oxb button.yes b{font-size:clamp(90px,34vmin,440px)}
+@media(max-width:700px){.oxb button.yes{flex-direction:column;gap:.4em;padding:0 var(--pad)}}
+
+/* 오늘의 낱말 */
+.words{margin:auto 0;display:grid;gap:clamp(10px,2.6vmin,30px)}
+.words div{display:grid;grid-template-columns:minmax(4.4em,auto) 1fr;font-size:1.3em;align-items:baseline;gap:0 1em}
+.words dt{font:900 clamp(26px,9vmin,120px)/1.15 var(--fd);letter-spacing:-.05em;width:5em}
+@media(max-width:700px){.words div{grid-template-columns:1fr;font-size:1em}}
+
+/* 설명 칸 */
+#note{position:fixed;z-index:9;inset:0 0 0 auto;width:min(21em,100%);background:#fff;color:var(--ink);padding:clamp(20px,4.5vmin,48px);overflow:auto;transform:translateX(102%);visibility:hidden;transition:transform .35s var(--ease),visibility 0s .35s;--b:var(--ink);--c:#fff}
+#note.on{transform:none;visibility:visible;transition:transform .35s var(--ease)}
+#note h3{font:900 1.35em/1.25 var(--fd);letter-spacing:-.03em;margin:.6em 0 .5em}
+#note p{margin:0 0 .8em}
+
+/* ===== 이 단원의 장면 ===== */
+.draw text{font-family:var(--fd);font-weight:700}.draw text:not([fill]){fill:currentColor}
+.draw{color:var(--ink)}.w .draw{color:#fff}.draw .sy{font-weight:900}
+canvas.draw{display:block}
+.huge{font-size:clamp(30px,8vmin,104px)}
+.words{gap:clamp(12px,3.2vmin,36px)}.words dt{width:5.4em;font-size:clamp(26px,6.4vmin,84px)}
+.cap{margin:0 0 .2em}.giant.yr{font-size:clamp(64px,34vmin,440px)}
+.sl{display:flex;align-items:center;gap:1em;font:700 clamp(20px,3.6vmin,46px)/1.2 var(--fd);margin:.5em 0}.sl span{white-space:nowrap}
+.sl input{flex:1;height:clamp(48px,6.4vmin,70px);margin:0;color:inherit;appearance:none;-webkit-appearance:none;background:linear-gradient(currentColor,currentColor) center/100% 8px no-repeat;cursor:pointer}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:clamp(44px,6vmin,66px);height:clamp(44px,6vmin,66px);border-radius:50%;background:#fff;border:7px solid var(--red)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<nav id="nav" aria-label="화면 이동">
+  <button type="button" id="tocb" aria-expanded="false" aria-controls="toc">목차</button><span id="where"></span>
+  <button type="button" id="bk" class="r">이전</button><button type="button" id="fw">다음</button><button type="button" id="fs">전체 화면</button>
+</nav>
+<div id="toc" hidden><a href="index.html#r2" style="display:inline-block;color:inherit;font-weight:700;padding:.4em 0;margin-bottom:.8em;text-underline-offset:.3em">수업 목록으로</a><div id="tocin"></div></div>
+<main>
+<section class="scene yellow" id="wf" data-t="전압은 무엇이 정할까" data-g="6차시 · 전지의 원리" data-wait="1100">
+<h2 class="huge" id="wfh" aria-live="polite"></h2>
+<svg class="draw" id="wfs" viewBox="0 0 1200 350" role="img" aria-label="전압은 무엇이 정할까"></svg>
+<p class="line" id="wft" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="wfp"></div><button type="button" class="act" id="wfb"></button><span class="grow"></span><button type="button" class="txt" data-note="wf">설명 보기</button></div>
+</section>
+
+<section class="scene" id="dn" data-t="다니엘 전지를 따라가면" data-wait="1600">
+<h2 id="dnh" aria-live="polite"></h2>
+<svg class="draw" id="dns" viewBox="0 0 1200 400" role="img" aria-label="다니엘 전지를 따라가면"></svg>
+<p class="line" id="dnt" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="dnp"></div><span class="grow"></span><button type="button" class="txt" data-note="dn">설명 보기</button></div>
+</section>
+
+<section class="scene" id="sb" data-t="염다리를 뺀다면" data-wait="1300">
+<h2 id="sbh" aria-live="polite"></h2>
+<svg class="draw" id="sbs" viewBox="0 0 1200 400" role="img" aria-label="염다리를 뺀다면"></svg>
+<p class="line" id="sbt" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="sbp"></div><button type="button" class="act" id="sbb"></button><span class="grow"></span><button type="button" class="txt" data-note="sb">설명 보기</button></div>
+</section>
+
+<section class="scene" id="io" data-t="이온이 빈자리를 메운다" data-wait="1300">
+<h2 id="ioh" aria-live="polite"></h2>
+<svg class="draw" id="ios" viewBox="0 0 1200 400" role="img" aria-label="이온이 빈자리를 메운다"></svg>
+<p class="line" id="iot" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="iop"></div><span class="grow"></span><button type="button" class="txt" data-note="io">설명 보기</button></div>
+</section>
+
+<section class="scene" id="ms" data-t="두 판을 저울에 올리면" data-wait="900">
+<p class="line cap" id="msc"></p>
+<h2 id="msh" aria-live="polite"></h2>
+<svg class="draw" id="mss" viewBox="0 0 1200 290" role="img" aria-label="두 판을 저울에 올리면"></svg>
+<p class="line" id="mst" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="msp"></div><button type="button" class="act" id="msb"></button><span class="grow"></span></div>
+</section>
+
+<section class="scene yellow" id="he" data-t="산의 높이를 재는 법" data-g="7차시 · 표준 환원 전위" data-wait="1000">
+<h2 id="heh" aria-live="polite"></h2>
+<svg class="draw" id="hes" viewBox="0 0 1200 370" role="img" aria-label="산의 높이를 재는 법"></svg>
+<p class="line" id="het" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="hep"></div><span class="grow"></span><button type="button" class="txt" data-note="he">설명 보기</button></div>
+</section>
+
+<section class="scene" id="hy" data-t="수소를 0으로 놓고 재다" data-wait="1200">
+<h2 id="hyh" aria-live="polite"></h2>
+<svg class="draw" id="hys" viewBox="0 0 1200 400" role="img" aria-label="수소를 0으로 놓고 재다"></svg>
+<p class="line" id="hyt" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="hyp"></div><span class="grow"></span><button type="button" class="txt" data-note="hy">설명 보기</button></div>
+</section>
+
+<section class="scene blue w" id="la" data-t="환원되기 쉬운 차례" data-wait="900">
+<h2 id="lah" aria-live="polite"></h2>
+<svg class="draw" id="las" viewBox="0 0 1200 410" role="img" aria-label="환원되기 쉬운 차례"></svg>
+<p class="line" id="lat" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="lap"></div><span class="grow"></span><button type="button" class="txt" data-note="la">설명 보기</button></div>
+</section>
+
+<section class="scene red w ask" data-q="a" data-t="문제: 전극"></section>
+
+<section class="scene" id="ce" data-t="사다리의 간격이 전압이다" data-wait="900">
+<p class="line cap" id="cec"></p>
+<h2 id="ceh" aria-live="polite"></h2>
+<svg class="draw" id="ces" viewBox="0 0 1200 330" role="img" aria-label="사다리의 간격이 전압이다"></svg>
+<p class="line" id="cet" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="cep"></div><button type="button" class="act" id="ceb"></button><span class="grow"></span></div>
+</section>
+
+<section class="scene" id="mk" data-t="은의 짝을 바꾸어 보면">
+<h2 id="mkh" aria-live="polite"></h2>
+<svg class="draw" id="mks" viewBox="0 0 1200 390" role="img" aria-label="은의 짝을 바꾸어 보면"></svg>
+<label class="sl"><span>구리</span><input type="range" id="mki" min="0" max="6" step="1" aria-label="은의 짝을 바꾸어 보면"><span>리튬</span></label>
+<p class="line" id="mkt" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="mkp"></div><span class="grow"></span><button type="button" class="txt" data-note="mk">설명 보기</button></div>
+</section>
+
+<section class="scene" id="no" data-t="전지를 한 줄로 쓰는 법" data-wait="900">
+<h2 id="noh" aria-live="polite"></h2>
+<svg class="draw" id="nos" viewBox="0 0 1200 330" role="img" aria-label="전지를 한 줄로 쓰는 법"></svg>
+<p class="line" id="not" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="nop"></div><span class="grow"></span><button type="button" class="txt" data-note="no">설명 보기</button></div>
+</section>
+
+<section class="scene" id="ex" data-t="여섯 홈에 만든 전지" data-g="8차시 · 효율적인 전지" data-wait="900">
+<p class="line cap" id="exc"></p>
+<h2 id="exh" aria-live="polite"></h2>
+<svg class="draw" id="exs" viewBox="0 0 1200 310" role="img" aria-label="여섯 홈에 만든 전지"></svg>
+<p class="line" id="ext" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="exp"></div><button type="button" class="act" id="exb"></button><span class="grow"></span></div>
+</section>
+
+<section class="scene" id="ef" data-t="전압만 높으면 될까" data-wait="900">
+<p class="line cap" id="efc"></p>
+<h2 id="efh" aria-live="polite"></h2>
+<svg class="draw" id="efs" viewBox="0 0 1200 300" role="img" aria-label="전압만 높으면 될까"></svg>
+<p class="line" id="eft" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="efp"></div><button type="button" class="act" id="efb"></button><span class="grow"></span></div>
+</section>
+
+<section class="scene ox" id="ox" data-t="맞을까, 틀릴까"></section>
+
+<section class="scene red w ask" data-q="b" data-t="마무리 문제"></section>
+
+<section class="scene blue w" id="an" data-t="가장 높은 전압" data-wait="1100">
+<h2 id="anh" aria-live="polite"></h2>
+<svg class="draw" id="ans" viewBox="0 0 1200 390" role="img" aria-label="가장 높은 전압"></svg>
+<p class="line" id="ant" aria-live="polite"></p>
+<div class="foot"><div class="pick" id="anp"></div><span class="grow"></span><button type="button" class="txt" data-note="an">설명 보기</button></div>
+</section>
+
+<section class="scene" id="su" data-t="오늘의 낱말">
+<dl class="words"><div><dt>반쪽 전지</dt><dd>산화나 환원이 일어나는 한쪽이다.</dd></div><div><dt>표준 환원 전위</dt><dd>표준 수소 전극을 0.00 V로 놓고 잰다. 클수록 환원되기 쉽다.</dd></div><div><dt>전지 전위</dt><dd>환원 전극의 값에서 산화 전극의 값을 뺀다.</dd></div><div><dt>염다리</dt><dd>이온이 오가며 전하의 균형을 맞춘다.</dd></div></dl>
+</section>
+</main>
+<aside id="note" aria-label="설명"><button type="button" class="act" id="nx">닫기</button><div id="nt"></div></aside>
+<script>
+{
+/* ===== 공통 도구 ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const rnd=(i,j=0,k=0)=>{const x=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return x-Math.floor(x)};
+/* 장면이 채우는 곳. API[id]={init,fwd,back}: fwd·back은 장면 안에서 움직였으면 참, 더 갈 단계가 없으면 거짓 */
+const API={},QS={},OX={},NT={};
+/* 원자: 바탕색, 글자색, 원자량, 이름 */
+const AT={H:['#ffffff','#1d2429',1,'수소'],C:['#3a454c','#fff',12,'탄소'],N:['#2f63c8','#fff',14,'질소'],O:['#d23a26','#fff',16,'산소'],Na:['#7a5ab0','#fff',23,'나트륨'],Al:['#9aa7ae','#1d2429',27,'알루미늄'],S:['#f0c22e','#1d2429',32,'황'],Cl:['#2c9a58','#fff',35.5,'염소'],Ca:['#7a8a5f','#fff',40,'칼슘']};
+/* SVG 원자 하나 */
+const atom=(e,x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="${AT[e][0]}" stroke="#1d2429" stroke-width="3"/><text y="${r*.34}" text-anchor="middle" font-size="${r*.9}" font-weight="700" fill="${AT[e][1]}">${e}</text></g>`;
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹',subs=f=>f.replace(/(\d+)/g,'<sub>$1</sub>');
+const num=x=>(+x.toPrecision(4)).toLocaleString('ko-KR',{maximumFractionDigits:6});
+const split=x=>{const e=Math.floor(Math.log10(x));let m=+(x/10**e).toPrecision(4),k=e;if(m>=10){m/=10;k++}return[m,k]};
+/* 과학적 표기: sci는 HTML, sciU는 입력 칸과 SVG에 쓰는 글자 */
+const sci=x=>{if(x===0)return'0';if(x>=.001&&x<1e6)return num(x);const[m,e]=split(x);return`${m}×10<sup>${String(e).replace('-','−')}</sup>`};
+const sciU=x=>{if(x===0)return'0';if(x>=.001&&x<1e6)return num(x);const[m,e]=split(x);return`${m}×10${String(e).replace('-','⁻').replace(/\d/g,d=>SUPS[d])}`};
+/* 숫자와 단위가 줄 끝에서 갈라지지 않게 붙인다 */
+const nb=s=>s.replace(/(\d|몇) (g|kg|L|mL|몰|℃|cm|kJ|K|M)(?![a-zA-Z])/g,'$1\u00a0$2').replace(/(\d) : (?=\d)/g,'$1\u00a0:\u00a0');
+/* 받침에 맞는 조사: josa('물','을','를') → 물을 */
+const josa=(s,a,b)=>s+((s.charCodeAt(s.length-1)-44032)%28?a:b);
+/* 밑줄 고르기 단추를 만들고, 고른 것을 표시하는 함수를 돌려준다 */
+function picks(box,names,on){box.innerHTML=names.map((n,i)=>`<button type="button" aria-pressed="false" data-i="${i}">${n}</button>`).join('');
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)on(+b.dataset.i)});
+ return i=>[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+/* 큰 글자(.fit)가 화면 너비를 넘으면 그만큼만 줄인다 */
+function fit(e){e.style.fontSize='';const p=e.parentElement,cs=getComputedStyle(p),w=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),r=document.createRange();r.selectNodeContents(e);const n=r.getBoundingClientRect().width;if(n>w)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*w/n*.985+'px'}
+const fits=()=>$$('.fit,.ask .ans').forEach(e=>e.offsetParent&&fit(e));
+addEventListener('resize',()=>requestAnimationFrame(fits));document.fonts&&document.fonts.ready.then(fits);
+/* 화면에 보일 때만 움직이는 그림판. draw(g,너비,높이,시각). 돌려받은 함수는 단계가 바뀔 때마다 부른다 */
+function stage(id,draw){const s=$('#'+id),v=s.querySelector('canvas'),g=v.getContext('2d');let w=0,h=0,on=false;
+ const paint=t=>{g.globalAlpha=1;g.clearRect(0,0,w,h);draw(g,w,h,t)};
+ const sz=()=>{const d=Math.min(devicePixelRatio||1,2);w=s.clientWidth;h=s.clientHeight;v.width=w*d;v.height=h*d;g.setTransform(d,0,0,d,0,0);paint(performance.now())};
+ const tick=t=>{if(!on)return;paint(t);if(!still)requestAnimationFrame(tick)};
+ new ResizeObserver(sz).observe(s);
+ new IntersectionObserver(es=>{const x=es[es.length-1].isIntersecting;if(x&&!on){on=true;requestAnimationFrame(tick)}on=x}).observe(s);
+ return()=>{if(still)paint(performance.now()+1e5)}}
+/* 단계가 0..n-1인 장면의 fwd·back */
+const stepper=(get,set,n)=>({init:()=>set(0),fwd:()=>get()<n-1&&(set(get()+1),1),back:()=>get()>0&&(set(get()-1),1)});
+/* 위쪽 글자색을 장면에 맞춘다. 장면의 w를 도중에 바꿨으면 부른다 */
+function navTone(){const s=$$('.scene').find(s=>{const r=s.getBoundingClientRect();return r.top<=30&&r.bottom>30});if(s)$('#nav').classList.toggle('w',s.classList.contains('w'))}
+
+/* 「화학 반응의 세계」 공통 도구. ~a~는 아래 첨자, ^x^는 위 첨자. 빔 화면(가로 화면)만 맞춘다 */
+const INK='stroke="#1d2429" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"',INK6=INK.replace('"4"','"6"'),INK8=INK.replace('"4"','"8"'),WH=INK6.replace('#1d2429','#fff');
+const L='text-anchor="start"',R='text-anchor="end"',M='text-anchor="middle"',DK=M+' fill="#1d2429"',WT=M+' fill="#fff"';
+const C={ink:'#1d2429',red:'#c4301d',blue:'#0b5c96',sky:'#a9d4ea',yel:'#f0c22e',gr:'#2c9a58',or:'#e0792b',mute:'#8b97a0',pap:'#e8eef0',pur:'#7a5ab0'};
+/* SVG 글자의 첨자: ~a~, ^x^, 10⁻⁵ */
+const sx=t=>{let o='',up=0;for(const p of String(t).replace(/10(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(_,e)=>`10^${[...e].map(c=>c==='⁻'?'−':'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')}^`).split(/(~[^~]+~|\^[^^]+\^)/)){if(!p)continue;if(/^[~^].+[~^]$/.test(p)){const d=p[0]==='~'?.3:-.55;o+=`<tspan font-size="66%" dy="${d}em">${p.slice(1,-1)}</tspan>`;up=d*.66}else{o+=up?`<tspan dy="${-up}em">${p}</tspan>`:p;up=0}}return o};
+const tx=(x,y,s,t,o=M)=>`<text x="${x}" y="${y}" font-size="${s}" ${o}>${sx(t)}</text>`,big=(x,y,s,t,o=M)=>`<text class="sy" x="${x}" y="${y}" font-size="${s}" ${o}>${sx(t)}</text>`;
+const rc=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`,ci=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`,pa=(d,o=INK6,f='none')=>`<path d="${d}" fill="${f}" ${o}/>`,gp=(o,s)=>`<g opacity="${clamp(o,0,1)}">${s}</g>`;
+/* 화살표: 시작점에서 끝점까지 */
+const ar=(x1,y1,x2,y2,c=C.ink,w=8)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.6,p=(d)=>`${x2-Math.cos(a+d)*h} ${y2-Math.sin(a+d)*h}`;return`<path d="M${x1} ${y1} L${x2} ${y2} M${p(.6)} L${x2} ${y2} L${p(-.6)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`};
+/* 공 하나: 글자가 있으면 가운데에 */
+const ba=(x,y,r,f,t='',tc='#fff',fs=.95)=>ci(x,y,r,f,`stroke="#1d2429" stroke-width="${Math.max(2,r*.09)}"`)+(t?`<text class="sy" x="${x}" y="${y+r*fs*.35}" font-size="${r*fs}" text-anchor="middle" fill="${tc}">${sx(t)}</text>`:'');
+/* 비커: 왼쪽 위(x,y), 너비와 높이, 물 높이 비율, 물 색 */
+const bk=(x,y,w,h,f,c,o=INK8)=>`<rect x="${x}" y="${y+h*(1-f)}" width="${w}" height="${h*f}" fill="${c}"/><path d="M${x-12} ${y} H${x} V${y+h} H${x+w} V${y} H${x+w+12}" fill="none" ${o}/>`;
+const RUN={};const anim=(name,ms,f)=>{const id=RUN[name]=(RUN[name]||0)+1,t0=performance.now();if(still||!ms)return f(1);const go=()=>{if(RUN[name]!==id)return;const u=Math.min(1,(performance.now()-t0)/ms);f(u);if(u<1)requestAnimationFrame(go)};go()};
+const hs=t=>t.replace(/~([^~]+)~/g,'<sub>$1</sub>').replace(/\^([^^]+)\^/g,'<sup>$1</sup>').replace(/δ⁺/g,'δ<sup>+</sup>').replace(/δ⁻/g,'δ<sup>−</sup>').replace(/\](?=[가-힣])/g,']⁠').replace(/10(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(_,e)=>`10<sup>${[...e].map(c=>c==='⁻'?'−':SUPS.indexOf(c)).join('')}</sup>`).replace(/≒/g,'<span style="font-family:var(--fd)">≒</span>').replace(/([A-Za-z)\]~>])([₀₁₂₃₄₅₆₇₈₉]+)/g,(_,a,n)=>a+'<sub>'+[...n].map(c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('')+'</sub>').replace(/[²³]?[⁺⁻]/g,m=>'<sup>'+m.replace('²','2').replace('³','3').replace('⁺','+').replace('⁻','−')+'</sup>').replace(/(\d) (기압|배|번|초|분|J|°)(?![a-zA-Z])/g,'$1\u00a0$2');
+const put=(e,t)=>{e.innerHTML=hs(nb((typeof t==='function'?t():t)||''))},say=(id,t)=>put($(id),t);
+const f1=v=>(Math.round(v*10)/10).toString(),f2=v=>(Math.round(v*100)/100).toString(),fx=(v,n=1)=>v.toFixed(n).replace('-','−');
+const mixc=(a,b,u)=>{const h=x=>x[0]==='#'?[1,3,5].map(j=>parseInt(x.slice(j,j+2),16)):x.match(/\d+/g).map(Number),p=h(a),q=h(b);return`rgb(${p.map((v,j)=>Math.round(lerp(v,q[j],u))).join()})`};
+const el=(id,k)=>document.getElementById(id+k);
+/* 단계 장면: T=[[제목,글]|함수], 이름표, draw(움직이는 값, 단계) → SVG. o={ms,act:[단추],pre(단계)} */
+function steps(id,T,names,draw,o={}){let i=0,cur=0;const s=el(id,'s'),b=el(id,'b'),mark=names?picks(el(id,'p'),names.map(hs),k=>set(k)):()=>{};
+ const paint=()=>{if(draw&&s)s.innerHTML=draw(cur,i)};
+ const set=k=>{const f=cur;i=k;mark(k);const x=typeof T[k]==='function'?T[k]():T[k];put(el(id,'h'),x[0]);put(el(id,'t'),x[1]);if(b)b.textContent=o.act[k];o.pre&&o.pre(k);anim(id,Math.abs(f-k)>.01?o.ms||1000:0,u=>{cur=u===1?k:lerp(f,k,smooth(0,1,u));paint()})};
+ if(b)b.onclick=()=>set((i+1)%T.length);API[id]=stepper(()=>i,set,T.length);return{set,paint,get i(){return i}}}
+/* 먼저 예상하고 확인하는 장면: o={q,hint,names,a:[제목,글],btn,r(맞는 번호)}, draw(움직이는 값,고른 번호). G[id]에 예상이 남는다 */
+const G={};
+function guess(id,o,draw){let i=0,cur=0;G[id]=-1;const p=el(id,'p'),b=el(id,'b'),mark=picks(p,o.names.map(hs),k=>{G[id]=k;mark(k);set(i)});
+ const set=k=>{const f=cur;i=k;p.hidden=!!k;b.textContent=k?'처음으로':o.btn||'확인하기';put(el(id,'h'),k?o.a[0]:o.q);put(el(id,'t'),k?(G[id]<0||o.r===undefined?'':G[id]===o.r?'예상이 맞았다. ':'예상과 달랐다. ')+o.a[1]:G[id]<0?o.hint||'하나를 골라 보자.':`예상은 ‘${o.names[G[id]]}’이다.`);anim(id,f===k?0:o.ms||1000,u=>{cur=u===1?k:lerp(f,k,smooth(0,1,u));el(id,'s').innerHTML=draw(cur,G[id])})};
+ b.onclick=()=>set(1-i);API[id]=stepper(()=>i,set,2)}
+/* 첫 예상으로 돌아와 하는 말 */
+const back=(id,r)=>G[id]<0?'':G[id]===r?'처음 예상이 맞았다. ':'처음 예상과 달랐다. ';
+/* 물음을 하나씩 푸는 장면: D=[{q,c(보기),r,s,...}], o={cap,names(공통 보기),hint,no(틀렸을 때),ms}, draw(물음, 풀었나, 번호, 움직이는 값) */
+function each(id,D,o,draw){const n=D.length,st=D.map(()=>-1),p=el(id,'p'),b=el(id,'b');let i=0,cur=0;
+ p.addEventListener('click',e=>{const x=e.target.closest('button');if(x){st[i]=+x.dataset.i;show()}});
+ const ok=k=>st[k]===99||st[k]===D[k].r,show=()=>{const q=D[i],a=st[i],y=ok(i),c=q.c||o.names,f=cur;p.innerHTML=c.map((t,k)=>`<button type="button" data-i="${k}" aria-pressed="${k===(a===99?q.r:a)}">${hs(nb(t))}</button>`).join('');
+  if(el(id,'c'))el(id,'c').textContent=`${o.cap||''}  ${i+1} / ${n}`.trim();put(el(id,'h'),q.q);b.textContent=i<n-1?'다음 물음':'처음 물음으로';put(el(id,'t'),a===-1?q.hint||o.hint||'하나를 골라 보자.':y?(a===99||(q.c&&q.c.length<2)?'':'맞혔다. ')+q.s:(q.no||o.no||'아쉽다. 다시 생각해 보자.'));
+  const to=y?1:0;anim(id,f===to?0:o.ms||700,u=>{cur=u===1?to:lerp(f,to,smooth(0,1,u));if(draw)el(id,'s').innerHTML=draw(q,y,i,cur,ok)})};
+ b.onclick=()=>{cur=0;if(i===n-1){i=0;st.fill(-1)}else i++;show()};
+ API[id]={init:show,fwd:()=>{if(!ok(i))st[i]=99;else if(i<n-1){i++;cur=ok(i)?1:0}else return;show();return 1},back:()=>{if(st[i]!==-1)st[i]=-1;else if(i){i--;cur=ok(i)?1:0}else return;show();return 1}}}
+/* 손잡이 장면: V=프레젠터가 지나갈 값, f(값)이 화면을 그린다 */
+function slide(id,V,names,f){const s=el(id,'i');let v=V[0];const mark=names?picks(el(id,'p'),names.map(hs),k=>set(V[k])):()=>{};const set=x=>{v=x;s.value=x;mark(V.indexOf(x));f(x)};s.oninput=()=>set(+s.value);const at=()=>V.indexOf(v);
+ API[id]={init:()=>set(V[0]),fwd:()=>{const k=at();if(k===V.length-1)return;set(V[k+1]);return 1},back:()=>{const k=at();if(k===0)return;set(V[k<0?0:k-1]);return 1}};return set}
+/* 살아 움직이는 그림판: 1200×H 좌표. draw(g,지난 초,시각 초). 화면에 보일 때만 움직인다 */
+function board(id,H,draw){const v=el(id,'v'),sec=document.getElementById(id),g=v.getContext('2d');let on=false,last=0,w=0,h=0,K=1;
+ const paint=t=>{const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);const k=Math.min(w/1200,h/H);g.setTransform(k,0,0,k,(w-1200*k)/2,(h-H*k)/2);g.globalAlpha=1;g.lineJoin=g.lineCap='round';draw(g,dt,t/1000)};
+ const sz=()=>{K=Math.min(devicePixelRatio||1,2);w=v.clientWidth*K;h=v.clientHeight*K;v.width=w;v.height=h;paint(performance.now())};
+ const tick=t=>{if(!on)return;paint(t);if(!still)requestAnimationFrame(tick)};new ResizeObserver(sz).observe(v);
+ new IntersectionObserver(e=>{const x=e[e.length-1].isIntersecting;if(x&&!on){on=true;last=performance.now();requestAnimationFrame(tick)}on=x}).observe(sec);return()=>{if(still)paint(performance.now())}}
+const gt=(g,x,y,s,t,o={})=>{g.font=`${o.w||700} ${s}px "Gothic A1","Malgun Gothic",sans-serif`;g.textAlign=o.a||'center';g.fillStyle=o.c||C.ink;g.fillText(t,x,y)};
+const gb=(g,x,y,r,f,t,tc='#fff')=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=f;g.fill();g.lineWidth=Math.max(2,r*.1);g.strokeStyle=C.ink;g.stroke();if(t)gt(g,x,y+r*.34,r*.95,t,{c:tc,w:900})};
+const gl=(g,c,w,...p)=>{g.beginPath();p.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=w;g.stroke()};
+/* 상자 속 입자: 위치는 0~1, 속도는 픽셀/초 */
+const mols=(n,seed=1)=>Array.from({length:n},(_,k)=>{const a=rnd(k,seed,3)*6.283;return{x:rnd(k,seed,1),y:rnd(k,seed,2),a:Math.cos(a),b:Math.sin(a),v:.75+rnd(k,seed,4)*.5,k}});
+const fly=(P,dt,w,h,sp)=>{let hit=0;for(const p of P){p.x+=p.a*p.v*sp*dt/w;p.y+=p.b*p.v*sp*dt/h;if(p.x<0){p.x=-p.x;p.a=Math.abs(p.a);hit++}if(p.x>1){p.x=2-p.x;p.a=-Math.abs(p.a);hit++}if(p.y<0){p.y=-p.y;p.b=Math.abs(p.b);hit++}if(p.y>1){p.y=2-p.y;p.b=-Math.abs(p.b);hit++}p.x=clamp(p.x,0,1);p.y=clamp(p.y,0,1)}return hit};
+/* 눈금 그래프 틀: x0,y0(왼쪽 아래), 너비, 높이, 축 이름 */
+const axes=(x0,y0,w,h,xn,yn,c='currentColor')=>`<path d="M${x0} ${y0-h-14} V${y0} H${x0+w+14}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${tx(x0+w,y0+44,32,xn,R)}${tx(x0+14,y0-h-2,32,yn,L)}`;
+/* 매끈한 선: f(x), x 범위, 좌표 함수 */
+const curve=(f,a,b,X,Y,c,w=7,n=90,o='')=>`<path d="${Array.from({length:n+1},(_,k)=>{const x=lerp(a,b,k/n);return(k?'L':'M')+X(x).toFixed(1)+' '+Y(f(x)).toFixed(1)}).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`;
+
+/* 분자 그림: 수소는 흰 공. 중심 원소와 이웃 수소의 각도(도), 전하 */
+const mol=(x,y,r,e,hs0=[],q='',hr=.62)=>hs0.map(a=>{const t=a*Math.PI/180;return ba(x+Math.cos(t)*r*1.4,y+Math.sin(t)*r*1.4,r*hr,'#fff','H',C.ink)}).join('')+ba(x,y,r,({O:C.red,N:'#2f63c8',F:'#7fb03a',Cl:C.gr,C:'#3a454c',Na:C.pur})[e]||C.mute,e)+(q?big(x+r*1.75,y-r*1.15,r*1.05,q,M+' fill="currentColor"'):'');
+/* 물통 속 글자 공: 이온 하나 */
+const io=(x,y,r,t,f,tc='#fff',fs=.62)=>ba(x,y,r,f,t,tc,fs);
+/* 표: rows=[[칸,...]], X=칸 가운데, 줄 간격 dy */
+const tab=(rows,X,y,dy,fs,f=()=>C.ink)=>rows.map((r,j)=>r.map((t,k)=>t===''?'':big(X[k],y+j*dy,fs,t,M+` fill="${f(j,k)}"`)).join('')).join('');
+/* 적정: 산 a M 25 mL에 염기 0.1 M을 v mL. Ka가 없으면 강산 */
+const tit=(v,Ka=0,a=.1)=>{const V=25+v,na=.1*v/V,A=a*25/V;let lo=0,hi=14;for(let i=0;i<50;i++){const p=(lo+hi)/2,h=10**-p,q=h+na-1e-14/h-(Ka?A*Ka/(Ka+h):A);q>0?lo=p:hi=p}return lo};
+/* BTB 색: pH 6 아래 노랑, 7 초록, 8 위 파랑 */
+const btb=p=>p<7?mixc('#f0cf3a','#3fa968',clamp(p-6,0,1)):mixc('#3fa968','#2f6fc0',clamp(p-7,0,1));
+
+/* ===== Ⅱ단원 ===== 금속 색, 전자, 산화수 글자 */
+const ME={Cu:'#c77b4a',Zn:'#9aa7b0',Ag:'#dfe6ea',Fe:'#7d858c',Ni:'#b9b59c',Pb:'#6a7480',Al:'#c9d2d8',Li:'#b98bd0',Mg:'#b7c3ca',Au:'#e3b52e'};
+const ee=(x,y,r=22)=>ba(x,y,r,C.yel,'e⁻',C.ink,.9),sg=n=>n>0?'+'+n:n<0?'−'+-n:'0';
+/* 화학 전지 그림(1200×400). o={a,b: 금속, ca,cb: 용액 색, la,lb: 용액 이름, u: 전자가 간 거리(0~1), v: 전압 글자, br: 염다리(false면 없음), e: 전자 보이기} */
+const cell=(o,ink='#1d2429')=>{const I=INK8.replace('#1d2429',ink),f=o.fa??0,P=k=>{const D=[[330,110],[330,40],[870,40],[870,110]],T=[70,540,70];let d=k*680,j=0;while(j<2&&d>T[j])d-=T[j++];const q=d/T[j];return[lerp(D[j][0],D[j+1][0],q),lerp(D[j][1],D[j+1][1],q)]};
+ return pa('M330 130 V40 H870 V130',I)+bk(200,180,260,180,.82,o.ca||'#e6eef1',I)+bk(740,180,260,180,.82,o.cb||'#a9d4ea',I)+(o.br===false?'':`<path d="M420 290 V150 H780 V290" fill="none" stroke="${ink}" stroke-width="46"/><path d="M420 288 V150 H780 V288" fill="none" stroke="#f6e7b5" stroke-width="32"/>`)+rc(300+f*9,110,60-f*18,200,ME[o.a]||'#888',INK6)+rc(840-f*9,110,60+f*18,200,ME[o.b]||'#888',INK6)+big(250,160,54,o.a,M+` fill="${ink}"`)+big(960,160,54,o.b,M+` fill="${ink}"`)+(o.v?ci(600,40,0,'#fff')+rc(515,2,170,76,'#fff',INK6)+big(600,58,50,o.v,DK):'')+(o.e?[0,1,2,3].map(k=>{const[x,y]=P((o.u+k/4)%1);return o.v&&x>500&&x<700?'':ee(x,y,20)}).join(''):'')+(o.la?tx(330,398,32,o.la,M+` fill="${ink}"`):'')+(o.lb?tx(870,398,32,o.lb,M+` fill="${ink}"`):'')};
+
+/* 탄소 화합물의 공-막대 모형: mo(x,y,s,'이름',{g:1 작용기 강조, k:강조 세기}) */
+const EC={C:'#3a454c',O:C.red,N:'#2f63c8',H:'#fff',Cl:C.gr,R:C.or};
+const MO=(()=>{const me=(x,d)=>[['H',x+d,0],['H',x,-1],['H',x,1]],m={};
+const add=(n,A,B,g=[])=>m[n]={A,B,g};
+add('CH4',[['C',0,0],['H',-1,0],['H',1,0],['H',0,-1],['H',0,1]],[[0,1],[0,2],[0,3],[0,4]]);
+add('CH3OH',[['C',-.4,0],['H',-1.4,0],['H',-.4,-1],['H',-.4,1],['O',.6,0],['H',1.3,-.65]],[[0,1],[0,2],[0,3],[0,4],[4,5]],[4,5]);
+add('HCHO',[['C',0,0],['H',-1,0],['O',.6,-.85],['H',.8,.6]],[[0,1],[0,2,2],[0,3]],[0,2,3]);
+add('HCOOH',[['C',-.2,0],['H',-1.2,0],['O',.4,-.85],['O',.6,.6],['H',1.5,.3]],[[0,1],[0,2,2],[0,3],[3,4]],[0,2,3,4]);
+add('C2H6',[['C',-.5,0],['C',.5,0],...me(-.5,-1),...me(.5,1)],[[0,1],[0,2],[0,3],[0,4],[1,5],[1,6],[1,7]]);
+add('C2H5OH',[['C',-1,0],['C',0,0],...me(-1,-1),['H',0,-1],['H',0,1],['O',1,0],['H',1.7,-.65]],[[0,1],[0,2],[0,3],[0,4],[1,5],[1,6],[1,7],[7,8]],[7,8]);
+add('CH3CHO',[['C',-.7,0],['C',.3,0],...me(-.7,-1),['O',.9,-.85],['H',1.1,.6]],[[0,1],[0,2],[0,3],[0,4],[1,5,2],[1,6]],[1,5,6]);
+add('CH3COOH',[['C',-.9,0],['C',.1,0],...me(-.9,-1),['O',.7,-.85],['O',.9,.6],['H',1.8,.3]],[[0,1],[0,2],[0,3],[0,4],[1,5,2],[1,6],[6,7]],[1,5,6,7]);
+add('CH3OCH3',[['C',-1,0],['O',0,0],['C',1,0],...me(-1,-1),...me(1,1)],[[0,1],[1,2],[0,3],[0,4],[0,5],[2,6],[2,7],[2,8]],[1]);
+add('C3H8',[['C',-1,0],['C',0,0],['C',1,0],...me(-1,-1),['H',0,-1],['H',0,1],...me(1,1)],[[0,1],[1,2],[0,3],[0,4],[0,5],[1,6],[1,7],[2,8],[2,9],[2,10]]);
+add('C2H4',[['C',-.5,0],['C',.5,0],['H',-1.15,-.8],['H',-1.15,.8],['H',1.15,-.8],['H',1.15,.8]],[[0,1,2],[0,2],[0,3],[1,4],[1,5]]);
+add('C2H3Cl',[['C',-.5,0],['C',.5,0],['H',-1.15,-.8],['H',-1.15,.8],['H',1.15,-.8],['Cl',1.15,.8]],[[0,1,2],[0,2],[0,3],[1,4],[1,5]]);
+add('H2O',[['O',0,0],['H',-.65,.6],['H',.65,.6]],[[0,1],[0,2]]);
+return m})();
+const mo=(x,y,s,n,o={})=>{const q=MO[n],P=q.A.map(([e,a,b])=>[e,x+a*s,y+b*s]),bw=Math.max(5,s*.11),k=o.g?(o.k??1):0,R=e=>s*(e==='H'?.27:e==='Cl'?.42:.37);
+return(k?gp(k,q.g.map(i=>ci(P[i][1],P[i][2],R(P[i][0])+s*.2,o.hc||C.yel)).join('')):'')+q.B.map(([i,j,d=1])=>{const[,a,b]=P[i],[,c,e]=P[j],L=Math.hypot(c-a,e-b),nx=-(e-b)/L,ny=(c-a)/L;return(d===2?[-1,1]:[0]).map(t=>`<path d="M${a+nx*t*s*.13} ${b+ny*t*s*.13} L${c+nx*t*s*.13} ${e+ny*t*s*.13}" stroke="${o.st||'#1d2429'}" stroke-width="${bw}"/>`).join('')}).join('')+P.map(([e,a,b])=>ba(a,b,R(e),EC[e],e,e==='H'?C.ink:'#fff',.95)).join('')};
+/* 표준 환원 전위 */
+const E0={'F₂':2.87,'Ag⁺':.8,'Cu²⁺':.34,'H⁺':0,'Pb²⁺':-.13,'Ni²⁺':-.26,'Fe²⁺':-.45,'Zn²⁺':-.76,'Al³⁺':-1.68,'Li⁺':-3.04},vv=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
+
+/* ===== 전압은 무엇이 정할까 ===== */
+guess('wf',{q:'큰 건전지와 작은 건전지는 모두 1.5 V이다. 전압을 높이려면 무엇을 바꾸어야 할까?',names:['전극의 크기','전극의 물질','전해질의 양'],r:1,btn:'확인하기',a:['전극을 이루는 물질이다','폭포의 세기가 높이의 차이로 정해지듯, 전압은 두 물질이 전자를 당기는 힘의 차이로 정해진다. 그러면 가장 센 짝은 무엇일까?']},u=>u<.5?[[330,150,290],[760,80,170]].map(([x,w,h],k)=>rc(x,340-h,w*1.2,h,k?'#b5553a':'#3a4046',INK8+' rx="12"')+rc(x+w*.4,322-h,w*.4,20,'#c3ccd2',INK6)+big(x+w*.6,340-h/2+16,k?34:64,'1.5 V',WT)).join(''):gp(u*2-1,`<path d="M60 60 H420 V340 H60Z" fill="#7a6a52"/><path d="M780 260 H1140 V340 H780Z" fill="#7a6a52"/><path d="M60 40 H420 Q470 40 470 100 V290 H1140 V262 H520 V90 Q520 12 440 12 H60Z" fill="#4a9bcc" ${INK6}/>`+ar(640,60,640,250,C.red,16)+big(680,170,64,'높이의 차이',L+` fill="${C.red}"`)));
+
+/* ===== 다니엘 전지를 따라가면 ===== */
+const hit=(a)=>rc(a?826:286,96,88,228,'none',`stroke="${C.red}" stroke-width="10"`);
+steps('dn',[['아연판이 전자를 내놓는다','Zn → Zn²⁺ + 2e⁻. 산화 전극이고 (−)극이다.'],['전자가 도선을 따라 구리판으로 간다','물속으로는 전자가 다니지 못한다.'],['구리판에서 Cu²⁺이 전자를 받는다','Cu²⁺ + 2e⁻ → Cu. 환원 전극이고 (+)극이다.'],['더하면 Zn + Cu²⁺ → Zn²⁺ + Cu이다','전압계에는 약 1.1 V가 나타난다.']],['산화 전극','전자','환원 전극','전체'],(c,i)=>cell({a:'Zn',b:'Cu',e:i>0&&i<3,u:c*.5%1,v:i===3?'1.1 V':'',la:'ZnSO₄ 수용액',lb:'CuSO₄ 수용액',fa:clamp(c-1,0,1)*.8})+(i!==1?ba(250,290,36,'#c3ccd2','Zn²⁺',C.ink,.6):'')+(i>=2?ba(950,290,36,'#3b8fc4','Cu²⁺','#fff',.6):'')+(i===0?hit(0):i===2?hit(1):''));
+
+/* ===== 염다리를 뺀다면 ===== */
+guess('sb',{q:'전류가 흐르는 다니엘 전지에서 염다리를 빼면 어떻게 될까?',names:['더 잘 흐른다','그대로 흐른다','멈춘다'],r:2,btn:'염다리 빼기',a:['곧바로 멈춘다','왼쪽에는 Zn²⁺이 쌓여 +가 되고, 오른쪽은 Cu²⁺이 빠져 −가 된다. 전자가 더 갈 수 없다.']},u=>cell({a:'Zn',b:'Cu',e:u<.5,u:u*1.6%1,v:u<.5?'1.1 V':'0 V',br:u<.4})+(u>.6?gp(u*2.5-1.5,big(250,330,90,'+',M+` fill="${C.red}"`)+big(960,330,90,'−',M+` fill="${C.blue}"`)):''));
+
+/* ===== 이온이 빈자리를 메운다 ===== */
+steps('io',[['염다리에는 KCl이 들어 있다','젤리 속에 K⁺과 Cl⁻이 가득하다.'],['Zn²⁺이 늘어난 쪽으로 Cl⁻이 간다','음이온은 산화 전극 쪽으로 움직인다.'],['Cu²⁺이 줄어든 쪽으로 K⁺이 간다','양이온은 환원 전극 쪽으로 움직인다. 양쪽 모두 전하가 균형을 이룬다.']],['염다리','음이온','양이온'],(c,i)=>{const a=clamp(c,0,1),b=clamp(c-1,0,1);return bk(90,150,340,230,.78,'#e6eef1')+bk(770,150,340,230,.78,'#a9d4ea')+'<path d="M330 300 V70 H870 V300" fill="none" stroke="#1d2429" stroke-width="92"/><path d="M330 296 V70 H870 V296" fill="none" stroke="#f6e7b5" stroke-width="76"/>'+[0,1].map(k=>ba(150+k*60,250+k*76,36,'#c3ccd2','Zn²⁺',C.ink,.6)).join('')+ba(1010,290,36,'#3b8fc4','Cu²⁺','#fff',.6)+[0,1].map(k=>ba(lerp(440+k*100,330,a),lerp(70,k?170:250,a),30,C.gr,'Cl⁻','#fff',.72)).join('')+[0,1].map(k=>ba(lerp(660+k*100,870,b),lerp(70,k?250:170,b),30,C.or,'K⁺','#fff',.8)).join('')+tx(90,120,40,'산화 전극',M)+tx(1090,120,40,'환원 전극',M)});
+
+/* ===== 두 판을 저울에 올리면 ===== */
+each('ms',[{q:'전류가 흐르는 동안 아연판의 질량은?',c:['늘어난다','줄어든다','그대로이다'],r:1,s:'Zn²⁺이 되어 물속으로 녹아 나온다.'},{q:'구리판의 질량은?',c:['늘어난다','줄어든다','그대로이다'],r:0,s:'Cu²⁺이 구리가 되어 판에 붙는다.'},{q:'전자 2몰이 흘렀다. 아연판은 몇 g 줄었을까? (Zn 65)',c:['32.5 g','65 g','130 g'],r:1,s:'Zn 1몰이 전자 2몰을 내놓는다. 그동안 구리판은 64 g 늘어난다.'}],{cap:'판의 질량 '},(q,y,i,u)=>[['Zn',330,ME.Zn,-1],['Cu',870,ME.Cu,1]].map(([t,x,f,d],k)=>{const p=k<i?1:k===i?u:0,w=70+d*26*p;return rc(x-w/2,20,w,210,f,INK8)+big(x-90,140,64,t,R)+rc(x-120,240,240,40,'#fff',INK6)+(p>.5?big(x+110,146,60,d>0?'▲':'▼',M+` fill="${d>0?C.red:C.blue}"`)+(i===2&&y?tx(x+110,200,38,d>0?'+64 g':'−65 g',DK):''):'')}).join(''));
+
+/* ===== 산의 높이를 재는 법 ===== */
+steps('he',[['산의 높이는 어디에서부터 잴까?','한라산 1947 m는 바다에서부터 잰 값이다.'],['기준을 0으로 정해야 견줄 수 있다','바다보다 낮은 곳에는 −를 붙인다.'],['전극도 홀로는 전압을 잴 수 없다','그래서 기준 전극 하나를 0.00 V로 정했다. 표준 수소 전극이다.']],['산','기준','전극'],(c,i)=>`<path d="M0 230 L180 180 L330 66 L470 170 L620 230Z" fill="#6a8f5a" ${INK6}/><path d="M620 230 L760 340 L900 230Z" fill="#b99a64" ${INK6}/><path d="M900 230 H1200 V370 H900Z" fill="#4a9bcc"/>`+pa('M0 230 H1200',`stroke="${i?C.red:C.ink}" stroke-width="${i?10:5}" stroke-dasharray="${i?'0':'16 12'}"`)+big(330,46,50,i===2?'Cu +0.34 V':'1947 m',DK)+(i===2?big(760,290,44,'Zn',DK)+big(560,320,48,'−0.76 V',M+' fill="#1d2429"'):'')+(i?big(1050,210,56,i===2?'H₂ 0.00 V':'0 m',M+` fill="${C.red}"`):''));
+
+/* ===== 수소를 0으로 놓고 재다 ===== */
+steps('hy',[['표준 수소 전극을 만든다','25 ℃, H⁺ 1 M, H₂ 1기압에 백금을 꽂는다. 이 전극을 0.00 V로 약속했다.'],['구리와 이으면 구리 쪽에서 환원된다','전위차가 0.34 V이다. 구리는 +0.34 V이다.'],['아연과 이으면 아연 쪽에서 산화된다','전위차가 0.76 V이다. 아연은 −0.76 V이다.']],['수소','구리','아연'],(c,i)=>i===0?bk(400,120,400,250,.8,'#f4e6a8')+rc(540,20,120,250,'#fff',INK6)+rc(570,150,60,150,'#b8c0c6',INK6)+big(600,240,44,'Pt',DK)+[0,1,2,3].map(k=>ci(560+(k*37)%80,130-k*28,9,'#fff',INK)).join('')+tx(700,66,42,'H₂ 1기압',L)+tx(840,300,42,'H⁺ 1 M',L)+big(220,240,84,'0.00 V',M+` fill="${C.red}"`):i===1?cell({a:'H₂',b:'Cu',e:1,u:c*.5%1,v:'0.34 V',ca:'#f4e6a8',la:'H⁺ 1 M',lb:'Cu²⁺ 1 M'}):cell({a:'Zn',b:'H₂',e:1,u:c*.5%1,v:'0.76 V',cb:'#f4e6a8',la:'Zn²⁺ 1 M',lb:'H⁺ 1 M'}));
+
+/* ===== 환원되기 쉬운 차례 ===== */
+{const D=[['F₂','F⁻'],['Ag⁺','Ag'],['Cu²⁺','Cu'],['H⁺','H₂'],['Fe²⁺','Fe'],['Zn²⁺','Zn'],['Al³⁺','Al'],['Li⁺','Li']];
+steps('la',[['위로 갈수록 환원되기 쉽다','표준 환원 전위가 크다. 전자를 세게 당긴다.'],['아래로 갈수록 산화되기 쉽다','표준 환원 전위가 작다. 전자를 쉽게 내놓는다.'],['둘을 이으면 아래의 금속이 전자를 위로 보낸다','아래가 산화 전극, 위가 환원 전극이 된다.']],['위쪽','아래쪽','잇기'],(c,i)=>D.map(([a,b],k)=>{const y=44+k*49,on=i===0?k<2:i===1?k>5:k===2||k===5;return big(470,y,42,a+' → '+b,M+` fill="${on?C.yel:'#fff'}"`)+big(820,y,44,vv(E0[a])+' V',R+` fill="${on?C.yel:'#fff'}"`)}).join('')+(i===0?ar(250,380,250,40,'#fff',12)+tx(220,220,44,'환원',R+' fill="#fff"'):i===1?ar(250,40,250,380,'#fff',12)+tx(220,220,44,'산화',R+' fill="#fff"'):ar(890,274,890,134,C.yel,14)+big(930,222,56,'1.10 V',L+` fill="${C.yel}"`)))}
+
+/* ===== 사다리의 간격이 전압이다 ===== */
+each('ce',[{q:'아연과 구리로 만든 전지의 표준 전지 전위는?',c:['0.42 V','1.10 V','−1.10 V'],r:1,s:'0.34 − (−0.76) = 1.10이다.',a:'Zn²⁺',b:'Cu²⁺'},{q:'니켈과 구리로 만들면?',c:['0.08 V','0.60 V','0.34 V'],r:1,s:'0.34 − (−0.26) = 0.60이다.',a:'Ni²⁺',b:'Cu²⁺'},{q:'아연과 은으로 만들면? 은은 전자를 하나만 받는다.',c:['1.56 V','2.36 V','0.04 V'],r:0,s:'0.80 − (−0.76) = 1.56이다. 전위에는 계수를 곱하지 않는다.',a:'Zn²⁺',b:'Ag⁺'},{q:'알루미늄과 철로 만들면 산화 전극은?',c:['알루미늄','철'],r:0,s:'더 작은 쪽이 산화된다. −0.45 − (−1.68) = 1.23이다.',a:'Al³⁺',b:'Fe²⁺'}],{cap:'환원 전극 − 산화 전극 ',no:'큰 값에서 작은 값을 빼 보자. 음수를 빼면 더해진다.'},(q,y,i,u)=>{const X=v=>820+v*350;return pa('M180 200 H1130',INK8)+[-1.5,-1,-.5,0,.5].map(v=>pa(`M${X(v)} 188 V212`,INK)+tx(X(v),312,32,(v<0?'−':'')+Math.abs(v),DK)).join('')+[[q.a,C.blue],[q.b,C.red]].map(([m,f])=>ci(X(E0[m]),200,20,f,INK6)+big(X(E0[m]),264,44,m,M+` fill="${f}"`)).join('')+(y?ar(X(E0[q.a]),120,lerp(X(E0[q.a]),X(E0[q.b]),u),120,C.ink,11)+big((X(E0[q.a])+X(E0[q.b]))/2,90,70,(E0[q.b]-E0[q.a]).toFixed(2)+' V',DK):'')});
+
+/* ===== 은의 짝을 바꾸어 보면 ===== */
+{const A=[['구리','Cu²⁺'],['납','Pb²⁺'],['니켈','Ni²⁺'],['철','Fe²⁺'],['아연','Zn²⁺'],['알루미늄','Al³⁺'],['리튬','Li⁺']];
+slide('mk',[0,2,4,5,6],['구리','니켈','아연','알루미늄','리튬'],k=>{const[n,m]=A[k],e=.8-E0[m];put($('#mkh'),`은과 짝지은 금속이 ${n}일 때 ${e.toFixed(2)} V`);say('#mkt',`0.80 − (${vv(E0[m])}) = ${e.toFixed(2)}. ${k===6?'리튬은 물과 세차게 반응하므로 실제로는 물을 쓰지 않는다.':'산화 전극의 값이 작을수록 전압이 커진다.'}`);
+ const Y=v=>110-v*76;$('#mks').innerHTML=pa('M360 20 V370',INK8)+[0,-1,-2,-3].map(v=>pa(`M346 ${Y(v)} H374`,INK)+tx(330,Y(v)+12,34,(v<0?'−':'')+Math.abs(v),R)).join('')+A.map(([a,b],j)=>ci(360,Y(E0[b]),j===k?20:9,j===k?C.blue:C.mute,INK)).join('')+ci(360,Y(.8),20,C.red,INK6)+big(410,Y(.8)+18,52,'Ag +0.80',L+` fill="${C.red}"`)+big(410,Y(E0[m])+(k<2?34:18),52,`${m.replace(/[²³]?⁺/,'')} ${vv(E0[m])}`,L+` fill="${C.blue}"`)+big(950,240,150,e.toFixed(2)+' V',DK)})}
+
+/* ===== 전지를 한 줄로 쓰는 법 ===== */
+steps('no',[['왼쪽에 산화 전극을 쓴다','금속과 수용액의 경계는 세로줄 하나로 나타낸다.'],['가운데 염다리는 세로줄 둘이다','두 수용액을 잇는다는 뜻이다.'],['오른쪽에 환원 전극을 쓴다','전자는 왼쪽에서 오른쪽으로 간다고 읽는다.']],['왼쪽','가운데','오른쪽'],(c,i)=>[['Zn',110,0],['|',215,0],['Zn²⁺',355,0],['‖',560,1],['Cu²⁺',750,2],['|',905,2],['Cu',1030,2]].map(([t,x,k])=>gp(k<=i?1:.15,big(x,170,110,t,M+` fill="${k===i?C.red:C.ink}"`))).join('')+(i===2?ar(120,250,1040,250,C.yel,16)+tx(580,316,42,'전자가 가는 쪽',DK):tx([240,560][i],270,44,['산화 전극','염다리'][i],DK)));
+
+/* ===== 여섯 홈에 만든 전지 ===== */
+each('ex',[{q:'아연과 철로 만든 전지의 표준 전지 전위는?',c:['0.31 V','1.21 V'],r:0,s:'−0.45 − (−0.76) = 0.31. 재어 보니 0.29 V였다.',a:['Zn','Fe'],m:'0.29 V'},{q:'철과 구리로 만들면?',c:['0.11 V','0.79 V'],r:1,s:'0.34 − (−0.45) = 0.79. 재어 보니 0.72 V였다.',a:['Fe','Cu'],m:'0.72 V'},{q:'아연과 구리로 만들면 1.10 V이다. 재면 어떻게 나올까?',c:['조금 크다','조금 작다'],r:1,s:'1.0 V였다. 표준 전지 전위는 낼 수 있는 가장 큰 값이다.',a:['Zn','Cu'],m:'1.0 V'}],{cap:'여섯 홈 실험 '},(q,y,i,u)=>rc(60,20,640,270,'#fff',INK8+' rx="24"')+[0,1].map(r=>[0,1,2].map(k=>{const on=k===1,t=on?q.a[r]:'';return ci(170+k*210,90+r*130,52,on?(t==='Cu'?'#a9d4ea':t==='Fe'?'#cfe0bf':'#e6eef1'):'#f3f5f6',INK6)+(on?big(170+k*210,108+r*130,46,t,DK):'')}).join('')).join('')+rc(366,136,28,40,'#f6e7b5',INK)+pa('M432 90 H800 V112 M432 220 H800 V196',INK6)+rc(740,110,380,88,'#1d2429',INK6)+big(930,174,62,y?q.m:'? V',M+` fill="${C.yel}"`));
+
+/* ===== 전압만 높으면 될까 ===== */
+each('ef',[{q:'전압을 두 배로 올리는 가장 쉬운 방법은?',c:['판을 크게 만든다','두 개를 줄지어 잇는다'],r:1,s:'직렬로 이으면 전압이 더해진다.'},{q:'값싸게 많이 만들려면 어떤 원소가 좋을까?',c:['지구에 흔한 원소','드문 원소'],r:0,s:'철, 나트륨, 황을 쓰는 전지를 연구하고 있다.'},{q:'들고 다니려면 어떤 전극이 좋을까?',c:['밀도가 큰 금속','가벼운 금속'],r:1,s:'같은 질량으로 더 많은 전자를 내놓는다.'},{q:'다 쓴 뒤까지 생각하면?',c:['땅에 묻기 쉬운 것','거두어 다시 쓰기 쉬운 것'],r:1,s:'중금속이 새어 나오지 않고 재료를 되찾을 수 있어야 한다.'}],{cap:'효율적인 전지의 조건 '},(q,y,i,u)=>['전압','값','무게','환경'].map((t,k)=>{const on=k<i||(k===i&&y),x=180+k*280;return ci(x,120,96,on?C.yel:'#fff',INK8)+big(x,140,58,t,DK)+(on?pa(`M${x-36} 256 L${x-8} 284 L${x+42} 232`,`stroke="${C.gr}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"`):'')}).join(''));
+
+/* ===== 가장 높은 전압 ===== */
+steps('an',[['사다리의 맨 위와 맨 아래를 고른다',()=>back('wf',1)+'플루오린 +2.87 V, 리튬 −3.04 V이다.'],['둘의 차이는 5.91 V이다','2.87 − (−3.04)이다. 다니엘 전지의 다섯 배가 넘는다.'],['그런데 아무도 쓰지 않는다','플루오린은 독하고 무엇이든 삭힌다. 전압은 여러 조건 가운데 하나이다.'],['그래서 리튬에 다른 짝을 찾아 주었다','LiCoO₂와 짝지어 약 4 V를 얻었다. 오늘의 휴대전화 전지이다.']],['고르기','계산','까닭','오늘'],(c,i)=>pa('M300 20 V370','stroke="#fff" stroke-width="8"')+ci(300,40,24,i===2?C.red:C.yel,WH)+ci(300,350,24,C.yel,WH)+big(350,62,64,'F₂ +2.87 V',L+' fill="#fff"')+big(350,370,64,'Li⁺ −3.04 V',L+' fill="#fff"')+(i===2?pa('M340 42 H700',`stroke="${C.red}" stroke-width="12"`):'')+(i===3?ci(300,120,24,C.sky,WH)+big(350,142,64,'LiCoO₂',L+` fill="${C.sky}"`):'')+(i?big(930,240,140,i===3?'약 4 V':'5.91 V',M+` fill="${C.yel}"`):''));
+
+OX.ox=[['표준 환원 전위가 작을수록 산화되기 쉽다.','O','전자를 쉽게 내놓는다.'],
+ ['표준 수소 전극의 표준 환원 전위는 1.00 V이다.','X','0.00 V로 약속했다.'],
+ ['염다리의 양이온은 환원 전극 쪽으로 움직인다.','O','양이온이 줄어든 쪽을 채운다.'],
+ ['판을 두 배로 크게 하면 전지 전위도 두 배가 된다.','X','물질이 같으면 전위가 같다. 오래 쓸 수 있을 뿐이다.'],
+ ['Ag⁺ + e⁻ → Ag에 2를 곱하면 전위도 1.60 V가 된다.','X','양이 달라져도 0.80 V 그대로이다.']];
+QS.a=[{q:'다니엘 전지에서 전자가 움직이는 쪽은?',c:['아연판 → 구리판','구리판 → 아연판'],r:0,s:'산화 전극에서 환원 전극으로 간다.'},
+ {q:'어떤 반쪽 전지를 표준 수소 전극에 이었더니 수소 쪽에서 H₂가 나왔다. 이 반쪽 전지의 표준 환원 전위는?',c:['0보다 크다','0보다 작다'],r:1,s:'수소 쪽이 환원되었다면 이쪽은 산화된 것이다.'},
+ {q:'다니엘 전지에서 구리판이 6.4 g 늘었다. 흐른 전자는? (Cu 64)',a:'0.2몰',s:'Cu 0.1몰이 생기는 데 전자 0.2몰이 든다.'}];
+QS.b=[{q:'Cu +0.34 V, Fe −0.45 V, Al −1.68 V. 만들 수 있는 가장 큰 표준 전지 전위는?',a:'2.02 V',s:'0.34 − (−1.68)이다.'},
+ {q:'다니엘 전지의 구리 대신 쓰면 전압이 높아지는 것은?',c:['철','은','니켈'],r:1,s:'구리보다 표준 환원 전위가 큰 것을 써야 한다.'},
+ {q:'금속 M과 은으로 만든 전지가 0.93 V이다. M이 산화 전극이면 M의 표준 환원 전위는?',a:'−0.13 V',s:'0.80 − x = 0.93이다. 납이다.'}];
+
+NT.wf='<h3>전위차</h3><p>두 지점 사이의 전기적 위치 에너지 차이이다. 전압이라고도 한다.</p>';
+NT.dn='<h3>방을 나눈 까닭</h3><p>아연이 Cu²⁺과 바로 만나면 겉에서 전자를 건네 버려 도선으로 흐르지 않는다.</p>';
+NT.sb='<h3>염다리의 조건</h3><p>전지 반응에 끼어들지 않고, 양이온과 음이온이 비슷한 빠르기로 움직이는 KCl이나 NaNO₃을 쓴다.</p>';
+NT.io='<h3>빠진 것</h3><p>SO₄²⁻과 물은 그리지 않았다. 양쪽 수용액의 이온도 염다리로 조금 들어온다.</p>';
+NT.he='<h3>−의 뜻</h3><p>표준 환원 전위가 −라는 것은 수소보다 환원되기 어렵다는 뜻이다.</p>';
+NT.hy='<h3>표준 상태</h3><p>25 ℃에서 기체는 1기압, 수용액은 1 M일 때이다.</p>';
+NT.la='<h3>자료</h3><p>교과서 61쪽 표의 값이다. 교재에 따라 소수 둘째 자리가 조금 다를 수 있다.</p>';
+NT.mk='<h3>세기 성질</h3><p>전위는 물질의 양과 상관없다. 은 쪽 반응에 계수를 곱해도 0.80 V이다.</p>';
+NT.no='<h3>예외</h3><p>수소 전극처럼 금속이 아닌 물질이 반응할 때는 백금 Pt를 함께 쓴다.</p>';
+NT.an='<h3>차세대 전지</h3><p>불이 잘 붙지 않는 고체 전해질 전지, 리튬 대신 나트륨을 쓰는 전지를 개발하고 있다.</p>';
+
+for(const k in QS)for(const q of QS[k]){for(const f of['q','a','s','g'])if(q[f])q[f]=hs(q[f]);if(q.c)q.c=q.c.map(hs)}for(const k in OX)OX[k].forEach(x=>{x[0]=hs(x[0]);x[2]=hs(x[2])});for(const k in NT)NT[k]=hs(NT[k]);
+
+/* ===== 문제: <section class="scene red w ask" data-q="키" data-t="목차 이름"></section> ===== */
+$$('.ask').forEach(sec=>{const Q=QS[sec.dataset.q],st=Q.map(()=>({open:false,pick:-1}));let i=0;sec.id=sec.id||'q'+sec.dataset.q;
+ const draw=()=>{const q=Q[i],o=st[i],len=q.q.replace(/<[^>]+>/g,'').length;
+  sec.classList.toggle('open',o.open||!!q.c);sec.style.setProperty('--q',len<22?'13vmin':len<30?'11vmin':'9.5vmin');
+  /* 점수는 보기 문제를 모두 직접 골랐을 때만 보인다. '다음'으로 정답만 넘겼으면 세지 않는다 */
+  const mc=Q.map((x,k)=>k).filter(k=>Q[k].c),score=mc.length>1&&mc.every(k=>st[k].pick>=0)?`${mc.length}문제 가운데 ${mc.filter(k=>st[k].pick===Q[k].r).length}문제를 맞혔다.`:'';
+  sec.innerHTML=`<h2>${nb(q.q)}</h2>${q.g?`<p class="given">${nb(q.g)}</p>`:''}`
+   +(q.c?`<div class="ch">${q.c.map((c,k)=>`<button type="button" data-c="${k}" ${o.open?'disabled':''} class="${o.open?(k===q.r?'yes':k===o.pick?'no':''):''}">${k+1}. ${nb(c)}</button>`).join('')}</div>${o.open?`<p class="sol">${nb(q.s)}</p>`:''}`
+   :o.open?`<p class="ans">${nb(q.a)}</p><p class="sol">${nb(q.s)}</p>`:'')
+   +`<div class="foot"><button type="button" class="act" data-a="t">${o.open?(q.c?'다시 풀기':'정답 가리기'):'정답 보기'}</button>${Q.length>1?`<button type="button" class="txt" data-a="p" ${i?'':'hidden'}>이전 문제</button><button type="button" class="txt" data-a="n" ${i<Q.length-1?'':'hidden'}>다음 문제</button><span class="cnt">${i+1} / ${Q.length}</span>`:''}<span class="grow"></span><span>${score}</span></div>`;
+  const a=sec.querySelector('.ans');if(a)fit(a)};
+ sec.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=b.dataset.a;
+  if(b.dataset.c)st[i]={open:true,pick:+b.dataset.c};else if(was==='t')st[i]={open:!st[i].open,pick:-1};else i+=was==='n'?1:-1;
+  draw();const f=was&&sec.querySelector(`[data-a="${was}"]:not([hidden])`)||sec.querySelector('[data-a="n"]:not([hidden])')||sec.querySelector('[data-a=t]');f&&f.focus({preventScroll:true})});
+ API[sec.id]={init:draw,fwd:()=>{if(!st[i].open)st[i].open=true;else if(i<Q.length-1)i++;else return;draw();return 1},back:()=>{if(st[i].open&&!Q[i].c)st[i].open=false;else if(i>0)i--;else return;draw();return 1}}});
+
+/* ===== O X: <section class="scene ox" id="ox" data-t="맞을까, 틀릴까"></section> ===== */
+$$('.ox').forEach(sec=>{const X=OX[sec.id],st=X.map(()=>null);let i=0;
+ sec.innerHTML='<h2 aria-live="polite"></h2><div class="oxn"><span></span><button type="button" class="txt" data-d="-1">이전 문장</button><button type="button" class="txt" data-d="1">다음 문장</button></div><div class="oxb"><button type="button" data-v="O"><b>O</b><span></span></button><button type="button" data-v="X"><b>X</b><span></span></button></div>';
+ const q=s=>sec.querySelector(s),B=[...sec.querySelectorAll('.oxb button')];
+ const draw=()=>{const x=X[i],o=st[i];q('h2').innerHTML=nb(x[0]);q('.oxn span').textContent=`${i+1} / ${X.length}`;q('[data-d="-1"]').hidden=i===0;q('[data-d="1"]').hidden=i===X.length-1;
+  B.forEach(b=>{const y=b.dataset.v===x[1];b.disabled=!!o;b.className=o?(y?'yes':'out'):'';b.querySelector('span').innerHTML=o?`<strong>${o==='-'?'정답은 '+x[1]:o===x[1]?'맞혔다':'아쉽다, 정답은 '+x[1]}</strong>${nb(x[2])}`:''})};
+ B.forEach(b=>b.onclick=()=>{st[i]=b.dataset.v;draw()});sec.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{i+=+b.dataset.d;draw()});
+ API[sec.id]={init:draw,fwd:()=>{if(!st[i])st[i]='-';else if(i<X.length-1)i++;else return;draw();return 1},back:()=>{if(st[i])st[i]=null;else if(i>0)i--;else return;draw();return 1}}});
+
+/* ===== 설명 칸 ===== */
+const note=$('#note');let opener=null;
+function shut(){if(note.classList.contains('on')){note.classList.remove('on');opener&&opener.focus({preventScroll:true})}}
+$$('[data-note]').forEach(b=>b.onclick=()=>{opener=b;$('#nt').innerHTML=nb(NT[b.dataset.note]);note.classList.add('on');note.scrollTop=0;$('#nx').focus({preventScroll:true})});
+$('#nx').onclick=shut;
+
+/* ===== 이동 ===== */
+const SC=$$('.scene'),nav=$('#nav'),toc=$('#toc');let cur=0;
+$('#tocin').innerHTML=SC.map((s,i)=>`${s.dataset.g||!i?`${i?'</div>':''}<div>${s.dataset.g?`<h3>${s.dataset.g}</h3>`:''}`:''}<button type="button" data-i="${i}">${s.dataset.t}</button>`).join('')+'</div>';
+function tocOpen(v){toc.hidden=!v;nav.classList.toggle('top',v);$('#tocb').setAttribute('aria-expanded',v);$('#tocb').textContent=v?'닫기':'목차';if(v)toc.querySelectorAll('button').forEach((b,i)=>i===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+$('#tocb').onclick=()=>{shut();tocOpen(toc.hidden)};
+$('#tocin').onclick=e=>{const b=e.target.closest('button');if(b){tocOpen(false);go(+b.dataset.i,true)}};
+function where(){const m=innerHeight/2,k=Math.max(0,SC.findIndex(s=>{const r=s.getBoundingClientRect();return r.top<=m&&r.bottom>m}));
+ if(k!==cur||!$('#where').textContent){cur=k;$('#where').textContent=`${k+1} / ${SC.length}  ${SC[k].dataset.t}`;history.replaceState(null,'','#'+SC[k].id)}navTone()}
+function go(i,now){const s=SC[i];if(s){shut();s.scrollIntoView({behavior:still||now?'auto':'smooth'})}}
+addEventListener('scroll',where,{passive:true});
+/* 프레젠터와 이전·다음 단추: 장면 안의 한 단계씩, 끝나면 다음 화면. 장면 안에서 움직였으면 참 */
+function move(d){if(!toc.hidden)return false;where();const a=API[SC[cur].id],f=a&&a[d>0?'fwd':'back'];if(f&&f())return true;go(cur+d);return false}
+$('#fw').onclick=()=>move(1);$('#bk').onclick=()=>move(-1);
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){shut();if(!toc.hidden)tocOpen(false);return}
+ if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName||''))return;
+ if(e.key==='PageDown'||e.key==='ArrowRight'){e.preventDefault();move(1)}
+ else if(e.key==='PageUp'||e.key==='ArrowLeft'){e.preventDefault();move(-1)}
+ else if(e.key==='f'||e.key==='F')$('#fs').click()});
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener('fullscreenchange',()=>$('#fs').textContent=document.fullscreenElement?'화면 줄이기':'전체 화면');
+
+window.lesson={move,ids:SC.map(s=>s.id)};   /* walk.mjs가 쓴다 */
+const h0=location.hash;
+Object.values(API).forEach(a=>a.init&&a.init());fits();
+if(h0){const i=SC.findIndex(s=>'#'+s.id===h0);if(i>0)go(i,true)}
+where();
+}
+</script>
+</body>
+</html>

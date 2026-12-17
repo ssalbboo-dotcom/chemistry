@@ -22,8 +22,8 @@ h1,h2{font:700 clamp(19px,3.2vmin,36px)/1.4 var(--fd);letter-spacing:-.02em}
 ol{list-style:none;margin:auto 0}
 ol a{display:grid;grid-template-columns:5.2em 1fr;align-items:baseline;column-gap:1em;padding:clamp(10px,1.7vmin,20px) 0;color:inherit;text-decoration:none}
 ol b{font:900 clamp(25px,6vmin,78px)/1.16 var(--fd);letter-spacing:-.045em;text-decoration:underline transparent .07em;text-underline-offset:.14em;text-wrap:balance;transition:text-decoration-color .2s}
-.two ol b{font-size:clamp(25px,4.9vmin,66px)}
-.two ol a{padding:clamp(8px,1.2vmin,16px) 0}
+.two ol b,#r1 ol b{font-size:clamp(25px,4.9vmin,66px)}
+.two ol a,#r1 ol a{padding:clamp(8px,1.2vmin,16px) 0}
 ol span{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 ol i{grid-column:2;font-style:normal;opacity:.8}
 ol a:hover b{text-decoration-color:currentColor}
@@ -47,8 +47,8 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 과목 고르기: 화면을 셋으로 나눈다 */
 #home{height:100svh;min-height:560px;display:flex}
-#home a,#home .wait{flex:1 1 0;overflow:hidden;display:flex;flex-direction:column;padding:clamp(28px,6vmin,64px) 2.6vw;color:#1d2429;text-decoration:none;transition:flex-grow .55s cubic-bezier(.22,1,.36,1)}
-#home a.two,#home .wait{color:#fff}
+#home a{flex:1 1 0;overflow:hidden;display:flex;flex-direction:column;padding:clamp(28px,6vmin,64px) 2.6vw;color:#1d2429;text-decoration:none;transition:flex-grow .55s cubic-bezier(.22,1,.36,1)}
+#home a.two,#home a.four{color:#fff}
 #home a:hover,#home a:focus-visible{flex-grow:1.14}
 #home a:focus-visible{outline-offset:-10px}
 #home svg{height:min(40vmin,18vw);align-self:flex-start;margin-left:-1.6vw}
@@ -65,7 +65,7 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 <div id="home">
   <a href="#units" class="two"><svg viewBox="0 0 600 420" aria-hidden="true"><path d="M300 170L150 300M300 170l150 130" stroke="#fff" stroke-width="26"/><circle cx="300" cy="150" r="120" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="140" cy="310" r="76" fill="#fff"/><circle cx="460" cy="310" r="76" fill="#fff"/></svg><h1>화학</h1><p class="q">물 한 숟가락에 분자가 몇&nbsp;개 있을까?</p><p class="t">4개 단원, 64차시</p></a>
   <a href="#munits" class="three"><svg viewBox="0 0 600 420" aria-hidden="true"><path d="M300 20Q470 170 430 300Q404 400 300 400T170 300Q160 220 226 160Q240 220 276 226Q250 120 300 20Z" fill="#c4301d" stroke="#1d2429" stroke-width="10" stroke-linejoin="round"/><path d="M306 226Q380 300 350 356Q330 392 300 392T250 350Q244 300 306 226Z" fill="#fff"/></svg><h1>물질과 에너지</h1><p class="q">얼음은 열을 빼앗으면서도 왜 저절로 녹을까?</p><p class="t">4개 단원, 48차시</p></a>
-  <div class="wait four"><svg viewBox="0 0 600 420" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><path d="M300 70L421 140L421 280L300 350L179 280L179 140Z"/><path d="M300 106L390 158" stroke-width="16"/><path d="M390 262L300 314" stroke-width="16"/><path d="M210 262L210 158" stroke-width="16"/></g><circle cx="300" cy="70" r="40" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="421" cy="140" r="40" fill="#f0c22e" stroke="#fff" stroke-width="10"/><circle cx="421" cy="280" r="40" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="300" cy="350" r="40" fill="#f0c22e" stroke="#fff" stroke-width="10"/><circle cx="179" cy="280" r="40" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="179" cy="140" r="40" fill="#f0c22e" stroke="#fff" stroke-width="10"/></svg><h1>화학 반응의 세계</h1><p class="q">산과 염기, 산화와 환원, 탄소 화합물</p><p class="t">수업 준비 중</p></div>
+  <a href="#runits" class="four"><svg viewBox="0 0 600 420" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><path d="M300 70L421 140L421 280L300 350L179 280L179 140Z"/><path d="M300 106L390 158" stroke-width="16"/><path d="M390 262L300 314" stroke-width="16"/><path d="M210 262L210 158" stroke-width="16"/></g><circle cx="300" cy="70" r="40" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="421" cy="140" r="40" fill="#f0c22e" stroke="#fff" stroke-width="10"/><circle cx="421" cy="280" r="40" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="300" cy="350" r="40" fill="#f0c22e" stroke="#fff" stroke-width="10"/><circle cx="179" cy="280" r="40" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="179" cy="140" r="40" fill="#f0c22e" stroke="#fff" stroke-width="10"/></svg><h1>화학 반응의 세계</h1><p class="q">페트병은 어떻게 옷이 될까?</p><p class="t">3개 단원, 48차시</p></a>
 </div>
 <div id="units" class="units">
   <a href="#u1"><div class="top"><h2 class="sub">화학</h2></div><svg class="n" viewBox="0 0 48 100" aria-hidden="true"><path d="M0 0h48v13H34v74h14v13H0V87h14V13H0z"/></svg><h2 aria-label="Ⅰ단원 화학의 언어">화학의 언어</h2><p class="q">물 한 숟가락에 분자가 몇&nbsp;개 있을까?</p><p class="t">1~14차시</p></a>
@@ -164,6 +164,46 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
     <li><a href="m4-05.html"><span>11~13차시</span><b>땅에서 수백 년 가는 병을 몇 시간에 되돌릴까?</b><i>촉매 프로젝트와 Ⅳ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#munits">단원 고르기</a><a href="#home">과목 고르기</a></div>
+</section>
+<div id="runits" class="units">
+  <a href="#r1"><div class="top"><h2 class="sub">화학 반응의 세계</h2></div><svg class="n" viewBox="0 0 48 100" aria-hidden="true"><path d="M0 0h48v13H34v74h14v13H0V87h14V13H0z"/></svg><h2 aria-label="Ⅰ단원 산 염기 평형">산 염기 평형</h2><p class="q">피의 pH는 어떻게 늘 7.4일까?</p><p class="t">1~17차시</p></a>
+  <a href="#r2" class="two"><div class="top"><p class="say">단원을 눌러 보자.</p></div><svg class="n" viewBox="0 0 88 100" aria-hidden="true"><path d="M0 0h88v13H74v74h14v13H0V87h14V13H0zM34 13v74h20V13z"/></svg><h2 aria-label="Ⅱ단원 산화·환원 반응">산화·환원 반응</h2><p class="q">수소차는 달리면서 물을 얼마나 흘릴까?</p><p class="t">1~17차시</p></a>
+  <a href="#r3" class="three"><div class="top"></div><svg class="n" viewBox="0 0 128 100" aria-hidden="true"><path d="M0 0h128v13h-14v74h14v13H0V87h14V13H0zM34 13v74h20V13zM74 13v74h20V13z"/></svg><h2 aria-label="Ⅲ단원 탄소 화합물과 반응">탄소 화합물과 반응</h2><p class="q">페트병은 어떻게 옷이 될까?</p><p class="t">1~14차시</p></a>
+</div>
+<section class="list" id="r1">
+  <div class="top"><h2>화학 반응의 세계 Ⅰ단원 · 산 염기 평형</h2></div>
+  <ol>
+    <li><a href="r1-01.html"><span>1~2차시</span><b>두 병을 열면 왜 하얀 연기가 날까?</b><i>산과 염기의 새 정의</i></a></li>
+    <li><a href="r1-02.html"><span>3~5차시</span><b>농도가 같은 식초와 염산, pH도 같을까?</b><i>이온화 상수와 pH</i></a></li>
+    <li><a href="r1-03.html"><span>6~8차시</span><b>두 방울을 더 넣으면 pH는 얼마나 변할까?</b><i>중화 적정 곡선</i></a></li>
+    <li><a href="r1-04.html"><span>9~11차시</span><b>바닷물은 왜 중성이 아닐까?</b><i>염의 가수 분해</i></a></li>
+    <li><a href="r1-05.html"><span>12~14차시</span><b>전력으로 달려도 피의 pH는 왜 그대로일까?</b><i>완충 작용</i></a></li>
+    <li><a href="r1-06.html"><span>15~17차시</span><b>백과사전의 이 문장, 믿어도 될까?</b><i>백과사전 고쳐 쓰기와 Ⅰ단원 마무리</i></a></li>
+  </ol>
+  <div class="foot"><a href="#runits">단원 고르기</a><a href="#r2">다음 단원으로</a></div>
+</section>
+<section class="list two" id="r2">
+  <div class="top"><h2>화학 반응의 세계 Ⅱ단원 · 산화·환원 반응</h2></div>
+  <ol>
+    <li><a href="r2-01.html"><span>1~3차시</span><b>안경은 햇빛 아래에서 왜 저절로 검어질까?</b><i>산화와 환원, 산화수</i></a></li>
+    <li><a href="r2-02.html"><span>4~5차시</span><b>휴대전화 전지 속에서 오가는 리튬은 몇&nbsp;g일까?</b><i>화학 전지의 발전</i></a></li>
+    <li><a href="r2-03.html"><span>6~8차시</span><b>큰 건전지와 작은 건전지는 왜 똑같이 1.5&nbsp;V일까?</b><i>표준 환원 전위</i></a></li>
+    <li><a href="r2-04.html"><span>9~11차시</span><b>은만큼 귀하던 알루미늄은 왜 흔해졌을까?</b><i>전기 분해</i></a></li>
+    <li><a href="r2-05.html"><span>12~14차시</span><b>수소차는 달리면서 물을 얼마나 흘릴까?</b><i>우리 주변의 산화·환원 반응</i></a></li>
+    <li><a href="r2-06.html"><span>15~17차시</span><b>일부러 녹슬게 둔 건물은 왜 무너지지 않을까?</b><i>건축물 프로젝트와 Ⅱ단원 마무리</i></a></li>
+  </ol>
+  <div class="foot"><a href="#runits">단원 고르기</a><a href="#r3">다음 단원으로</a></div>
+</section>
+<section class="list three" id="r3">
+  <div class="top"><h2>화학 반응의 세계 Ⅲ단원 · 탄소 화합물과 반응</h2></div>
+  <ol>
+    <li><a href="r3-01.html"><span>1~3차시</span><b>개미에게 물리면 왜 따가울까?</b><i>여러 가지 탄소 화합물</i></a></li>
+    <li><a href="r3-02.html"><span>4~5차시</span><b>마개를 열어 둔 포도주는 왜 시어질까?</b><i>탄소 화합물의 반응</i></a></li>
+    <li><a href="r3-03.html"><span>6~8차시</span><b>페트병은 어떻게 옷이 될까?</b><i>중합 반응과 고분자</i></a></li>
+    <li><a href="r3-04.html"><span>9~11차시</span><b>열을 내리던 버드나무를 왜 이제 씹지 않을까?</b><i>탄소 화합물의 유용성</i></a></li>
+    <li><a href="r3-05.html"><span>12~14차시</span><b>깨끗이 씻어 버린 병뚜껑은 어디로 갈까?</b><i>업사이클링 프로젝트와 Ⅲ단원 마무리</i></a></li>
+  </ol>
+  <div class="foot"><a href="#runits">단원 고르기</a><a href="#home">과목 고르기</a></div>
 </section>
 </main>
 </body>
