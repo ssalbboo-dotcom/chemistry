@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>화학 수업</title>
+<title>화학 수업 자료</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -29,29 +29,46 @@ ol i{grid-column:2;font-style:normal;opacity:.8}
 ol a:hover b{text-decoration-color:currentColor}
 a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 /* 단원 고르기: 화면 전체를 색으로 나눈다 */
-#units{height:100svh;min-height:560px;display:flex}
-#units a{position:relative;flex:1 1 0;overflow:hidden;display:flex;flex-direction:column;padding:clamp(28px,6vmin,64px) 2.4vw;color:#1d2429;text-decoration:none;transition:flex-grow .55s cubic-bezier(.22,1,.36,1)}
-#units a.two,#units a.four{color:#fff}
-#units .top{height:clamp(27px,4.5vmin,51px)}
-#units a:hover,#units a:focus-visible{flex-grow:1.18}
-#units a:focus-visible{outline-offset:-10px}
-#units .n{height:min(32vmin,12.4vw,400px);align-self:flex-start;margin-top:6vmin;fill:currentColor}
-#units h2{font:900 clamp(26px,5.8vmin,76px)/1.14 var(--fd);letter-spacing:-.045em;margin-top:auto;text-wrap:balance}
-#units .q{font-size:1.15em;margin-top:.5em;max-width:17em;min-height:3em;text-wrap:balance}
-#units .t{font-weight:700;margin-top:.8em}
+.units{height:100svh;min-height:560px;display:flex}
+.units a{position:relative;flex:1 1 0;overflow:hidden;display:flex;flex-direction:column;padding:clamp(28px,6vmin,64px) 2.4vw;color:#1d2429;text-decoration:none;transition:flex-grow .55s cubic-bezier(.22,1,.36,1)}
+.units a.two,.units a.four{color:#fff}
+.units .top{height:clamp(27px,4.5vmin,51px)}
+.units a:hover,.units a:focus-visible{flex-grow:1.18}
+.units a:focus-visible{outline-offset:-10px}
+.units .n{height:min(32vmin,12.4vw,400px);align-self:flex-start;margin-top:6vmin;fill:currentColor}
+.units h2{font:900 clamp(26px,5.8vmin,76px)/1.14 var(--fd);letter-spacing:-.045em;margin-top:auto;text-wrap:balance}
+.units .q{font-size:1.15em;margin-top:.5em;max-width:17em;min-height:3em;text-wrap:balance}
+.units .t{font-weight:700;margin-top:.8em}
 .foot{display:flex;justify-content:space-between;gap:1em}
 .foot a{min-height:48px;display:inline-flex;align-items:center;font-weight:700;color:inherit;text-underline-offset:.3em;text-decoration-thickness:1px}
 .foot a:hover{text-decoration-thickness:3px}
 @media(max-width:700px){ol a{grid-template-columns:1fr}ol i{grid-column:1}
-#units{flex-direction:column}#units a{padding:20px var(--pad)}#units .n{position:absolute;right:var(--pad);top:20px;margin:0;height:76px}#units .top{padding-right:80px}#units .q{margin-top:.4em;min-height:0}#units .t{margin-top:.4em}}
+.units{flex-direction:column}.units a{padding:20px var(--pad)}.units .n{position:absolute;right:var(--pad);top:20px;margin:0;height:76px}.units .top{padding-right:80px}.units .q{margin-top:.4em;min-height:0}.units .t{margin-top:.4em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 과목 고르기: 화면을 셋으로 나눈다 */
+#home{height:100svh;min-height:560px;display:flex}
+#home a,#home .wait{flex:1 1 0;overflow:hidden;display:flex;flex-direction:column;padding:clamp(28px,6vmin,64px) 2.6vw;color:#1d2429;text-decoration:none;transition:flex-grow .55s cubic-bezier(.22,1,.36,1)}
+#home a.two,#home .wait{color:#fff}
+#home a:hover,#home a:focus-visible{flex-grow:1.14}
+#home a:focus-visible{outline-offset:-10px}
+#home svg{height:min(40vmin,18vw);align-self:flex-start;margin-left:-1.6vw}
+#home h1{font:900 clamp(34px,8.8vmin,120px)/1.12 var(--fd);letter-spacing:-.05em;margin-top:auto}
+#home .q{font-size:1.2em;margin-top:.7em;min-height:3em;text-wrap:balance}
+#home .t{font-weight:700;margin-top:.6em}
+.units .sub{font:700 clamp(19px,3.2vmin,36px)/1.4 var(--fd);letter-spacing:-.02em;margin:0}
+@media(max-width:700px){#home{flex-direction:column}#home svg{height:22vmin}}
 </style>
 <meta name="robots" content="noindex">
 </head>
 <body>
 <main>
-<div id="units">
-  <a href="#u1"><div class="top"><h1>화학 수업</h1></div><svg class="n" viewBox="0 0 48 100" aria-hidden="true"><path d="M0 0h48v13H34v74h14v13H0V87h14V13H0z"/></svg><h2 aria-label="Ⅰ단원 화학의 언어">화학의 언어</h2><p class="q">물 한 숟가락에 분자가 몇&nbsp;개 있을까?</p><p class="t">1~14차시</p></a>
+<div id="home">
+  <a href="#units" class="two"><svg viewBox="0 0 600 420" aria-hidden="true"><path d="M300 170L150 300M300 170l150 130" stroke="#fff" stroke-width="26"/><circle cx="300" cy="150" r="120" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="140" cy="310" r="76" fill="#fff"/><circle cx="460" cy="310" r="76" fill="#fff"/></svg><h1>화학</h1><p class="q">물 한 숟가락에 분자가 몇&nbsp;개 있을까?</p><p class="t">4개 단원, 64차시</p></a>
+  <a href="#munits" class="three"><svg viewBox="0 0 600 420" aria-hidden="true"><path d="M300 20Q470 170 430 300Q404 400 300 400T170 300Q160 220 226 160Q240 220 276 226Q250 120 300 20Z" fill="#c4301d" stroke="#1d2429" stroke-width="10" stroke-linejoin="round"/><path d="M306 226Q380 300 350 356Q330 392 300 392T250 350Q244 300 306 226Z" fill="#fff"/></svg><h1>물질과 에너지</h1><p class="q">얼음은 열을 빼앗으면서도 왜 저절로 녹을까?</p><p class="t">4개 단원, 48차시</p></a>
+  <div class="wait four"><svg viewBox="0 0 600 420" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><path d="M300 70L421 140L421 280L300 350L179 280L179 140Z"/><path d="M300 106L390 158" stroke-width="16"/><path d="M390 262L300 314" stroke-width="16"/><path d="M210 262L210 158" stroke-width="16"/></g><circle cx="300" cy="70" r="40" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="421" cy="140" r="40" fill="#f0c22e" stroke="#fff" stroke-width="10"/><circle cx="421" cy="280" r="40" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="300" cy="350" r="40" fill="#f0c22e" stroke="#fff" stroke-width="10"/><circle cx="179" cy="280" r="40" fill="#c4301d" stroke="#fff" stroke-width="10"/><circle cx="179" cy="140" r="40" fill="#f0c22e" stroke="#fff" stroke-width="10"/></svg><h1>화학 반응의 세계</h1><p class="q">산과 염기, 산화와 환원, 탄소 화합물</p><p class="t">수업 준비 중</p></div>
+</div>
+<div id="units" class="units">
+  <a href="#u1"><div class="top"><h2 class="sub">화학</h2></div><svg class="n" viewBox="0 0 48 100" aria-hidden="true"><path d="M0 0h48v13H34v74h14v13H0V87h14V13H0z"/></svg><h2 aria-label="Ⅰ단원 화학의 언어">화학의 언어</h2><p class="q">물 한 숟가락에 분자가 몇&nbsp;개 있을까?</p><p class="t">1~14차시</p></a>
   <a href="#u2" class="two"><div class="top"><p class="say">단원을 눌러 보자.</p></div><svg class="n" viewBox="0 0 88 100" aria-hidden="true"><path d="M0 0h88v13H74v74h14v13H0V87h14V13H0zM34 13v74h20V13z"/></svg><h2 aria-label="Ⅱ단원 물질의 구조와 성질">물질의 구조와 성질</h2><p class="q">풍선 네 개를 묶으면 어떤 모양이 될까?</p><p class="t">1~20차시</p></a>
   <a href="#u3" class="three"><div class="top"></div><svg class="n" viewBox="0 0 128 100" aria-hidden="true"><path d="M0 0h128v13h-14v74h14v13H0V87h14V13H0zM34 13v74h20V13zM74 13v74h20V13z"/></svg><h2 aria-label="Ⅲ단원 화학 평형">화학 평형</h2><p class="q">뚜껑을 닫은 사이다는 가만히 있을까?</p><p class="t">1~14차시</p></a>
   <a href="#u4" class="four"><div class="top"></div><svg class="n" viewBox="0 0 154 100" aria-hidden="true"><path d="M0 0h48v13H34v74h14v13H0V87h14V13H0zM44 0h42v13h-9l22 62 22-62h-9V0h42v13h-12L108 100H90L56 13H44z"/></svg><h2 aria-label="Ⅳ단원 역동적인 화학 반응">역동적인 화학 반응</h2><p class="q">콜라와 포도당 주사액, 어느 쪽이 더 진할까?</p><p class="t">1~16차시</p></a>
@@ -98,7 +115,55 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
     <li><a href="4-11.html"><span>11~13차시</span><b>식초병의 6 %는 정말일까?</b><i>중화 적정</i></a></li>
     <li><a href="4-14.html"><span>14~16차시</span><b>비누로 세수하면 왜 얼굴이 당길까?</b><i>세정제 프로젝트와 단원 마무리</i></a></li>
   </ol>
-  <div class="foot"><a href="#units">단원 고르기</a></div>
+  <div class="foot"><a href="#units">단원 고르기</a><a href="#home">과목 고르기</a></div>
+</section>
+<div id="munits" class="units">
+  <a href="#m1"><div class="top"><h2 class="sub">물질과 에너지</h2></div><svg class="n" viewBox="0 0 48 100" aria-hidden="true"><path d="M0 0h48v13H34v74h14v13H0V87h14V13H0z"/></svg><h2 aria-label="Ⅰ단원 물질의 세 가지 상태">물질의 세 가지 상태</h2><p class="q">겨울 아침, 타이어는 왜 홀쭉해질까?</p><p class="t">1~13차시</p></a>
+  <a href="#m2" class="two"><div class="top"><p class="say">단원을 눌러 보자.</p></div><svg class="n" viewBox="0 0 88 100" aria-hidden="true"><path d="M0 0h88v13H74v74h14v13H0V87h14V13H0zM34 13v74h20V13z"/></svg><h2 aria-label="Ⅱ단원 용액의 성질">용액의 성질</h2><p class="q">바닷물을 마시면 갈증이 풀릴까?</p><p class="t">1~11차시</p></a>
+  <a href="#m3" class="three"><div class="top"></div><svg class="n" viewBox="0 0 128 100" aria-hidden="true"><path d="M0 0h128v13h-14v74h14v13H0V87h14V13H0zM34 13v74h20V13zM74 13v74h20V13z"/></svg><h2 aria-label="Ⅲ단원 화학 변화의 자발성">화학 변화의 자발성</h2><p class="q">얼음은 열을 빼앗으면서도 왜 저절로 녹을까?</p><p class="t">1~11차시</p></a>
+  <a href="#m4" class="four"><div class="top"></div><svg class="n" viewBox="0 0 154 100" aria-hidden="true"><path d="M0 0h48v13H34v74h14v13H0V87h14V13H0zM44 0h42v13h-9l22 62 22-62h-9V0h42v13h-12L108 100H90L56 13H44z"/></svg><h2 aria-label="Ⅳ단원 반응 속도">반응 속도</h2><p class="q">저녁에 마신 커피는 아침까지 얼마나 남을까?</p><p class="t">1~13차시</p></a>
+</div>
+<section class="list" id="m1">
+  <div class="top"><h2>물질과 에너지 Ⅰ단원 · 물질의 세 가지 상태</h2></div>
+  <ol>
+    <li><a href="m1-01.html"><span>1~3차시</span><b>겨울 아침, 타이어는 왜 홀쭉해질까?</b><i>기체의 성질</i></a></li>
+    <li><a href="m1-02.html"><span>4~5차시</span><b>잠수부의 통에는 왜 산소만 넣지 않을까?</b><i>혼합 기체</i></a></li>
+    <li><a href="m1-03.html"><span>6~8차시</span><b>한라산 꼭대기에서 물은 몇 ℃에 끓을까?</b><i>액체와 분자 간 힘</i></a></li>
+    <li><a href="m1-04.html"><span>9~10차시</span><b>금 1&nbsp;g을 두드려 펴면 얼마나 넓어질까?</b><i>고체와 결정</i></a></li>
+    <li><a href="m1-05.html"><span>11~13차시</span><b>드라이아이스가 기체가 되면 얼마나 커질까?</b><i>드라이아이스 프로젝트와 Ⅰ단원 마무리</i></a></li>
+  </ol>
+  <div class="foot"><a href="#munits">단원 고르기</a><a href="#m2">다음 단원으로</a></div>
+</section>
+<section class="list two" id="m2">
+  <div class="top"><h2>물질과 에너지 Ⅱ단원 · 용액의 성질</h2></div>
+  <ol>
+    <li><a href="m2-01.html"><span>1~2차시</span><b>물 위로 보이는 부분은 빙산 전체의 얼마일까?</b><i>물의 특별한 성질</i></a></li>
+    <li><a href="m2-02.html"><span>3~6차시</span><b>부동액을 얼마나 넣어야 −20&nbsp;℃에서 얼지 않을까?</b><i>용액의 성질</i></a></li>
+    <li><a href="m2-03.html"><span>7~8차시</span><b>바닷물을 마시면 갈증이 풀릴까?</b><i>삼투 현상</i></a></li>
+    <li><a href="m2-04.html"><span>9~11차시</span><b>지구의 물이 1&nbsp;L라면 강과 호수의 물은 얼마일까?</b><i>마실 물 프로젝트와 Ⅱ단원 마무리</i></a></li>
+  </ol>
+  <div class="foot"><a href="#munits">단원 고르기</a><a href="#m3">다음 단원으로</a></div>
+</section>
+<section class="list three" id="m3">
+  <div class="top"><h2>물질과 에너지 Ⅲ단원 · 화학 변화의 자발성</h2></div>
+  <ol>
+    <li><a href="m3-01.html"><span>1~2차시</span><b>불 없이 도시락을 데우려면 가루가 얼마나 들까?</b><i>엔탈피와 열화학 반응식</i></a></li>
+    <li><a href="m3-02.html"><span>3~6차시</span><b>흑연을 다이아몬드로 바꾸려면 열이 얼마나 들까?</b><i>헤스 법칙</i></a></li>
+    <li><a href="m3-03.html"><span>7~8차시</span><b>얼음은 열을 빼앗으면서도 왜 저절로 녹을까?</b><i>화학 변화의 자발성</i></a></li>
+    <li><a href="m3-04.html"><span>9~11차시</span><b>누리호는 왜 수소 대신 등유를 골랐을까?</b><i>로켓 연료 프로젝트와 Ⅲ단원 마무리</i></a></li>
+  </ol>
+  <div class="foot"><a href="#munits">단원 고르기</a><a href="#m4">다음 단원으로</a></div>
+</section>
+<section class="list four" id="m4">
+  <div class="top"><h2>물질과 에너지 Ⅳ단원 · 반응 속도</h2></div>
+  <ol>
+    <li><a href="m4-01.html"><span>1~4차시</span><b>발포정이 절반 녹는 때는 몇 초일까?</b><i>화학 반응 속도</i></a></li>
+    <li><a href="m4-02.html"><span>5차시</span><b>저녁에 마신 커피는 아침까지 얼마나 남을까?</b><i>일차 반응과 반감기</i></a></li>
+    <li><a href="m4-03.html"><span>6차시</span><b>나무는 산소 속에서 왜 저절로 타지 않을까?</b><i>반응이 일어나기 위한 조건</i></a></li>
+    <li><a href="m4-04.html"><span>7~10차시</span><b>거품을 솟구치게 한 가루는 얼마나 남을까?</b><i>농도, 온도, 촉매와 반응 속도</i></a></li>
+    <li><a href="m4-05.html"><span>11~13차시</span><b>땅에서 수백 년 가는 병을 몇 시간에 되돌릴까?</b><i>촉매 프로젝트와 Ⅳ단원 마무리</i></a></li>
+  </ol>
+  <div class="foot"><a href="#munits">단원 고르기</a><a href="#home">과목 고르기</a></div>
 </section>
 </main>
 </body>
