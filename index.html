@@ -20,12 +20,13 @@ h1,h2,p,ol{margin:0;padding:0}
 h1,h2{font:700 clamp(19px,3.2vmin,36px)/1.4 var(--fd);letter-spacing:-.02em}
 .say{opacity:.8}
 ol{list-style:none;margin:auto 0}
-ol a{display:grid;grid-template-columns:5.2em 1fr;align-items:baseline;column-gap:1em;padding:clamp(10px,1.7vmin,20px) 0;color:inherit;text-decoration:none}
+ol li{display:grid;grid-template-columns:9.6em 1fr;align-items:center;column-gap:1em}ol a.m{display:block;padding:clamp(10px,1.7vmin,20px) 0;color:inherit;text-decoration:none}
+.cs{display:flex;flex-wrap:wrap;gap:.25em;font-size:.92em;margin:0;font-weight:700;font-variant-numeric:tabular-nums}.cs a{min-width:2.1em;min-height:44px;display:inline-grid;place-items:center;padding:0 .3em;border:2px solid currentColor;border-radius:6px;color:inherit;text-decoration:none;opacity:.85}.cs a:hover{opacity:1;background:rgba(255,255,255,.18)}.cs em{flex-basis:100%;font-style:normal;opacity:.75;font-weight:500;font-size:.78em;line-height:1.2}
 ol b{font:900 clamp(25px,6vmin,78px)/1.16 var(--fd);letter-spacing:-.045em;text-decoration:underline transparent .07em;text-underline-offset:.14em;text-wrap:balance;transition:text-decoration-color .2s}
 .two ol b,#r1 ol b{font-size:clamp(25px,4.9vmin,66px)}
-.two ol a,#r1 ol a{padding:clamp(8px,1.2vmin,16px) 0}
+.two ol a.m,#r1 ol a.m{padding:clamp(8px,1.2vmin,16px) 0}
 ol span{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-ol i{grid-column:2;font-style:normal;opacity:.8}
+ol i{display:block;font-style:normal;opacity:.8}
 ol a:hover b{text-decoration-color:currentColor}
 a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 /* 단원 고르기: 화면 전체를 색으로 나눈다 */
@@ -74,46 +75,46 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
   <a href="#u4" class="four"><div class="top"></div><svg class="n" viewBox="0 0 154 100" aria-hidden="true"><path d="M0 0h48v13H34v74h14v13H0V87h14V13H0zM44 0h42v13h-9l22 62 22-62h-9V0h42v13h-12L108 100H90L56 13H44z"/></svg><h2 aria-label="Ⅳ단원 역동적인 화학 반응">역동적인 화학 반응</h2><p class="q">콜라와 포도당 주사액, 어느 쪽이 더 진할까?</p><p class="t">1~16차시</p></a>
 </div>
 <section class="list" id="u1">
-  <div class="top"><h2>화학 Ⅰ단원 · 화학의 언어</h2><p class="say">질문을 누르면 수업이 열린다.</p></div>
+  <div class="top"><h2>화학 Ⅰ단원 · 화학의 언어</h2><p class="say">질문을 누르면 수업이 열리고, 숫자를 누르면 그 차시부터 열린다.</p></div>
   <ol>
-    <li><a href="1-01.html"><span>1~3차시</span><b>내 방에서 화학을 지우면 무엇이 남을까?</b><i>화학의 유용성</i></a></li>
-    <li><a href="1-04.html"><span>4~7차시</span><b>물 한 숟가락에 분자가 몇 개 있을까?</b><i>몰</i></a></li>
-    <li><a href="1-08.html"><span>8~11차시</span><b>에어백을 부풀리려면 고체가 몇&nbsp;g 필요할까?</b><i>화학 반응식과 양적 관계</i></a></li>
-    <li><a href="1-12.html"><span>12~14차시</span><b>화성에서 감자 키울 물을 만들 수 있을까?</b><i>창의 프로젝트와 Ⅰ단원 마무리</i></a></li>
+    <li><p class="cs"><a href="1-01.html#rm" aria-label="1차시부터">1</a><a href="1-01.html#ol" aria-label="2~3차시부터">2~3</a><em>차시</em></p><a class="m" href="1-01.html"><span hidden>1~3차시</span><b>내 방에서 화학을 지우면 무엇이 남을까?</b><i>화학의 유용성</i></a></li>
+    <li><p class="cs"><a href="1-04.html#s1" aria-label="4차시부터">4</a><a href="1-04.html#s4" aria-label="5차시부터">5</a><a href="1-04.html#mm" aria-label="6차시부터">6</a><a href="1-04.html#cd" aria-label="7차시부터">7</a><em>차시</em></p><a class="m" href="1-04.html"><span hidden>4~7차시</span><b>물 한 숟가락에 분자가 몇 개 있을까?</b><i>몰</i></a></li>
+    <li><p class="cs"><a href="1-08.html#ab" aria-label="8차시부터">8</a><a href="1-08.html#rd" aria-label="9~10차시부터">9~10</a><a href="1-08.html#sc" aria-label="11차시부터">11</a><em>차시</em></p><a class="m" href="1-08.html"><span hidden>8~11차시</span><b>에어백을 부풀리려면 고체가 몇&nbsp;g 필요할까?</b><i>화학 반응식과 양적 관계</i></a></li>
+    <li><p class="cs"><a href="1-12.html#ma" aria-label="12차시부터">12</a><a href="1-12.html#sf" aria-label="13차시부터">13</a><a href="1-12.html#cs" aria-label="14차시부터">14</a><em>차시</em></p><a class="m" href="1-12.html"><span hidden>12~14차시</span><b>화성에서 감자 키울 물을 만들 수 있을까?</b><i>창의 프로젝트와 Ⅰ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#units">단원 고르기</a><a href="#u2">다음 단원으로</a></div>
 </section>
 <section class="list two" id="u2">
   <div class="top"><h2>화학 Ⅱ단원 · 물질의 구조와 성질</h2></div>
   <ol>
-    <li><a href="2-01.html"><span>1~3차시</span><b>물 한 컵으로 수소차는 얼마나 달릴까?</b><i>화학 결합의 전기적 성질</i></a></li>
-    <li><a href="2-04.html"><span>4~6차시</span><b>소금은 고체인데 염화 수소는 왜 기체일까?</b><i>전기음성도와 결합의 극성</i></a></li>
-    <li><a href="2-07.html"><span>7~9차시</span><b>과자 봉지 속에는 왜 질소가 들어 있을까?</b><i>루이스 전자점식</i></a></li>
-    <li><a href="2-10.html"><span>10~13차시</span><b>풍선 네 개를 묶으면 어떤 모양이 될까?</b><i>분자의 구조</i></a></li>
-    <li><a href="2-14.html"><span>14~17차시</span><b>입안이 매울 때 물과 우유, 무엇을 마실까?</b><i>분자의 극성</i></a></li>
-    <li><a href="2-18.html"><span>18~20차시</span><b>어느 거품이 더 오래갈까?</b><i>생크림 프로젝트와 Ⅱ단원 마무리</i></a></li>
+    <li><p class="cs"><a href="2-01.html#cu" aria-label="1차시부터">1</a><a href="2-01.html#el" aria-label="2차시부터">2</a><a href="2-01.html#la" aria-label="3차시부터">3</a><em>차시</em></p><a class="m" href="2-01.html"><span hidden>1~3차시</span><b>물 한 컵으로 수소차는 얼마나 달릴까?</b><i>화학 결합의 전기적 성질</i></a></li>
+    <li><p class="cs"><a href="2-04.html#sa" aria-label="4차시부터">4</a><a href="2-04.html#sh" aria-label="5차시부터">5</a><a href="2-04.html#pa" aria-label="6차시부터">6</a><em>차시</em></p><a class="m" href="2-04.html"><span hidden>4~6차시</span><b>소금은 고체인데 염화 수소는 왜 기체일까?</b><i>전기음성도와 결합의 극성</i></a></li>
+    <li><p class="cs"><a href="2-07.html#sn" aria-label="7차시부터">7</a><a href="2-07.html#pr" aria-label="8차시부터">8</a><a href="2-07.html#ct" aria-label="9차시부터">9</a><em>차시</em></p><a class="m" href="2-07.html"><span hidden>7~9차시</span><b>과자 봉지 속에는 왜 질소가 들어 있을까?</b><i>루이스 전자점식</i></a></li>
+    <li><p class="cs"><a href="2-10.html#bn" aria-label="10차시부터">10</a><a href="2-10.html#md" aria-label="11차시부터">11</a><a href="2-10.html#nm" aria-label="12차시부터">12</a><a href="2-10.html#sh" aria-label="13차시부터">13</a><em>차시</em></p><a class="m" href="2-10.html"><span hidden>10~13차시</span><b>풍선 네 개를 묶으면 어떤 모양이 될까?</b><i>분자의 구조</i></a></li>
+    <li><p class="cs"><a href="2-14.html#hr" aria-label="14차시부터">14</a><a href="2-14.html#wt" aria-label="15차시부터">15</a><a href="2-14.html#hx" aria-label="16차시부터">16</a><a href="2-14.html#vs" aria-label="17차시부터">17</a><em>차시</em></p><a class="m" href="2-14.html"><span hidden>14~17차시</span><b>입안이 매울 때 물과 우유, 무엇을 마실까?</b><i>분자의 극성</i></a></li>
+    <li><p class="cs"><a href="2-18.html#fo" aria-label="18차시부터">18</a><a href="2-18.html#de" aria-label="19차시부터">19</a><a href="2-18.html#cs" aria-label="20차시부터">20</a><em>차시</em></p><a class="m" href="2-18.html"><span hidden>18~20차시</span><b>어느 거품이 더 오래갈까?</b><i>생크림 프로젝트와 Ⅱ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#units">단원 고르기</a><a href="#u3">다음 단원으로</a></div>
 </section>
 <section class="list three" id="u3">
   <div class="top"><h2>화학 Ⅲ단원 · 화학 평형</h2></div>
   <ol>
-    <li><a href="3-01.html"><span>1~3차시</span><b>뚜껑을 닫은 사이다는 가만히 있을까?</b><i>가역 반응과 화학 평형</i></a></li>
-    <li><a href="3-04.html"><span>4~6차시</span><b>공기 1000개 속에 일산화 탄소가 몇 개면 위험할까?</b><i>평형 상수</i></a></li>
-    <li><a href="3-07.html"><span>7~9차시</span><b>갈색 기체를 누르면 색이 진해질까, 옅어질까?</b><i>평형의 이동: 농도와 압력</i></a></li>
-    <li><a href="3-10.html"><span>10~11차시</span><b>암모니아 공장은 왜 손해인 줄 알면서 뜨겁게 할까?</b><i>평형의 이동: 온도와 암모니아</i></a></li>
-    <li><a href="3-12.html"><span>12~14차시</span><b>만지지 않고 뜨거운 컵을 알아볼 수 있을까?</b><i>창의 프로젝트와 Ⅲ단원 마무리</i></a></li>
+    <li><p class="cs"><a href="3-01.html#so" aria-label="1차시부터">1</a><a href="3-01.html#no" aria-label="2차시부터">2</a><a href="3-01.html#wa" aria-label="3차시부터">3</a><em>차시</em></p><a class="m" href="3-01.html"><span hidden>1~3차시</span><b>뚜껑을 닫은 사이다는 가만히 있을까?</b><i>가역 반응과 화학 평형</i></a></li>
+    <li><p class="cs"><a href="3-04.html#te" aria-label="4차시부터">4</a><a href="3-04.html#kk" aria-label="5차시부터">5</a><a href="3-04.html#qk" aria-label="6차시부터">6</a><em>차시</em></p><a class="m" href="3-04.html"><span hidden>4~6차시</span><b>공기 1000개 속에 일산화 탄소가 몇 개면 위험할까?</b><i>평형 상수</i></a></li>
+    <li><p class="cs"><a href="3-07.html#sy" aria-label="7차시부터">7</a><a href="3-07.html#cr" aria-label="8차시부터">8</a><a href="3-07.html#ps" aria-label="9차시부터">9</a><em>차시</em></p><a class="m" href="3-07.html"><span hidden>7~9차시</span><b>갈색 기체를 누르면 색이 진해질까, 옅어질까?</b><i>평형의 이동: 농도와 압력</i></a></li>
+    <li><p class="cs"><a href="3-10.html#fa" aria-label="10차시부터">10</a><a href="3-10.html#hb" aria-label="11차시부터">11</a><em>차시</em></p><a class="m" href="3-10.html"><span hidden>10~11차시</span><b>암모니아 공장은 왜 손해인 줄 알면서 뜨겁게 할까?</b><i>평형의 이동: 온도와 암모니아</i></a></li>
+    <li><p class="cs"><a href="3-12.html#cu" aria-label="12차시부터">12</a><a href="3-12.html#de" aria-label="13차시부터">13</a><a href="3-12.html#cs" aria-label="14차시부터">14</a><em>차시</em></p><a class="m" href="3-12.html"><span hidden>12~14차시</span><b>만지지 않고 뜨거운 컵을 알아볼 수 있을까?</b><i>창의 프로젝트와 Ⅲ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#units">단원 고르기</a><a href="#u4">다음 단원으로</a></div>
 </section>
 <section class="list four" id="u4">
   <div class="top"><h2>화학 Ⅳ단원 · 역동적인 화학 반응</h2></div>
   <ol>
-    <li><a href="4-01.html"><span>1~3차시</span><b>콜라와 포도당 주사액, 어느 쪽이 더 진할까?</b><i>몰농도</i></a></li>
-    <li><a href="4-04.html"><span>4~7차시</span><b>위 속은 작은창자 속보다 몇 배 더 산성일까?</b><i>물의 자동 이온화와 pH</i></a></li>
-    <li><a href="4-08.html"><span>8~10차시</span><b>제산제 한 알은 위산을 얼마나 없앨까?</b><i>중화 반응</i></a></li>
-    <li><a href="4-11.html"><span>11~13차시</span><b>식초병의 6 %는 정말일까?</b><i>중화 적정</i></a></li>
-    <li><a href="4-14.html"><span>14~16차시</span><b>비누로 세수하면 왜 얼굴이 당길까?</b><i>세정제 프로젝트와 단원 마무리</i></a></li>
+    <li><p class="cs"><a href="4-01.html#co" aria-label="1차시부터">1</a><a href="4-01.html#pl" aria-label="2차시부터">2</a><a href="4-01.html#di" aria-label="3차시부터">3</a><em>차시</em></p><a class="m" href="4-01.html"><span hidden>1~3차시</span><b>콜라와 포도당 주사액, 어느 쪽이 더 진할까?</b><i>몰농도</i></a></li>
+    <li><p class="cs"><a href="4-04.html#st" aria-label="4차시부터">4</a><a href="4-04.html#ph" aria-label="5차시부터">5</a><a href="4-04.html#dl" aria-label="6~7차시부터">6~7</a><em>차시</em></p><a class="m" href="4-04.html"><span hidden>4~7차시</span><b>위 속은 작은창자 속보다 몇 배 더 산성일까?</b><i>물의 자동 이온화와 pH</i></a></li>
+    <li><p class="cs"><a href="4-08.html#ti" aria-label="8차시부터">8</a><a href="4-08.html#io" aria-label="9차시부터">9</a><a href="4-08.html#vo" aria-label="10차시부터">10</a><em>차시</em></p><a class="m" href="4-08.html"><span hidden>8~10차시</span><b>제산제 한 알은 위산을 얼마나 없앨까?</b><i>중화 반응</i></a></li>
+    <li><p class="cs"><a href="4-11.html#vi" aria-label="11~12차시부터">11~12</a><a href="4-11.html#pr" aria-label="13차시부터">13</a><em>차시</em></p><a class="m" href="4-11.html"><span hidden>11~13차시</span><b>식초병의 6 %는 정말일까?</b><i>중화 적정</i></a></li>
+    <li><p class="cs"><a href="4-14.html#so" aria-label="14차시부터">14</a><a href="4-14.html#rx" aria-label="15차시부터">15</a><a href="4-14.html#hb" aria-label="16차시부터">16</a><em>차시</em></p><a class="m" href="4-14.html"><span hidden>14~16차시</span><b>비누로 세수하면 왜 얼굴이 당길까?</b><i>세정제 프로젝트와 단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#units">단원 고르기</a><a href="#home">과목 고르기</a></div>
 </section>
@@ -126,42 +127,42 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 <section class="list" id="m1">
   <div class="top"><h2>물질과 에너지 Ⅰ단원 · 물질의 세 가지 상태</h2></div>
   <ol>
-    <li><a href="m1-01.html"><span>1~3차시</span><b>겨울 아침, 타이어는 왜 홀쭉해질까?</b><i>기체의 성질</i></a></li>
-    <li><a href="m1-02.html"><span>4~5차시</span><b>잠수부의 통에는 왜 산소만 넣지 않을까?</b><i>혼합 기체</i></a></li>
-    <li><a href="m1-03.html"><span>6~8차시</span><b>한라산 꼭대기에서 물은 몇 ℃에 끓을까?</b><i>액체와 분자 간 힘</i></a></li>
-    <li><a href="m1-04.html"><span>9~10차시</span><b>금 1&nbsp;g을 두드려 펴면 얼마나 넓어질까?</b><i>고체와 결정</i></a></li>
-    <li><a href="m1-05.html"><span>11~13차시</span><b>드라이아이스가 기체가 되면 얼마나 커질까?</b><i>드라이아이스 프로젝트와 Ⅰ단원 마무리</i></a></li>
+    <li><p class="cs"><a href="m1-01.html#ti" aria-label="1차시부터">1</a><a href="m1-01.html#fo" aria-label="2차시부터">2</a><a href="m1-01.html#un" aria-label="3차시부터">3</a><em>차시</em></p><a class="m" href="m1-01.html"><span hidden>1~3차시</span><b>겨울 아침, 타이어는 왜 홀쭉해질까?</b><i>기체의 성질</i></a></li>
+    <li><p class="cs"><a href="m1-02.html#di" aria-label="4차시부터">4</a><a href="m1-02.html#va" aria-label="5차시부터">5</a><em>차시</em></p><a class="m" href="m1-02.html"><span hidden>4~5차시</span><b>잠수부의 통에는 왜 산소만 넣지 않을까?</b><i>혼합 기체</i></a></li>
+    <li><p class="cs"><a href="m1-03.html#ra" aria-label="6차시부터">6</a><a href="m1-03.html#ws" aria-label="7차시부터">7</a><a href="m1-03.html#vp" aria-label="8차시부터">8</a><em>차시</em></p><a class="m" href="m1-03.html"><span hidden>6~8차시</span><b>한라산 꼭대기에서 물은 몇 ℃에 끓을까?</b><i>액체와 분자 간 힘</i></a></li>
+    <li><p class="cs"><a href="m1-04.html#go" aria-label="9차시부터">9</a><a href="m1-04.html#mo" aria-label="10차시부터">10</a><em>차시</em></p><a class="m" href="m1-04.html"><span hidden>9~10차시</span><b>금 1&nbsp;g을 두드려 펴면 얼마나 넓어질까?</b><i>고체와 결정</i></a></li>
+    <li><p class="cs"><a href="m1-05.html#ic" aria-label="11차시부터">11</a><a href="m1-05.html#de" aria-label="12차시부터">12</a><a href="m1-05.html#li" aria-label="13차시부터">13</a><em>차시</em></p><a class="m" href="m1-05.html"><span hidden>11~13차시</span><b>드라이아이스가 기체가 되면 얼마나 커질까?</b><i>드라이아이스 프로젝트와 Ⅰ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#munits">단원 고르기</a><a href="#m2">다음 단원으로</a></div>
 </section>
 <section class="list two" id="m2">
   <div class="top"><h2>물질과 에너지 Ⅱ단원 · 용액의 성질</h2></div>
   <ol>
-    <li><a href="m2-01.html"><span>1~2차시</span><b>물 위로 보이는 부분은 빙산 전체의 얼마일까?</b><i>물의 특별한 성질</i></a></li>
-    <li><a href="m2-02.html"><span>3~6차시</span><b>부동액을 얼마나 넣어야 −20&nbsp;℃에서 얼지 않을까?</b><i>용액의 성질</i></a></li>
-    <li><a href="m2-03.html"><span>7~8차시</span><b>바닷물을 마시면 갈증이 풀릴까?</b><i>삼투 현상</i></a></li>
-    <li><a href="m2-04.html"><span>9~11차시</span><b>지구의 물이 1&nbsp;L라면 강과 호수의 물은 얼마일까?</b><i>마실 물 프로젝트와 Ⅱ단원 마무리</i></a></li>
+    <li><p class="cs"><a href="m2-01.html#ib" aria-label="1차시부터">1</a><a href="m2-01.html#co" aria-label="2차시부터">2</a><em>차시</em></p><a class="m" href="m2-01.html"><span hidden>1~2차시</span><b>물 위로 보이는 부분은 빙산 전체의 얼마일까?</b><i>물의 특별한 성질</i></a></li>
+    <li><p class="cs"><a href="m2-02.html#ca" aria-label="3차시부터">3</a><a href="m2-02.html#bo" aria-label="4차시부터">4</a><a href="m2-02.html#mk" aria-label="5차시부터">5</a><a href="m2-02.html#pl" aria-label="6차시부터">6</a><em>차시</em></p><a class="m" href="m2-02.html"><span hidden>3~6차시</span><b>부동액을 얼마나 넣어야 −20&nbsp;℃에서 얼지 않을까?</b><i>용액의 성질</i></a></li>
+    <li><p class="cs"><a href="m2-03.html#se" aria-label="7차시부터">7</a><a href="m2-03.html#ex" aria-label="8차시부터">8</a><em>차시</em></p><a class="m" href="m2-03.html"><span hidden>7~8차시</span><b>바닷물을 마시면 갈증이 풀릴까?</b><i>삼투 현상</i></a></li>
+    <li><p class="cs"><a href="m2-04.html#be" aria-label="9차시부터">9</a><a href="m2-04.html#ch" aria-label="10차시부터">10</a><a href="m2-04.html#li" aria-label="11차시부터">11</a><em>차시</em></p><a class="m" href="m2-04.html"><span hidden>9~11차시</span><b>지구의 물이 1&nbsp;L라면 강과 호수의 물은 얼마일까?</b><i>마실 물 프로젝트와 Ⅱ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#munits">단원 고르기</a><a href="#m3">다음 단원으로</a></div>
 </section>
 <section class="list three" id="m3">
   <div class="top"><h2>물질과 에너지 Ⅲ단원 · 화학 변화의 자발성</h2></div>
   <ol>
-    <li><a href="m3-01.html"><span>1~2차시</span><b>불 없이 도시락을 데우려면 가루가 얼마나 들까?</b><i>엔탈피와 열화학 반응식</i></a></li>
-    <li><a href="m3-02.html"><span>3~6차시</span><b>흑연을 다이아몬드로 바꾸려면 열이 얼마나 들까?</b><i>헤스 법칙</i></a></li>
-    <li><a href="m3-03.html"><span>7~8차시</span><b>얼음은 열을 빼앗으면서도 왜 저절로 녹을까?</b><i>화학 변화의 자발성</i></a></li>
-    <li><a href="m3-04.html"><span>9~11차시</span><b>누리호는 왜 수소 대신 등유를 골랐을까?</b><i>로켓 연료 프로젝트와 Ⅲ단원 마무리</i></a></li>
+    <li><p class="cs"><a href="m3-01.html#do" aria-label="1차시부터">1</a><a href="m3-01.html#cu" aria-label="2차시부터">2</a><em>차시</em></p><a class="m" href="m3-01.html"><span hidden>1~2차시</span><b>불 없이 도시락을 데우려면 가루가 얼마나 들까?</b><i>엔탈피와 열화학 반응식</i></a></li>
+    <li><p class="cs"><a href="m3-02.html#di" aria-label="3차시부터">3</a><a href="m3-02.html#ex" aria-label="4차시부터">4</a><a href="m3-02.html#fo" aria-label="5~6차시부터">5~6</a><em>차시</em></p><a class="m" href="m3-02.html"><span hidden>3~6차시</span><b>흑연을 다이아몬드로 바꾸려면 열이 얼마나 들까?</b><i>헤스 법칙</i></a></li>
+    <li><p class="cs"><a href="m3-03.html#ic" aria-label="7차시부터">7</a><a href="m3-03.html#sy" aria-label="8차시부터">8</a><em>차시</em></p><a class="m" href="m3-03.html"><span hidden>7~8차시</span><b>얼음은 열을 빼앗으면서도 왜 저절로 녹을까?</b><i>화학 변화의 자발성</i></a></li>
+    <li><p class="cs"><a href="m3-04.html#nu" aria-label="9차시부터">9</a><a href="m3-04.html#wh" aria-label="10차시부터">10</a><a href="m3-04.html#li" aria-label="11차시부터">11</a><em>차시</em></p><a class="m" href="m3-04.html"><span hidden>9~11차시</span><b>누리호는 왜 수소 대신 등유를 골랐을까?</b><i>로켓 연료 프로젝트와 Ⅲ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#munits">단원 고르기</a><a href="#m4">다음 단원으로</a></div>
 </section>
 <section class="list four" id="m4">
   <div class="top"><h2>물질과 에너지 Ⅳ단원 · 반응 속도</h2></div>
   <ol>
-    <li><a href="m4-01.html"><span>1~4차시</span><b>발포정이 절반 녹는 때는 몇 초일까?</b><i>화학 반응 속도</i></a></li>
-    <li><a href="m4-02.html"><span>5차시</span><b>저녁에 마신 커피는 아침까지 얼마나 남을까?</b><i>일차 반응과 반감기</i></a></li>
-    <li><a href="m4-03.html"><span>6차시</span><b>나무는 산소 속에서 왜 저절로 타지 않을까?</b><i>반응이 일어나기 위한 조건</i></a></li>
-    <li><a href="m4-04.html"><span>7~10차시</span><b>거품을 솟구치게 한 가루는 얼마나 남을까?</b><i>농도, 온도, 촉매와 반응 속도</i></a></li>
-    <li><a href="m4-05.html"><span>11~13차시</span><b>땅에서 수백 년 가는 병을 몇 시간에 되돌릴까?</b><i>촉매 프로젝트와 Ⅳ단원 마무리</i></a></li>
+    <li><p class="cs"><a href="m4-01.html#ti" aria-label="1차시부터">1</a><a href="m4-01.html#mg" aria-label="2차시부터">2</a><a href="m4-01.html#co" aria-label="3차시부터">3</a><a href="m4-01.html#ra" aria-label="4차시부터">4</a><em>차시</em></p><a class="m" href="m4-01.html"><span hidden>1~4차시</span><b>발포정이 절반 녹는 때는 몇 초일까?</b><i>화학 반응 속도</i></a></li>
+    <li><p class="cs"><a href="m4-02.html#cf" aria-label="5차시부터">5</a><em>차시</em></p><a class="m" href="m4-02.html"><span hidden>5차시</span><b>저녁에 마신 커피는 아침까지 얼마나 남을까?</b><i>일차 반응과 반감기</i></a></li>
+    <li><p class="cs"><a href="m4-03.html#wd" aria-label="6차시부터">6</a><em>차시</em></p><a class="m" href="m4-03.html"><span hidden>6차시</span><b>나무는 산소 속에서 왜 저절로 타지 않을까?</b><i>반응이 일어나기 위한 조건</i></a></li>
+    <li><p class="cs"><a href="m4-04.html#el" aria-label="7차시부터">7</a><a href="m4-04.html#tc" aria-label="8차시부터">8</a><a href="m4-04.html#cy" aria-label="9~10차시부터">9~10</a><em>차시</em></p><a class="m" href="m4-04.html"><span hidden>7~10차시</span><b>거품을 솟구치게 한 가루는 얼마나 남을까?</b><i>농도, 온도, 촉매와 반응 속도</i></a></li>
+    <li><p class="cs"><a href="m4-05.html#pe" aria-label="11~12차시부터">11~12</a><a href="m4-05.html#gr" aria-label="13차시부터">13</a><em>차시</em></p><a class="m" href="m4-05.html"><span hidden>11~13차시</span><b>땅에서 수백 년 가는 병을 몇 시간에 되돌릴까?</b><i>촉매 프로젝트와 Ⅳ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#munits">단원 고르기</a><a href="#home">과목 고르기</a></div>
 </section>
@@ -173,35 +174,35 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 <section class="list" id="r1">
   <div class="top"><h2>화학 반응의 세계 Ⅰ단원 · 산 염기 평형</h2></div>
   <ol>
-    <li><a href="r1-01.html"><span>1~2차시</span><b>두 병을 열면 왜 하얀 연기가 날까?</b><i>산과 염기의 새 정의</i></a></li>
-    <li><a href="r1-02.html"><span>3~5차시</span><b>농도가 같은 식초와 염산, pH도 같을까?</b><i>이온화 상수와 pH</i></a></li>
-    <li><a href="r1-03.html"><span>6~8차시</span><b>두 방울을 더 넣으면 pH는 얼마나 변할까?</b><i>중화 적정 곡선</i></a></li>
-    <li><a href="r1-04.html"><span>9~11차시</span><b>바닷물은 왜 중성이 아닐까?</b><i>염의 가수 분해</i></a></li>
-    <li><a href="r1-05.html"><span>12~14차시</span><b>전력으로 달려도 피의 pH는 왜 그대로일까?</b><i>완충 작용</i></a></li>
-    <li><a href="r1-06.html"><span>15~17차시</span><b>백과사전의 이 문장, 믿어도 될까?</b><i>백과사전 고쳐 쓰기와 Ⅰ단원 마무리</i></a></li>
+    <li><p class="cs"><a href="r1-01.html#sm" aria-label="1차시부터">1</a><a href="r1-01.html#rv" aria-label="2차시부터">2</a><em>차시</em></p><a class="m" href="r1-01.html"><span hidden>1~2차시</span><b>두 병을 열면 왜 하얀 연기가 날까?</b><i>산과 염기의 새 정의</i></a></li>
+    <li><p class="cs"><a href="r1-02.html#vi" aria-label="3차시부터">3</a><a href="r1-02.html#la" aria-label="4차시부터">4</a><a href="r1-02.html#ph" aria-label="5차시부터">5</a><em>차시</em></p><a class="m" href="r1-02.html"><span hidden>3~5차시</span><b>농도가 같은 식초와 염산, pH도 같을까?</b><i>이온화 상수와 pH</i></a></li>
+    <li><p class="cs"><a href="r1-03.html#dr" aria-label="6차시부터">6</a><a href="r1-03.html#pl" aria-label="7차시부터">7</a><a href="r1-03.html#rd" aria-label="8차시부터">8</a><em>차시</em></p><a class="m" href="r1-03.html"><span hidden>6~8차시</span><b>두 방울을 더 넣으면 pH는 얼마나 변할까?</b><i>중화 적정 곡선</i></a></li>
+    <li><p class="cs"><a href="r1-04.html#se" aria-label="9차시부터">9</a><a href="r1-04.html#hy" aria-label="10차시부터">10</a><a href="r1-04.html#pr" aria-label="11차시부터">11</a><em>차시</em></p><a class="m" href="r1-04.html"><span hidden>9~11차시</span><b>바닷물은 왜 중성이 아닐까?</b><i>염의 가수 분해</i></a></li>
+    <li><p class="cs"><a href="r1-05.html#ru" aria-label="12차시부터">12</a><a href="r1-05.html#ad" aria-label="13차시부터">13</a><a href="r1-05.html#bl" aria-label="14차시부터">14</a><em>차시</em></p><a class="m" href="r1-05.html"><span hidden>12~14차시</span><b>전력으로 달려도 피의 pH는 왜 그대로일까?</b><i>완충 작용</i></a></li>
+    <li><p class="cs"><a href="r1-06.html#wi" aria-label="15차시부터">15</a><a href="r1-06.html#rv" aria-label="16차시부터">16</a><a href="r1-06.html#ro" aria-label="17차시부터">17</a><em>차시</em></p><a class="m" href="r1-06.html"><span hidden>15~17차시</span><b>백과사전의 이 문장, 믿어도 될까?</b><i>백과사전 고쳐 쓰기와 Ⅰ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#runits">단원 고르기</a><a href="#r2">다음 단원으로</a></div>
 </section>
 <section class="list two" id="r2">
   <div class="top"><h2>화학 반응의 세계 Ⅱ단원 · 산화·환원 반응</h2></div>
   <ol>
-    <li><a href="r2-01.html"><span>1~3차시</span><b>안경은 햇빛 아래에서 왜 저절로 검어질까?</b><i>산화와 환원, 산화수</i></a></li>
-    <li><a href="r2-02.html"><span>4~5차시</span><b>휴대전화 전지 속에서 오가는 리튬은 몇&nbsp;g일까?</b><i>화학 전지의 발전</i></a></li>
-    <li><a href="r2-03.html"><span>6~8차시</span><b>큰 건전지와 작은 건전지는 왜 똑같이 1.5&nbsp;V일까?</b><i>표준 환원 전위</i></a></li>
-    <li><a href="r2-04.html"><span>9~11차시</span><b>은만큼 귀하던 알루미늄은 왜 흔해졌을까?</b><i>전기 분해</i></a></li>
-    <li><a href="r2-05.html"><span>12~14차시</span><b>수소차는 달리면서 물을 얼마나 흘릴까?</b><i>우리 주변의 산화·환원 반응</i></a></li>
-    <li><a href="r2-06.html"><span>15~17차시</span><b>일부러 녹슬게 둔 건물은 왜 무너지지 않을까?</b><i>건축물 프로젝트와 Ⅱ단원 마무리</i></a></li>
+    <li><p class="cs"><a href="r2-01.html#le" aria-label="1차시부터">1</a><a href="r2-01.html#hf" aria-label="2차시부터">2</a><a href="r2-01.html#fe" aria-label="3차시부터">3</a><em>차시</em></p><a class="m" href="r2-01.html"><span hidden>1~3차시</span><b>안경은 햇빛 아래에서 왜 저절로 검어질까?</b><i>산화와 환원, 산화수</i></a></li>
+    <li><p class="cs"><a href="r2-02.html#ph" aria-label="4차시부터">4</a><a href="r2-02.html#dr" aria-label="5차시부터">5</a><em>차시</em></p><a class="m" href="r2-02.html"><span hidden>4~5차시</span><b>휴대전화 전지 속에서 오가는 리튬은 몇&nbsp;g일까?</b><i>화학 전지의 발전</i></a></li>
+    <li><p class="cs"><a href="r2-03.html#wf" aria-label="6차시부터">6</a><a href="r2-03.html#he" aria-label="7차시부터">7</a><a href="r2-03.html#ex" aria-label="8차시부터">8</a><em>차시</em></p><a class="m" href="r2-03.html"><span hidden>6~8차시</span><b>큰 건전지와 작은 건전지는 왜 똑같이 1.5&nbsp;V일까?</b><i>표준 환원 전위</i></a></li>
+    <li><p class="cs"><a href="r2-04.html#al" aria-label="9차시부터">9</a><a href="r2-04.html#re" aria-label="10차시부터">10</a><a href="r2-04.html#ex" aria-label="11차시부터">11</a><em>차시</em></p><a class="m" href="r2-04.html"><span hidden>9~11차시</span><b>은만큼 귀하던 알루미늄은 왜 흔해졌을까?</b><i>전기 분해</i></a></li>
+    <li><p class="cs"><a href="r2-05.html#car" aria-label="12차시부터">12</a><a href="r2-05.html#fc" aria-label="13차시부터">13</a><a href="r2-05.html#de" aria-label="14차시부터">14</a><em>차시</em></p><a class="m" href="r2-05.html"><span hidden>12~14차시</span><b>수소차는 달리면서 물을 얼마나 흘릴까?</b><i>우리 주변의 산화·환원 반응</i></a></li>
+    <li><p class="cs"><a href="r2-06.html#ru" aria-label="15차시부터">15</a><a href="r2-06.html#wr" aria-label="16차시부터">16</a><a href="r2-06.html#map" aria-label="17차시부터">17</a><em>차시</em></p><a class="m" href="r2-06.html"><span hidden>15~17차시</span><b>일부러 녹슬게 둔 건물은 왜 무너지지 않을까?</b><i>건축물 프로젝트와 Ⅱ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#runits">단원 고르기</a><a href="#r3">다음 단원으로</a></div>
 </section>
 <section class="list three" id="r3">
   <div class="top"><h2>화학 반응의 세계 Ⅲ단원 · 탄소 화합물과 반응</h2></div>
   <ol>
-    <li><a href="r3-01.html"><span>1~3차시</span><b>개미에게 물리면 왜 따가울까?</b><i>여러 가지 탄소 화합물</i></a></li>
-    <li><a href="r3-02.html"><span>4~5차시</span><b>마개를 열어 둔 포도주는 왜 시어질까?</b><i>탄소 화합물의 반응</i></a></li>
-    <li><a href="r3-03.html"><span>6~8차시</span><b>페트병은 어떻게 옷이 될까?</b><i>중합 반응과 고분자</i></a></li>
-    <li><a href="r3-04.html"><span>9~11차시</span><b>열을 내리던 버드나무를 왜 이제 씹지 않을까?</b><i>탄소 화합물의 유용성</i></a></li>
-    <li><a href="r3-05.html"><span>12~14차시</span><b>깨끗이 씻어 버린 병뚜껑은 어디로 갈까?</b><i>업사이클링 프로젝트와 Ⅲ단원 마무리</i></a></li>
+    <li><p class="cs"><a href="r3-01.html#an" aria-label="1차시부터">1</a><a href="r3-01.html#bu" aria-label="2차시부터">2</a><a href="r3-01.html#al" aria-label="3차시부터">3</a><em>차시</em></p><a class="m" href="r3-01.html"><span hidden>1~3차시</span><b>개미에게 물리면 왜 따가울까?</b><i>여러 가지 탄소 화합물</i></a></li>
+    <li><p class="cs"><a href="r3-02.html#wi" aria-label="4차시부터">4</a><a href="r3-02.html#ag" aria-label="5차시부터">5</a><em>차시</em></p><a class="m" href="r3-02.html"><span hidden>4~5차시</span><b>마개를 열어 둔 포도주는 왜 시어질까?</b><i>탄소 화합물의 반응</i></a></li>
+    <li><p class="cs"><a href="r3-03.html#pt" aria-label="6차시부터">6</a><a href="r3-03.html#pl" aria-label="7차시부터">7</a><a href="r3-03.html#ro" aria-label="8차시부터">8</a><em>차시</em></p><a class="m" href="r3-03.html"><span hidden>6~8차시</span><b>페트병은 어떻게 옷이 될까?</b><i>중합 반응과 고분자</i></a></li>
+    <li><p class="cs"><a href="r3-04.html#wi" aria-label="9차시부터">9</a><a href="r3-04.html#ex" aria-label="10차시부터">10</a><a href="r3-04.html#pe" aria-label="11차시부터">11</a><em>차시</em></p><a class="m" href="r3-04.html"><span hidden>9~11차시</span><b>열을 내리던 버드나무를 왜 이제 씹지 않을까?</b><i>탄소 화합물의 유용성</i></a></li>
+    <li><p class="cs"><a href="r3-05.html#ca" aria-label="12차시부터">12</a><a href="r3-05.html#mk" aria-label="13차시부터">13</a><a href="r3-05.html#map" aria-label="14차시부터">14</a><em>차시</em></p><a class="m" href="r3-05.html"><span hidden>12~14차시</span><b>깨끗이 씻어 버린 병뚜껑은 어디로 갈까?</b><i>업사이클링 프로젝트와 Ⅲ단원 마무리</i></a></li>
   </ol>
   <div class="foot"><a href="#runits">단원 고르기</a><a href="#home">과목 고르기</a></div>
 </section>

@@ -130,6 +130,19 @@ canvas.draw{display:block}
 .sl{display:flex;align-items:center;gap:1em;font:700 clamp(20px,3.6vmin,46px)/1.2 var(--fd);margin:.5em 0}.sl span{white-space:nowrap}
 .sl input{flex:1;height:clamp(48px,6.4vmin,70px);margin:0;color:inherit;appearance:none;-webkit-appearance:none;background:linear-gradient(currentColor,currentColor) center/100% 8px no-repeat;cursor:pointer}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:clamp(44px,6vmin,66px);height:clamp(44px,6vmin,66px);border-radius:50%;background:#fff;border:7px solid var(--red)}
+
+/* ===== 교실 도구 ===== */
+/* ===== 교실 도구: 펜, 가리기, 이어 보기 ===== */
+#ink{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;touch-action:none}
+#ink.on{pointer-events:auto;cursor:crosshair}
+#pen[aria-pressed=true]{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.3em}
+#cover{position:fixed;inset:0;z-index:20;background:#000;cursor:pointer}
+#cover[hidden]{display:none}
+#toc .keys{margin:2.2em 0 0;font-size:.7em;color:#a9b8c0}
+#toc .keys b{display:inline-block;min-width:1.6em;padding:0 .3em;border:1px solid #a9b8c0;border-radius:4px;text-align:center;color:#fff;font-weight:700}
+#resume{position:fixed;z-index:7;right:var(--pad);bottom:clamp(16px,3vmin,32px);max-width:min(40em,calc(100% - 2*var(--pad)));display:flex;flex-wrap:wrap;align-items:center;gap:.6em 1.2em;padding:.9em 1.2em;background:var(--ink);color:#fff;font-size:clamp(15px,2.3vmin,24px);border-radius:6px;--b:#fff;--c:var(--ink)}
+#resume span{flex:1 1 14em}
+#resume .txt{color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <meta name="robots" content="noindex">
@@ -471,6 +484,49 @@ const h0=location.hash;
 Object.values(API).forEach(a=>a.init&&a.init());fits();
 if(h0){const i=SC.findIndex(s=>'#'+s.id===h0);if(i>0)go(i,true)}
 where();
+
+/* ===== 교실 도구: 펜(P), 화면 가리기(B), 이어 보기, 차시 바로가기 ===== */
+/* tail.js 뒤에 붙는다. SC, cur, go, where, toc, tocOpen, still을 쓴다 */
+{const N=$('#nav'),F=$('#fs'),mk=(id,t)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=t;N.insertBefore(b,F);return b};
+ const pb=mk('pen','펜'),cb=mk('pclr','지우기'),hb=mk('hide','가리기');pb.setAttribute('aria-pressed','false');cb.hidden=true;
+ /* 펜: 화면 위에 그린다. 장면을 옮기거나 단계가 바뀌면 지운다 */
+ const cv=document.createElement('canvas');cv.id='ink';document.body.appendChild(cv);const g=cv.getContext('2d');let on=false,dn=false,lx=0,ly=0,y0=scrollY;
+ const size=()=>{const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;g.setTransform(d,0,0,d,0,0)};
+ const clr=()=>g.clearRect(0,0,cv.width,cv.height);
+ const pen=v=>{on=v;cv.classList.toggle('on',v);pb.setAttribute('aria-pressed',v);pb.textContent=v?'펜 끄기':'펜';cb.hidden=!v;if(!v)clr()};
+ const col=()=>N.classList.contains('w')?'#f6c945':'#d6261c';
+ cv.addEventListener('pointerdown',e=>{if(!on)return;dn=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);g.fillStyle=col();g.beginPath();g.arc(lx,ly,Math.max(3,innerHeight*.0045),0,7);g.fill()});
+ cv.addEventListener('pointermove',e=>{if(!dn)return;g.strokeStyle=col();g.lineWidth=Math.max(6,innerHeight*.011);g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(lx,ly);g.lineTo(e.clientX,e.clientY);g.stroke();lx=e.clientX;ly=e.clientY});
+ const up=()=>dn=false;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ addEventListener('resize',()=>{size();clr()});size();
+ addEventListener('scroll',()=>{if(Math.abs(scrollY-y0)>40){clr();y0=scrollY}},{passive:true});
+ pb.onclick=()=>pen(!on);cb.onclick=clr;$('#fw').addEventListener('click',clr);$('#bk').addEventListener('click',clr);
+ /* 가리기: 화면을 까맣게. 아무 키나 누르거나 화면을 누르면 돌아온다 */
+ const cov=document.createElement('div');cov.id='cover';cov.hidden=true;cov.setAttribute('aria-label','가린 화면. 누르면 돌아온다');document.body.appendChild(cov);
+ const hide=v=>{cov.hidden=!v};hb.onclick=()=>hide(true);cov.onclick=()=>hide(false);
+ addEventListener('keydown',e=>{
+  if(!cov.hidden){e.preventDefault();e.stopImmediatePropagation();hide(false);return}
+  if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName||''))return;
+  const k=e.key;
+  if(k==='b'||k==='B'||k==='.'){e.preventDefault();e.stopImmediatePropagation();hide(true)}
+  else if(k==='p'||k==='P'){e.preventDefault();pen(!on)}
+  else if(k==='Escape'&&on)pen(false);
+  else if(/^(PageDown|PageUp|ArrowRight|ArrowLeft)$/.test(k))clr()},true);
+ /* 목차: 차시 이름을 누르면 그 차시 처음으로. 아래에 키 안내 */
+ toc.querySelectorAll('h3').forEach(h=>{const b=h.parentElement.querySelector('button[data-i]');if(!b)return;h.setAttribute('role','button');h.tabIndex=0;h.style.cursor='pointer';const f=()=>b.click();h.onclick=f;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+ const kh=document.createElement('p');kh.className='keys';kh.innerHTML='<b>←</b> <b>→</b> 이전·다음 &nbsp; <b>P</b> 펜 &nbsp; <b>B</b> 화면 가리기 &nbsp; <b>F</b> 전체 화면';toc.appendChild(kh);
+ /* 이어 보기: 멈춘 장면을 이 컴퓨터에 기억한다 */
+ const key='scene:'+document.title;let ls=null;try{ls=localStorage}catch(e){}
+ const chap=i=>{for(let j=i;j>=0;j--)if(SC[j].dataset.g)return SC[j].dataset.g.split(' · ')[0];return''};
+ let saveT=0,armed=false;for(const t of['pointerdown','keydown','wheel','touchstart'])addEventListener(t,()=>armed=true,{capture:true,passive:true});addEventListener('scroll',()=>{if(!armed)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{ls&&ls.setItem(key,location.hash.slice(1))}catch(e){}},800)},{passive:true});
+ const was=ls&&(()=>{try{return ls.getItem(key)}catch(e){return null}})(),wi=was?SC.findIndex(s=>s.id===was):-1;
+ if(!h0&&wi>0){const bar=document.createElement('div');bar.id='resume';const c=chap(wi);
+  bar.innerHTML=`<span>지난번에 <b>${c?c+' · ':''}${SC[wi].dataset.t}</b>에서 멈췄다.</span><button type="button" class="act">이어 하기</button><button type="button" class="txt">처음부터</button>`;
+  document.body.appendChild(bar);const off=()=>{bar.remove();removeEventListener('keydown',kd,true)};
+  const kd=e=>{if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();off();go(wi,true)}};addEventListener('keydown',kd,true);
+  bar.querySelector('.act').onclick=()=>{off();go(wi,true)};bar.querySelector('.txt').onclick=off;
+  setTimeout(()=>addEventListener('scroll',function s(){if(scrollY>innerHeight*.5){off();removeEventListener('scroll',s)}},{passive:true}),300)}
+}
 }
 </script>
 </body>
