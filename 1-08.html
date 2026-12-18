@@ -486,14 +486,14 @@ QS.b=[{q:'마그네슘 12 g이 모두 타면 산화 마그네슘은 몇 g 생길
   $$('#lms [data-h]').forEach((e,k)=>{const m=k>>1;if(on&&k<6*x)put(e,slot(Math.floor(k/3)),[-36,0,36][k%3],k%3===1?36:20);else put(e,slot(on?2*x+(n-x)+m-3*x:n+m),k%2?21:-21,0)});
   const z=v=>`<div class="${on&&v===0?'z':''}">${v}</div>`,q='<div class="q">?</div>';
   $('#lmt').innerHTML='<div class="h">(몰)</div><div>N<sub>2</sub></div><div>3H<sub>2</sub></div><div>2NH<sub>3</sub></div>'+`<div class="h">반응 전</div><div>${n}</div><div>${h}</div><div>0</div>`+`<div class="h">반응</div>`+(on?`<div>−${x}</div><div>−${3*x}</div><div>+${2*x}</div>`:q+q+q)+`<div class="h r">반응 후</div>`+(on?[n-x,h-3*x,2*x].map(v=>`<div class="r${v?'':' z'}">${v}</div>`).join(''):'<div class="r q">?</div>'.repeat(3));
-  $('#lmh').textContent=!on?'질소와 수소 중 무엇이 먼저 떨어질까?':n===x&&h===3*x?'남김없이 모두 반응했다':n>x?`수소가 먼저 떨어져 질소 ${n-x}몰이 남았다`:`질소가 먼저 떨어져 수소 ${h-3*x}몰이 남았다`;
-  $('#lmb').textContent=on?'되돌리기':'반응시키기';$('#lm [data-k="0"] b').textContent=`질소 ${n}몰`;$('#lm [data-k="1"] b').textContent=`수소 ${h}몰`;
+  $('#lmh').textContent=!on?'질소와 수소 중 무엇이 먼저 떨어질까?':n===x&&h===3*x?'남김없이 모두 반응했다':n>x?`수소가 먼저 떨어져 N₂ ${n-x}몰이 남았다`:`질소가 먼저 떨어져 H₂ ${h-3*x}몰이 남았다`;
+  $('#lmb').textContent=on?'되돌리기':'반응시키기';$('#lm [data-k="0"] b').textContent=`N₂ ${n}몰`;$('#lm [data-k="1"] b').textContent=`H₂ ${h}몰`;
   $$('#lm .step button').forEach(e=>{const a=e.closest('.step').dataset.k==='0',d=e.dataset.d==='1';e.disabled=a?(d?n>=4:n<=1):(d?h>=12:h<=3)})};
  $('#lmb').onclick=()=>{on=!on;draw()};$$('#lm .step button').forEach(e=>e.onclick=()=>{on=false;const d=+e.dataset.d;if(e.closest('.step').dataset.k==='0')n=clamp(n+d,1,4);else h=clamp(h+3*d,3,12);draw()});
  const W=[[3,6,false],[3,6,true],[2,9,false],[2,9,true]];let i=0;
  API.lm=stepper(()=>i,k=>{i=k;[n,h,on]=W[k];draw()},4)}
 
-QS.c=[{q:'수소 4몰과 산소 3몰을 반응시키면 무엇이 몇 몰 남을까?',g:'2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O',a:'산소 1몰',s:'수소 4몰은 산소 2몰과 반응한다. 한계 반응물은 수소이다.'},
+QS.c=[{q:'수소 분자 4몰과 산소 분자 3몰을 반응시키면 무엇이 몇 몰 남을까?',g:'2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O',a:'산소 분자 1몰',s:'수소 분자 4몰은 산소 분자 2몰과 반응한다. 한계 반응물은 수소이다.'},
  {q:'마그네슘 12 g과 산소 4 g을 반응시켰다. 한계 반응물은?',g:'2Mg + O<sub>2</sub> → 2MgO. 원자량은 Mg 24, O 16이다.',a:'산소',s:'Mg 0.5몰에는 O<sub>2</sub> 0.25몰이 필요한데 0.125몰뿐이다.'}];
 
 /* ===== 줄어드는 저울: 이론값 ===== */

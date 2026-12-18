@@ -378,7 +378,7 @@ let guess=-1;
  const set=k=>{const a=cur;i=k;mark(k);$('#auh').textContent=T[k][0];say('#aut',T[k][1]);anim('au',1200,u=>{cur=lerp(a,k===1?1:0,smooth(0,1,u));pic(cur)})};API.au=stepper(()=>i,set,3)}
 
 /* ===== 5억 6천만 개에 하나 ===== */
-{let i=0;const T=[['물 1 L에는 물 분자가 몇 몰 있을까?','55.6<small>몰</small>','물 1 L는 1000 g이고, 1000 g ÷ 18 g/몰 = 약 55.6몰이다.'],['그 가운데 H₃O⁺은 이만큼이다','0.0000001<small>몰</small>','25 ℃의 순수한 물에서 [H₃O⁺]와 [OH⁻]는 똑같이 1×10⁻⁷ M이다.'],['물 분자 약 5억 6천만 개에 하나꼴이다','5억 6천만','55.6 ÷ 0.0000001로 구한다. 우리나라 인구의 약 11배나 되는 사람 가운데 한 명꼴이다.']],mark=picks($('#onp'),['물 분자','H₃O⁺','견주기'],k=>set(k)),set=k=>{i=k;mark(k);$('#onh').textContent=T[k][0];$('#ong').innerHTML=T[k][1];fit($('#ong'));say('#ont',T[k][2])};API.on=stepper(()=>i,set,3)}
+{let i=0;const T=[['물 1 L에는 물 분자가 몇 몰 있을까?','55.6<small>몰</small>','물 1 L는 1000 g이고, 1000 g ÷ 18 g/mol = 약 55.6몰이다.'],['그 가운데 H₃O⁺은 이만큼이다','0.0000001<small>몰</small>','25 ℃의 순수한 물에서 [H₃O⁺]와 [OH⁻]는 똑같이 1×10⁻⁷ M이다.'],['물 분자 약 5억 6천만 개에 하나꼴이다','5억 6천만','55.6 ÷ 0.0000001로 구한다. 우리나라 인구의 약 11배나 되는 사람 가운데 한 명꼴이다.']],mark=picks($('#onp'),['물 분자','H₃O⁺','견주기'],k=>set(k)),set=k=>{i=k;mark(k);$('#onh').textContent=T[k][0];$('#ong').innerHTML=T[k][1];fit($('#ong'));say('#ont',T[k][2])};API.on=stepper(()=>i,set,3)}
 
 /* ===== 곱은 언제나 같다: a = [H3O+]의 지수 ===== */
 {let i=0,a=7;const PRE=[7,2,4,12,14];const draw=()=>{const b=14-a,n=Math.round(a),m=14-n,s=n<7?'산성':n>7?'염기성':'중성',col=n<7?'#f0d23c':n>7?'#2f63c8':'#4aa35a',bar=(x,k,c,f)=>{const h=24+(14-k)*15;return`<rect x="${x}" y="${330-h}" width="210" height="${h}" fill="${c}"/>${big(x+105,330-h-18,66,tenM(-Math.round(k)))}${tx(x+105,372,38,f)}`};$('#kwi').value=a;
